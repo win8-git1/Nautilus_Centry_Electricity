@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.22)
+enable_language(C ASM CXX)
+set(REFEREE_LIB_SRC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/bsp_usart.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/CRC8_CRC16.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/fifo.c
+    #${CMAKE_CURRENT_SOURCE_DIR}/src/dm_02_rc_control.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/referee_usart_task.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/referee.c
+)
+set(REFEREE_LIB_INC
+${CMAKE_CURRENT_SOURCE_DIR}/inc
+
+)
+add_library(REFEREE_SRC_LIB OBJECT)
+add_library(REFEREE_INC_LIB INTERFACE)
+
+target_include_directories(REFEREE_INC_LIB INTERFACE ${REFEREE_LIB_INC})
+target_sources(REFEREE_SRC_LIB PRIVATE ${REFEREE_LIB_SRC})
+target_link_libraries(REFEREE_SRC_LIB PUBLIC
+USER_APP_INC_LIB
+USER_BSP_INC_LIB
+IMU_LIB_INC
+REFEREE_INC_LIB
+stm32cubemx
+)

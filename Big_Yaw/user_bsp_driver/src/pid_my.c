@@ -1,0 +1,141 @@
+#include "pid_my.h"
+#include "main.h"
+#include "bsp_dwt.h"
+//fuzzy_pid
+#include "string.h"
+feed_forward Feed_forward;
+//PID初始化
+void my_pid_init(pid_alg *pid,float kp,float ki,float kd ,float iout_max,float tot_out_max)
+{
+	pid->kp=kp;
+	pid->ki=ki;
+	pid->kd=kd;
+
+	pid->tot_out_max=tot_out_max;
+	pid->i_out_max=iout_max;
+
+	pid->pout =0;
+	pid->iout =0;
+	pid->dout =0;
+	pid->err[0]=0;
+	pid->err[1]=0;
+	pid->err[2]=0;
+	pid->fed=0;
+	pid->set=0;
+
+	pid->tot_out=0;
+	pid->DWT_CNT=0;
+	pid->dt=0;
+}
+//void(pid)
+//{
+//}
+//位置式pid
+float my_pid_alg(pid_alg *pid , fp32 get,fp32 set )
+{
+	pid->fed=get;
+    pid->set=set;
+	pid->dt=DWT_GetDeltaT((void*)&pid->DWT_CNT);
+	if(pid->dt >0.02 || pid->dt <0.000001)
+	{
+		pid->dt=0.001;
+	}
+	//误差
+	pid->err[0]=pid->set-pid->fed;
+	//p项
+	pid->pout=pid->kp*pid->err[0];
+	//i项积分
+	pid->iout+=pid->ki*(pid->err[0]+pid->err[1])/2*pid->dt;
+	//i项限幅
+	OUT_LIMIT(pid->iout,pid->i_out_max);
+	//d项差分
+	pid->dout=pid->kd*(pid->err[0] - pid->err[1])/pid->dt;
+	//pid总输出1
+	pid->tot_out=pid->pout + pid->iout + pid->dout;
+	OUT_LIMIT(pid->tot_out,pid->tot_out_max);
+	//记录上一次误差
+	pid->err[2]=pid->err[1];
+	pid->err[1]=pid->err[0];
+	return pid->tot_out;
+}
+//增量式ID
+float pid_increase (pid_alg *pid , fp32 get,fp32 set)
+{
+	pid->fed=get;
+	pid->set=set;
+
+	pid->err[0]=pid->set-pid->fed;
+	//
+	pid->inc_pout=pid->kp*(pid->err[0]-pid->err[1]);
+	//
+	pid->inc_iout=pid->ki*pid->err[0]*pid->dt;
+	//
+	pid->inc_dout=pid->kd*(pid->err[0]-2*pid->err[1]+pid->err[2])/pid->dt;
+	//
+	pid->inc_tot_out=(pid->inc_pout+pid->inc_iout+pid->inc_dout);
+	pid->tot_out+=pid->inc_tot_out;
+	if(pid->tot_out>pid->tot_out_max)
+	{
+		pid->tot_out=pid->tot_out_max;
+	}
+	if(pid->tot_out < -pid->tot_out_max)
+	{
+		pid->tot_out = - pid->tot_out_max;
+	}
+	pid->err[2]=pid->err[1];
+	pid->err[1]=pid->err[0];
+
+	return pid->tot_out;
+}
+void feed_forward_init(feed_forward * feed,float ka,float kb,float out_put_max)
+{
+	memset(feed,0,sizeof(*feed));
+	feed->k_a=ka;
+	feed->k_b=kb;
+	feed->out_put_max=out_put_max;
+}
+//前馈
+float feed_forward_calculate(feed_forward * feed,float expect_tar)
+{
+
+	feed->expect_derivative[0]=expect_tar;
+
+	feed->feed_forward_output=feed->k_a*(feed->expect_derivative[0]-feed->expect_derivative[1])+ \
+	                          feed->k_b*(feed->expect_derivative[0]-2*feed->expect_derivative[1]+feed->expect_derivative[2]);
+	OUT_LIMIT(feed->feed_forward_output,feed->out_put_max);
+
+	feed->expect_derivative[2]=	feed->expect_derivative[1];
+	feed->expect_derivative[1]= feed->expect_derivative[0];
+	return (feed->feed_forward_output);
+}
+//重力补偿
+float gravity_compensate(float dif_angle)
+{
+	float compansate_data;
+	compansate_data=(G*LENTH)*sin(dif_angle);
+	return compansate_data;
+}
+void first_order_filter_init(first_order_filter_type_t *first_order_filter_type, float frame_period, const float num)
+{
+    first_order_filter_type->frame_period = frame_period;
+    first_order_filter_type->num = num;
+    first_order_filter_type->input = 0.0f;
+    first_order_filter_type->out = 0.0f;
+}
+
+/**
+  * @brief          一阶低通滤波计算
+  * @author         RM
+  * @param[in]      一阶低通滤波结构体
+  * @param[in]      间隔的时间，单位 s
+  * @retval         返回空
+  */
+void first_order_filter_cali(first_order_filter_type_t *first_order_filter_type, float input)
+{
+	first_order_filter_type->last_out = first_order_filter_type->out;
+    first_order_filter_type->input = input;
+    first_order_filter_type->out =
+    first_order_filter_type->num / (first_order_filter_type->num + first_order_filter_type->frame_period) * first_order_filter_type->out +
+	first_order_filter_type->frame_period / (first_order_filter_type->num + first_order_filter_type->frame_period) * first_order_filter_type->input;
+//					first_order_filter_type->input * first_order_filter_type->num[0]+(1-first_order_filter_type->num[0])*first_order_filter_type->last_out;
+}

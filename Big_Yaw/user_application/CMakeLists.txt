@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.22)
+enable_language(C ASM CXX)
+set(USER_APP_LIB_SRC
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/ws2812.c
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/key.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/Can_Receive.c
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/dm_02_rc_control.c
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/detect.c
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/VOFA_VMC.c
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/bsp_transmit.c
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/power_control.c
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/Send_Current.c
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/RC_dji_n3.cpp
+)
+set(USER_APP_LIB_INC
+${CMAKE_CURRENT_SOURCE_DIR}/inc
+)
+add_library(USER_APP_SRC_LIB OBJECT)
+add_library(USER_APP_INC_LIB INTERFACE)
+target_include_directories(USER_APP_INC_LIB INTERFACE ${USER_APP_LIB_INC})
+
+target_sources(USER_APP_SRC_LIB PRIVATE ${USER_APP_LIB_SRC})
+
+target_link_libraries(USER_APP_SRC_LIB PUBLIC
+stm32cubemx
+USER_APP_INC_LIB
+USER_BSP_INC_LIB
+REFEREE_INC_LIB
+IMU_LIB_INC
+NAUTILUS_UI_INC_LIB
+USER_TASK_INC_LIB
+)
