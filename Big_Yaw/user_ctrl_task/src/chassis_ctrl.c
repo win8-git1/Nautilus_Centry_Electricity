@@ -21,14 +21,14 @@
 #define SPEED_MOTOR_INC_MAX 10
 #define SPEED_MOTOR_DEC_MAX 10
 
-#define V_X_INCREASE_RATE_MAX 10
-#define V_X_DECREASE_RATE_MAX 10
+#define V_X_INCREASE_RATE_MAX 0.001
+#define V_X_DECREASE_RATE_MAX 0.005
 
-#define V_Y_INCREASE_RATE_MAX 10
-#define V_Y_DECREASE_RATE_MAX 10
+#define V_Y_INCREASE_RATE_MAX 0.001
+#define V_Y_DECREASE_RATE_MAX 0.005
 
-#define V_Z_INCREASE_RATE_MAX 200
-#define V_Z_DECREASE_RATE_MAX 200
+#define V_Z_INCREASE_RATE_MAX 0.001
+#define V_Z_DECREASE_RATE_MAX 0.005
 
 #define CHASSIS_SLOPE
 chassis_t Chassis;
@@ -49,14 +49,17 @@ slope_t chassis_speed_slope_w;
 bool chassis_if_enable_flag=0;
 void Start_Chassis_Task(void const * argument)
 {
-	    Wait_Ins_Task_Init();
-
+	Wait_Ins_Task_Init();
 	chassis_motor_init(&Chassis);
 	Chassis_Power_Control_init(&Chassis_power_limit);
 	for(;;)
 	{
 		get_chassis_message(&Chassis);
+		#if USE_STEER_WHEEL
 		Chassis_Cal(&Chassis);
+		#else
+		chassis_vel_solve(&Chassis);
+		#endif
 		Chassis_Power_Limit(&Chassis_power_limit);
 		//my_pid_alg(&);
 		if(toe_is_error(DBUS_TOE)==false)
@@ -71,9 +74,6 @@ void Start_Chassis_Task(void const * argument)
 		{
 			chassis_motor_disable();
 		}
-		// my_pid_alg(&speed_v_a[0],speed_motor_3508[2].speed_rpm,500);
-     	// Push_Dji_Motor_current_to_queue(&speed_Motor_current,CAN1_NUMBER,0,0,speed_v_a[0].tot_out,0);
-
 		osDelay(1);
 	}
 	 /* USER CODE END Start_Chassis_Task */
@@ -107,22 +107,17 @@ void chassis_motor_init(chassis_t *AGV_chassis)
 	AGV_chassis->steer_front_ecd[STEER_RL]=INIT_ECD_RL;
 	AGV_chassis->last_cnt=DWT->CYCCNT;
 }
-// if(toe_is_error(BOARD_TO_BOARD_TOE)==false)
-// 	{
-// 		Chassis_handle->CHASSIS_STATE=RX_Message.CHASSIS_IF_ENABLE;
-// 	}
-// 	else
-// 	{
-// 		Chassis_handle->CHASSIS_STATE=false;
-// 	}
 void get_chassis_message(chassis_t *Chassis_handle)
 {
+	//任务周期
 	Chassis_handle->period=DWT_GetDeltaT(&Chassis_handle->last_cnt);
 	if(Chassis_handle->period>0.02 || Chassis_handle->period< 0.00002)
 	{
 		Chassis_handle->period=0.001;
 	}
+	//当前yaw
 	Chassis_handle->measure_yaw_in_rad=(INS.Yaw/180.f*PI);
+	//差角
 	Chassis_handle->big_yaw_diff_angle=yaw_motor_4310.POS-CHASSIS_FRONT_ANGLE;
 	if (Chassis_handle->big_yaw_diff_angle>PI)
 	{
@@ -139,7 +134,6 @@ void get_chassis_message(chassis_t *Chassis_handle)
 		                           -AGV_system.AGV_Chassis.AGV_set_v_y*arm_sin_f32(Chassis_handle->big_yaw_diff_angle);
 		Chassis_handle->chassis_v_y=AGV_system.AGV_Chassis.AGV_set_v_y*arm_cos_f32(Chassis_handle->big_yaw_diff_angle)
 		                           +AGV_system.AGV_Chassis.AGV_set_v_x*arm_sin_f32(Chassis_handle->big_yaw_diff_angle);
-								                           ;
 		switch (AGV_system.AGV_Chassis.GYRO_MODE)
 		{
 			case  NO_GYRO:
@@ -254,14 +248,10 @@ void get_chassis_message(chassis_t *Chassis_handle)
 		Chassis_handle->chassis_v_x=0;
 		Chassis_handle->chassis_v_y=0;
 	}
-	//理想情况下车体自转轮子处的线速度可以直接映射轮子线速度
-	//自转线速度等于角速度乘以车体对角线半径
-	Chassis_handle->Z_liner_vel=Chassis_handle->chassis_z_w *RADIUS_CHASSIS;
 	if(Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==UNFOLDING && toe_is_error(BOARD_TO_BOARD_TOE)==false)
 	{
 		Chassis_handle->chassis_v_x=0;
 		Chassis_handle->chassis_v_y=0;
-	    Chassis_handle->Z_liner_vel=0;
 		Chassis_handle->chassis_z_w=0;
 	}
 	//
@@ -269,35 +259,43 @@ void get_chassis_message(chassis_t *Chassis_handle)
 	{
 		if(game_state.game_progress!=4)
 		{
-			Chassis_handle->Z_liner_vel=0;
 			Chassis_handle->chassis_z_w=0;
 			Chassis_handle->chassis_v_x=0;
 			Chassis_handle->chassis_v_y=0;
 		}
 	}
+	//三轴速度斜坡规划
+	slope_cal(&chassis_speed_slope_x,Chassis_handle->chassis_v_x);
+	slope_cal(&chassis_speed_slope_y,Chassis_handle->chassis_v_y);
+	slope_cal(&chassis_speed_slope_w,Chassis_handle->chassis_z_w);
+	//理想情况下车体自转轮子处的线速度可以直接映射轮子线速度
+	//自转线速度等于角速度乘以车体对角线半径
+	Chassis_handle->Z_liner_vel=chassis_speed_slope_w.real_time_tar *RADIUS_CHASSIS;
+	#if USE_STEER_WHEEL
 	/*只考虑xy轴速度，在理想情况下(无打滑)车体目标速度可以和轮子的线速度划等号
 	w由于单位不一样，我直接每个轮子给一个切向线速度加到这上面，因此，车体平移速度也要转到线速度，目前考虑；理性情况，直接等于*/
-	Chassis_handle->X_liner_vel[STEER_FL]=Chassis_handle->chassis_v_x -Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
-	Chassis_handle->Y_liner_vel[STEER_FL]=Chassis_handle->chassis_v_y -Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
+	Chassis_handle->X_liner_vel[STEER_FL]=chassis_speed_slope_x.real_time_tar-Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
+	Chassis_handle->Y_liner_vel[STEER_FL]=chassis_speed_slope_y.real_time_tar-Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
 	//
-	Chassis_handle->X_liner_vel[STEER_FR]=Chassis_handle->chassis_v_x +Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
-	Chassis_handle->Y_liner_vel[STEER_FR]=Chassis_handle->chassis_v_y -Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
+	Chassis_handle->X_liner_vel[STEER_FR]=chassis_speed_slope_x.real_time_tar +Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
+	Chassis_handle->Y_liner_vel[STEER_FR]=chassis_speed_slope_y.real_time_tar -Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
 	//
-	Chassis_handle->X_liner_vel[STEER_RL]=Chassis_handle->chassis_v_x -Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
-	Chassis_handle->Y_liner_vel[STEER_RL]=Chassis_handle->chassis_v_y +Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
+	Chassis_handle->X_liner_vel[STEER_RL]=chassis_speed_slope_x.real_time_tar -Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
+	Chassis_handle->Y_liner_vel[STEER_RL]=chassis_speed_slope_y.real_time_tar +Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
 	//右后
-	Chassis_handle->X_liner_vel[STEER_RR]=Chassis_handle->chassis_v_x +Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
-	Chassis_handle->Y_liner_vel[STEER_RR]=Chassis_handle->chassis_v_y +Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
+	Chassis_handle->X_liner_vel[STEER_RR]=chassis_speed_slope_x.real_time_tar +Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
+	Chassis_handle->Y_liner_vel[STEER_RR]=chassis_speed_slope_y.real_time_tar +Chassis_handle->Z_liner_vel*arm_cos_f32(PI/4.0f);
 	//
 	Chassis_handle->direction[STEER_FR]=1.0f;
 	Chassis_handle->direction[STEER_FL]=1.0f;
 	Chassis_handle->direction[STEER_RR]=1.0f;
 	Chassis_handle->direction[STEER_RL]=1.0f;
-
+	#endif
 }
 //65
 void Get_Steer_Angle(chassis_t *Chassis_handle)
 {
+
 	for(int8_t k=0;k<4;k++)
 	{
 		Chassis_handle->steer_directionn[k]=(steer_motor_6020[k].ecd-Chassis_handle->steer_front_ecd[k])/8191*2*PI;
@@ -415,17 +413,11 @@ void Chassis_Cal(chassis_t *Chassis_speed)
 {
 	Get_Steer_Angle(Chassis_speed);
 	Get_Move_Speed(Chassis_speed);
-    for(int m=0;m<4;m++)
-	{
-		Chassis_speed->steer_measure_ecd[m]=steer_motor_6020[m].ecd;
-	}
-	DJI_MIN_PATH(Chassis_speed->steer_tar_ecd[STEER_FR],Chassis_speed->steer_measure_ecd[STEER_FR]);
-	DJI_MIN_PATH(Chassis_speed->steer_tar_ecd[STEER_FL],Chassis_speed->steer_measure_ecd[STEER_FL]);
-	DJI_MIN_PATH(Chassis_speed->steer_tar_ecd[STEER_RL],Chassis_speed->steer_measure_ecd[STEER_RL]);
-	DJI_MIN_PATH(Chassis_speed->steer_tar_ecd[STEER_RR],Chassis_speed->steer_measure_ecd[STEER_RR]);
-
+	//优劣弧判断
 	for(int i=0;i<4;i++)
 	{
+		Chassis_speed->steer_measure_ecd[i]=steer_motor_6020[i].ecd;
+		DJI_MIN_PATH(Chassis_speed->steer_tar_ecd[i],Chassis_speed->steer_measure_ecd[i]);
 		if(fabsf(Chassis_speed->steer_tar_ecd[i]-Chassis_speed->steer_measure_ecd[i])>2048)
 		{
 			//
@@ -460,17 +452,14 @@ void Chassis_Cal(chassis_t *Chassis_speed)
 	// 		Chassis_speed->steer_tar_ecd[j]=Chassis_speed->steer_tar_ecd[j];
 	// 	}
 	// }
-	//左测为正，右侧为负： 初始
-	// for(int i=0;i<4;i++)
-	// {
-		Chassis_speed->speed_liner_vel[SPEED_RL]=1.0f*Chassis_speed->speed_liner_vel[STEER_RL] * Chassis_speed->direction[STEER_RL];
-		Chassis_speed->speed_liner_vel[SPEED_RR]=-1.0f*Chassis_speed->speed_liner_vel[SPEED_RR] * Chassis_speed->direction[SPEED_RR];
-		Chassis_speed->speed_liner_vel[SPEED_FL]=1.0f*Chassis_speed->speed_liner_vel[SPEED_FL] * Chassis_speed->direction[SPEED_FL];
-		Chassis_speed->speed_liner_vel[SPEED_FR]=-1.0f*Chassis_speed->speed_liner_vel[SPEED_FR] * Chassis_speed->direction[SPEED_FR];
-	//}
+	Chassis_speed->speed_liner_vel[SPEED_RL]=1.0f*Chassis_speed->speed_liner_vel[STEER_RL] * Chassis_speed->direction[STEER_RL];
+	Chassis_speed->speed_liner_vel[SPEED_RR]=-1.0f*Chassis_speed->speed_liner_vel[SPEED_RR] * Chassis_speed->direction[SPEED_RR];
+	Chassis_speed->speed_liner_vel[SPEED_FL]=1.0f*Chassis_speed->speed_liner_vel[SPEED_FL] * Chassis_speed->direction[SPEED_FL];
+	Chassis_speed->speed_liner_vel[SPEED_FR]=-1.0f*Chassis_speed->speed_liner_vel[SPEED_FR] * Chassis_speed->direction[SPEED_FR];
+	//当前ecd和目标ecd的差值
 	for(int8_t k=0;k<4;k++)
 	{
-		Chassis_speed->steer_diff_angle_real[k]=steer_motor_6020[k].ecd-Chassis_speed->steer_tar_ecd[k];
+		Chassis_speed->steer_diff_angle_real[k]=Chassis_speed->steer_tar_ecd[k]-steer_motor_6020[k].ecd;
 		if(Chassis_speed->steer_diff_angle_real[k]>4096)
 		{
 			Chassis_speed->steer_diff_angle_real[k]-=8191;
@@ -480,8 +469,13 @@ void Chassis_Cal(chassis_t *Chassis_speed)
 			Chassis_speed->steer_diff_angle_real[k]+=8191;
 		}
 	}
-	//非陀螺模式下用cos函数对线速度进行衰减
-	if(AGV_system.AGV_Chassis.GYRO_MODE==FOLLOW_GYRO  || AGV_system.AGV_Chassis.GYRO_MODE==NAV_CONTROLED_GRYO ||AGV_system.AGV_Chassis.GYRO_MODE==RC_CONTROLRD_GRYO)
+	//非陀螺模式下用cos函数对线速度进行衰减，等到达目标位置后再动
+	if(
+	AGV_system.AGV_Chassis.GYRO_MODE==FOLLOW_GYRO  ||
+	AGV_system.AGV_Chassis.GYRO_MODE==NAV_CONTROLED_GRYO ||
+	AGV_system.AGV_Chassis.GYRO_MODE==RC_CONTROLRD_GRYO ||
+	AGV_system.AGV_Chassis.GYRO_MODE==NO_GYRO
+	)
 	{
 		for(int i=0;i<4;i++)
 		{
@@ -497,19 +491,23 @@ void Chassis_Cal(chassis_t *Chassis_speed)
 			Chassis_speed->speed_liner_vel[i]*=(Chassis_speed->K*Chassis_speed->K*Chassis_speed->K);//cos函数进行衰减
 		}
 	}
-	//轮子转速斜坡规划
-	for(int i=0;i<4;i++)
+	else
 	{
-		Chassis_speed->tar_speed[i]=Chassis_speed->speed_liner_vel[i]*60/(2*PI*	WHEEL_RADIUS)*REDUCE_RATE*1.0f;
-		//四轮斜坡规划
-		slope_cal(&speed_slope[i],Chassis_speed->tar_speed[i]);
+		Chassis_speed->K=1;
 	}
-
-
-	Chassis_speed->speed_current[SPEED_FR]=my_pid_alg(&speed_v_a[SPEED_FR],speed_motor_3508[SPEED_FR].speed_rpm,speed_slope[SPEED_FR].real_time_tar);
-	Chassis_speed->speed_current[SPEED_FL]=my_pid_alg(&speed_v_a[SPEED_FL],speed_motor_3508[SPEED_FL].speed_rpm,speed_slope[SPEED_FL].real_time_tar);
-	Chassis_speed->speed_current[SPEED_RL]=my_pid_alg(&speed_v_a[SPEED_RL],speed_motor_3508[SPEED_RL].speed_rpm,speed_slope[SPEED_RL].real_time_tar);
-	Chassis_speed->speed_current[SPEED_RR]=my_pid_alg(&speed_v_a[SPEED_RR],speed_motor_3508[SPEED_RR].speed_rpm,speed_slope[SPEED_RR].real_time_tar);
+	Chassis_speed->tar_speed[SPEED_FR]=Chassis_speed->speed_liner_vel[SPEED_FR]  * 60.0f * REDUTION_RATIO
+            / (2.0f * PI * WHEEL_RADIUS);
+	Chassis_speed->tar_speed[SPEED_FL]=Chassis_speed->speed_liner_vel[SPEED_FL]  * 60.0f * REDUTION_RATIO
+            / (2.0f * PI * WHEEL_RADIUS);
+	Chassis_speed->tar_speed[STEER_RR]=Chassis_speed->speed_liner_vel[STEER_RR]  * 60.0f * REDUTION_RATIO
+            / (2.0f * PI * WHEEL_RADIUS);
+	Chassis_speed->tar_speed[STEER_RL]=Chassis_speed->speed_liner_vel[STEER_RL]  * 60.0f * REDUTION_RATIO
+            / (2.0f * PI * WHEEL_RADIUS);
+	//pid计算
+	Chassis_speed->speed_current[SPEED_FR]=my_pid_alg(&speed_v_a[SPEED_FR],speed_motor_3508[SPEED_FR].speed_rpm,Chassis_speed->tar_speed[SPEED_FR]);
+	Chassis_speed->speed_current[SPEED_FL]=my_pid_alg(&speed_v_a[SPEED_FL],speed_motor_3508[SPEED_FL].speed_rpm,Chassis_speed->tar_speed[SPEED_FL]);
+	Chassis_speed->speed_current[SPEED_RL]=my_pid_alg(&speed_v_a[SPEED_RL],speed_motor_3508[SPEED_RL].speed_rpm,Chassis_speed->tar_speed[SPEED_RL]);
+	Chassis_speed->speed_current[SPEED_RR]=my_pid_alg(&speed_v_a[SPEED_RR],speed_motor_3508[SPEED_RR].speed_rpm,Chassis_speed->tar_speed[SPEED_RR]);
 										my_pid_alg(&steer_x_v[STEER_FR],Chassis_speed->steer_measure_ecd[STEER_FR],Chassis_speed->steer_tar_ecd[STEER_FR]);
 										my_pid_alg(&steer_x_v[STEER_FL],Chassis_speed->steer_measure_ecd[STEER_FL],Chassis_speed->steer_tar_ecd[STEER_FL]);
 										my_pid_alg(&steer_x_v[STEER_RL],Chassis_speed->steer_measure_ecd[STEER_RL],Chassis_speed->steer_tar_ecd[STEER_RL]);
@@ -523,14 +521,16 @@ void Chassis_Cal(chassis_t *Chassis_speed)
 	for(int i=0;i<4;i++)
 	{
 		Chassis_speed->steer_last_tar_ecd[i]=Chassis_speed->steer_tar_ecd[i];
-	}
+	{
 }
 
 void chassis_set_motor_current(chassis_t *Chassis_handle)
 {
 	#if QUENUE_SEND
-	Push_Dji_Motor_current_to_queue(&speed_Motor_current,CAN1_NUMBER,Chassis_handle->speed_current[0],Chassis_handle->speed_current[1],Chassis_handle->speed_current[2],Chassis_handle->speed_current[3]);
-	Push_Dji_Motor_current_to_queue(&Steer_Motor_current,CAN2_NUMBER,Chassis_handle->steer_current[0],Chassis_handle->steer_current[1],Chassis_handle->steer_current[2],Chassis_handle->steer_current[3]);
+	Push_Dji_Motor_current_to_queue(CAN1_NUMBER,0x200,Chassis_handle->speed_current[0],Chassis_handle->speed_current[1],Chassis_handle->speed_current[2],Chassis_handle->speed_current[3]);
+    #if USE_STEER_WHEEL
+	Push_Dji_Motor_current_to_queue(CAN2_NUMBER,0x1FE,Chassis_handle->steer_current[0],Chassis_handle->steer_current[1],Chassis_handle->steer_current[2],Chassis_handle->steer_current[3]);
+	#endif
 	#else
     jd_set_motor_current(&can1_tx_handle,0x200,Chassis_handle->speed_current[0],Chassis_handle->speed_current[1],Chassis_handle->speed_current[2],Chassis_handle->speed_current[3]);
 	jd_set_motor_current(&can2_tx_handle,0x1FE,Chassis_handle->steer_current[0],Chassis_handle->steer_current[1],Chassis_handle->steer_current[2],Chassis_handle->steer_current[3]);
@@ -539,8 +539,8 @@ void chassis_set_motor_current(chassis_t *Chassis_handle)
 void chassis_motor_disable(void)
 {
 	#if QUENUE_SEND
-	Push_Dji_Motor_current_to_queue(&speed_Motor_current,CAN1_NUMBER,0,0,0,0);
-	Push_Dji_Motor_current_to_queue(&Steer_Motor_current,CAN2_NUMBER,0,0,0,0);
+	Push_Dji_Motor_current_to_queue(CAN1_NUMBER,0x200,0,0,0,0);
+	Push_Dji_Motor_current_to_queue(CAN2_NUMBER,0x1FE,0,0,0,0);
 	#else
 	jd_set_motor_current(&can1_tx_handle,0x200,0,0,0,0);
 	jd_set_motor_current(&can2_tx_handle,0x1FE,0,0,0,0);
@@ -578,7 +578,7 @@ chassis_move_state chassis_real_move_get()
 	}
 	else
 	{
-		 real_move_state=moving;
+		real_move_state=moving;
 	}
     return real_move_state;
 }
@@ -603,5 +603,27 @@ chassis_move_state chassis_real_move_get()
 // }
 //void power_control()
 //{
+//SPEED_FR
 //
-//
+void chassis_vel_solve(chassis_t * Chassis_handle)
+{
+	//得到底盘4个轮子的线速度
+	Chassis_handle->speed_liner_vel[SPEED_FR]=chassis_speed_slope_x.real_time_tar/arm_cos_f32(PI/4.0f)+chassis_speed_slope_y.real_time_tar/arm_cos_f32(PI/4.0f)+Chassis_handle->Z_liner_vel;
+	Chassis_handle->speed_liner_vel[SPEED_FL]=chassis_speed_slope_y.real_time_tar/arm_cos_f32(PI/4.0f)-chassis_speed_slope_x.real_time_tar/arm_cos_f32(PI/4.0f)+Chassis_handle->Z_liner_vel;
+	Chassis_handle->speed_liner_vel[STEER_RR]=chassis_speed_slope_x.real_time_tar/arm_cos_f32(PI/4.0f)-chassis_speed_slope_y.real_time_tar/arm_cos_f32(PI/4.0f)+Chassis_handle->Z_liner_vel;
+	Chassis_handle->speed_liner_vel[STEER_RL]=-chassis_speed_slope_y.real_time_tar/arm_cos_f32(PI/4.0f)-chassis_speed_slope_x.real_time_tar/arm_cos_f32(PI/4.0f)+Chassis_handle->Z_liner_vel;
+	//把线速度按照减速比和车体的比例转成实际电机的目标转速
+	Chassis_handle->tar_speed[SPEED_FR]=Chassis_handle->speed_liner_vel[SPEED_FR]  * 60.0f * REDUTION_RATIO
+            / (2.0f * PI * WHEEL_RADIUS);
+	Chassis_handle->tar_speed[SPEED_FL]=Chassis_handle->speed_liner_vel[SPEED_FL]  * 60.0f * REDUTION_RATIO
+            / (2.0f * PI * WHEEL_RADIUS);
+	Chassis_handle->tar_speed[STEER_RR]=Chassis_handle->speed_liner_vel[STEER_RR]  * 60.0f * REDUTION_RATIO
+            / (2.0f * PI * WHEEL_RADIUS);
+	Chassis_handle->tar_speed[STEER_RL]=Chassis_handle->speed_liner_vel[STEER_RL]  * 60.0f * REDUTION_RATIO
+            / (2.0f * PI * WHEEL_RADIUS);
+	//底盘pid
+	Chassis_handle->speed_current[SPEED_FR]=my_pid_alg(&speed_v_a[SPEED_FR],speed_motor_3508[SPEED_FR].speed_rpm,Chassis_handle->tar_speed[SPEED_FR]);
+	Chassis_handle->speed_current[SPEED_FL]=my_pid_alg(&speed_v_a[SPEED_FL],speed_motor_3508[SPEED_FL].speed_rpm,Chassis_handle->tar_speed[SPEED_FL]);
+	Chassis_handle->speed_current[STEER_RR]=my_pid_alg(&speed_v_a[STEER_RR],speed_motor_3508[STEER_RR].speed_rpm,Chassis_handle->tar_speed[STEER_RR]);
+	Chassis_handle->speed_current[STEER_RL]=my_pid_alg(&speed_v_a[STEER_RL],speed_motor_3508[STEER_RL].speed_rpm,Chassis_handle->tar_speed[STEER_RL]);
+}

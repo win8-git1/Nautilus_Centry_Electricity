@@ -12,10 +12,10 @@ const float DM_gravity_abs_sys[3] = {0, 0,GRAVITE_VAL_IN_WUHAN};
 //取数据
 void dm_imu_copy_data(void)
 {
-    float temp_accel_data[4];                        
-    float temp_gyro_data[4];                      
-    float temp_angle_data[4];                        
-    float temp_quat_data[4];                        
+    float temp_accel_data[4];
+    float temp_gyro_data[4];
+    float temp_angle_data[4];
+    float temp_quat_data[4];
     INS_DM.task_period=DWT_GetDeltaT(&INS_DM.last_time_tample);
     if(  INS_DM.task_period>0.05 || INS_DM.task_period<0.00001)
     {
@@ -47,6 +47,8 @@ void dm_imu_copy_data(void)
        INS_DM.q[2]=temp_quat_data[2];
        INS_DM.q[3]=temp_quat_data[3];
     }
+    INS_DM.atanxz = -atan2f(INS_DM.accel[X], INS_DM.accel[Z]) * 180 / PI;
+    INS_DM.atanyz = atan2f(INS_DM.accel[Y], INS_DM.accel[Z]) * 180 / PI;
     // 机体系基向量转换到导航坐标系，本例选取惯性系为导航系
     //车体坐标系在地球坐标系下的朝向
     BodyFrameToEarthFrame(DM_xb, INS_DM.xn, INS_DM.q);
@@ -140,7 +142,7 @@ HAL_StatusTypeDef dm_imu_cmd(uint8_t rid, uint8_t op, const uint8_t *data, uint8
         {
             if ((uint32_t)(HAL_GetTick() - t0) > IMU_WAIT_ACK_TIMEOUT_MS)
                 break;
-            osDelay(1);                 
+            osDelay(1);
         }
         if (DM_IMU_Task_Handle.imu_flag_handle_typedef.if_ack_updata ==true)
         {
@@ -167,7 +169,7 @@ uint8_t ack=1;
     if( if_stop_activate_info ==true)
     {
         if ((dm_imu_cmd(DM_IMU_RID_BAUD,DM_IMU_OP_READ,NULL,&ack)!=HAL_OK)||(ack!=DM_IMU_ACK_SUCCESS))
-        { 
+        {
             return CGF_FAIL;
         }
         if ((dm_imu_cmd(DM_IMU_RID_INTERVAL,DM_IMU_OP_READ,NULL,&ack)!=HAL_OK)||(ack!=DM_IMU_ACK_SUCCESS))
@@ -179,7 +181,7 @@ uint8_t ack=1;
         {
             return CGF_FAIL;
         }
-        DM_IMU_Task_Handle.imu_time_handle_typedef.activate_run_time=HAL_GetTick(); 
+        DM_IMU_Task_Handle.imu_time_handle_typedef.activate_run_time=HAL_GetTick();
         DM_IMU_Task_Handle.imu_flag_handle_typedef.if_init_ok = true;
         return CGF_SUCCESS;
     }
@@ -193,7 +195,7 @@ void DM_imu_Init(void)
     memset(&INS_DM, 0, sizeof(INS_DM));
     INS_DM.last_time_tample=DWT->CYCCNT;
     INS_DM.AccelLPF=0.0085;
-    DM_IMU_Task_Handle.imu_time_handle_typedef.activate_run_time= HAL_GetTick(); 
+    DM_IMU_Task_Handle.imu_time_handle_typedef.activate_run_time= HAL_GetTick();
     DM_IMU_Task_Handle.imu_flag_handle_typedef.if_activate_info_receiving = false;
     DM_IMU_Task_Handle.imu_flag_handle_typedef.if_stop_activate_info = true;
     DM_IMU_Task_Handle.imu_flag_handle_typedef.if_one_group_receive_over=true;
@@ -202,7 +204,7 @@ void DM_imu_Init(void)
     dm_imu_rx_start(&DM_IMU_Task_Handle);
 }
 
-   
+
 
 void Start_Imu_Task(void *argument)
 {
@@ -221,10 +223,43 @@ void Start_Imu_Task(void *argument)
             {
                 osDelay(DM_IMU_RESTART_MS);
             }
+
         }
+
         //从队列里取接收到的数据
         dm_imu_copy_data();
-      
+        #if USE_DM_IMU
+        Get_INS_Date();
+        #endif
         osDelay(1);
+    }
+}
+void Get_INS_Date()
+{
+    for(uint8_t i=0;i<3;i++)
+    {
+        INS.Accel[i]=INS_DM.accel[i];
+        INS.Gyro[i]=INS_DM.gyro[i];
+        INS.MotionAccel_b[i]=INS_DM.MotionAccel_b[i];
+        INS.MotionAccel_n[i]=INS_DM.MotionAccel_n[i];
+        INS.gravite_in_gimbal_sys[i]=INS_DM.gravite_in_gimbal_sys[i];
+        INS.xn[i]=INS_DM.xn[i];
+        INS.yn[i]=INS_DM.yn[i];
+        INS.zn[i]=INS_DM.zn[i];
+    }
+    for(uint8_t i=0;i<3;i++)
+    {
+        INS.q[i]=INS_DM.q[i];
+    }
+    INS.Yaw=INS_DM.Yaw;
+    INS.Pitch=INS_DM.Pitch;
+    INS.Roll=INS_DM.Roll;
+    INS.YawTotalAngle=INS_DM.YawTotalAngle;
+    INS.atanxz=INS_DM.atanxz;
+    INS.atanyz=INS_DM.atanyz;
+    if(INS.ins_if_enable==0)
+    {
+        INS.ins_if_enable=1;
+        xEventGroupSetBits(system_event,IMU_TASK_READY);
     }
 }

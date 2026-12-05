@@ -5,6 +5,7 @@
 
 #include "main.h"
 #include "DM_IMU_driver.h"
+#define USE_DM_IMU 0
 typedef struct
 {
     float q[4];                       /* w, x, y, z */
@@ -41,5 +42,6 @@ HAL_StatusTypeDef dm_imu_cmd(uint8_t rid, uint8_t op, const uint8_t *data, uint8
 #define DM_IMU_FRAME_OP(f)       ((f)[4])
 #define DM_IMU_FRAME_ACK(f)      ((f)[21])
 bool DM_Decice_Detect(DM_Imu_Task_Detect_t *Detect_handle);
+void Get_INS_Date();
 void DM_imu_Init(void);
 #endif

@@ -45,19 +45,19 @@ typedef enum
 	UP_SHORT=3,
 	UP_LONG=5
 }Wheel_State_t;
-//°´¼üµÄ×´Ì¬ÅĞ¶ÏÃ¶¾Ù
+//æŒ‰é”®çš„çŠ¶æ€åˆ¤æ–­æšä¸¾
 typedef enum
 {
 	NO_PRESS=0,
 	SHORT_PRESS=1,
 	LONG_PRESS=2
 }BOARD_STSTE_t;
-//°´¼ü×´Ì¬ÅĞ¶Ï½á¹¹Ìå
+//æŒ‰é”®çŠ¶æ€åˆ¤æ–­ç»“æ„ä½“
 typedef struct{
-	uint8_t press_time; //µ¥¸ö¼üÅÌ°´ÏÂ¼ÆÊı
-	uint8_t last_press_time;  //¼ÇÂ¼ÉÏÒ»´ÎµÄÊ±¼ä
-	uint8_t last_board;  //¼ÇÂ¼ÉÏÒ»´ÎµÄ°´¼üÖµ
-	BOARD_STSTE_t BOARD_STSTE;   //°´¼ü×´Ì¬
+	uint8_t press_time; //å•ä¸ªé”®ç›˜æŒ‰ä¸‹è®¡æ•°
+	uint8_t last_press_time;  //è®°å½•ä¸Šä¸€æ¬¡çš„æ—¶é—´
+	uint8_t last_board;  //è®°å½•ä¸Šä¸€æ¬¡çš„æŒ‰é”®å€¼
+	BOARD_STSTE_t BOARD_STSTE;   //æŒ‰é”®çŠ¶æ€
 }key_board_state_handle;
 typedef struct
 {
@@ -131,7 +131,7 @@ typedef struct
 	uint8_t last_press_R;
 	BOARD_STSTE_t MOUSE_STATE_L;
 	BOARD_STSTE_t LAST_MOUSE_STATE_L;
-	//ÓÒ°´¼ü×´Ì¬
+	//å³æŒ‰é”®çŠ¶æ€
 	BOARD_STSTE_t MOUSE_STATE_R;
 	BOARD_STSTE_t LAST_MOUSE_STATE_R;
 }mouse_t;

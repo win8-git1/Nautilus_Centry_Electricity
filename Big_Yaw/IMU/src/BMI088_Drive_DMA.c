@@ -1,8 +1,8 @@
 /*
  * @Author: 赵立祥
  * @Date: 2026-11-20 17:45:38
- * @LastEditors: 赵立祥
- * @LastEditTime: 2026-11-24 14:19:09
+ * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
+ * @LastEditTime: 2026-12-04 04:31:21
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: DMA读取BMI088数据，借鉴华东理工大学的哨兵C板开源
@@ -327,7 +327,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         SPI_DMA_enable(what_spi,accel_dma_tx_buf,accel_dma_rx_buf, SPI_DMA_ACCEL_LENGHT);
         return;
     }
-
     if ((accel_temp_update_flag & (1 << IMU_DR_SHFITS)) && !(((DMA_Stream_TypeDef *)what_spi->hdmarx->Instance)->CR & DMA_SxCR_EN) && !(((DMA_Stream_TypeDef *)what_spi->hdmarx->Instance)->CR & DMA_SxCR_EN) && !(gyro_update_flag & (1 << IMU_SPI_SHFITS)) && !(accel_update_flag & (1 << IMU_SPI_SHFITS)))
     {
         accel_temp_update_flag &= ~(1 << IMU_DR_SHFITS);

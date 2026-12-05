@@ -83,13 +83,13 @@ typedef enum
 	STEER_MOTOR_TX_ID,
 	YAW_MOTOR_TX_ID,
 }CAN_TX_ID;
-typedef struct __attribute__((packed))
+typedef struct
 
 {
     FDCAN_TxHeaderTypeDef basic_can_head;
    uint8_t tx_buf_can_stand[8];
 }stand_can_frame_t;
-typedef struct __attribute__((packed))
+typedef struct
 
 {
 	FDCAN_TxHeaderTypeDef fd_can_head;
@@ -158,11 +158,6 @@ typedef struct
 }Unitree_Date_handle;
 
 //以下为变量声明区
-extern FD_can_frame_t board_to_board_data;
-extern stand_can_frame_t  Steer_Motor_current;
-extern stand_can_frame_t  speed_Motor_current;
-extern stand_can_frame_t  Big_Yaw_Motor_Torque;
-extern stand_can_frame_t  super_cap_tx;
 //
 extern dj_motor_measure_t speed_motor_3508[4];
 extern dj_motor_measure_t steer_motor_6020[4];
@@ -196,9 +191,11 @@ void CAN1_Timer_Callback(void);
 void CAN2_Timer_Callback(void);
 void CAN3_Timer_Callback(void);
 void Can_Timer_Callback(TIM_HandleTypeDef *htim);
-void Object_Head_Init(FDCAN_TxHeaderTypeDef *can_handle,uint16_t id_range);
-void Push_Dji_Motor_current_to_queue(stand_can_frame_t *object_motor ,uint8_t CAN_NUMBER,int16_t v1,int16_t v2,int16_t v3,int16_t v4);
-void Object_Fdcan_Head_Init(FDCAN_TxHeaderTypeDef *FD_Can,uint16_t id_range);
+void Push_Dji_Motor_current_to_queue(uint8_t CAN_NUMBER,uint16_t ID_range,int16_t v1,int16_t v2,int16_t v3,int16_t v4);
+void Push_DM_Motor_MIT_To_queue(uint8_t CAN_NUMBER,uint16_t ID_range,float _pos, float _vel, float _KP, float _KD, float _torq);
+void Push_DM_Motor_Enable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range);
+void Push_DM_Motor_Disable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range);
+void Push_DM_Pos_ctrl_To_queue(uint8_t CAN_NUMBER,uint16_t id_range, float _pos, float _vel);
 extern uint8_t tx_data[64];
 
 #endif

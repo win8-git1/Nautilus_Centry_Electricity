@@ -1,8 +1,8 @@
 /*
  * @Author: 赵立祥
  * @Date: 2026-11-16 14:20:31
- * @LastEditors: 赵立祥
- * @LastEditTime: 2026-12-03 02:10:28
+ * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
+ * @LastEditTime: 2026-12-04 11:20:20
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: H7can总线收发封装库，支持freertos队列入队和战队统一的can信号收发形式
@@ -22,14 +22,6 @@ uint8_t can1_rx_buf_fd[64];
 uint8_t can3_rx_buf_fd[64];
 uint8_t can2_rx_buf_fd[64];
 /*以下为变量定义区*/
-FD_can_frame_t board_to_board_data;
-stand_can_frame_t  Steer_Motor_current;
-stand_can_frame_t  speed_Motor_current;
-stand_can_frame_t  Big_Yaw_Motor_Torque;
- stand_can_frame_t  super_cap_tx;
-
-//can1stand_can_frame_t  super_cap_tx;
-
 fdcan_tx_message_handel can1_tx_handle;
 //can2
 fdcan_tx_message_handel can2_tx_handle;
@@ -39,7 +31,6 @@ fdcan_tx_message_handel can3_tx_handle;
 QueueHandle_t can1_tx_queue;
 QueueHandle_t can2_tx_queue;
 QueueHandle_t can3_tx_queue;
-
 //
 void Can_Tx_Init(fdcan_tx_message_handel *the_can_handle,FDCAN_HandleTypeDef * the_can)
 {
@@ -155,17 +146,8 @@ void CAN3_Timer_Callback(void)
         }
     }
 }
-void Push_Dji_Motor_current_to_queue(stand_can_frame_t *object_motor ,uint8_t CAN_NUMBER,int16_t v1,int16_t v2,int16_t v3,int16_t v4)
+void  Push_StandCan_Frame_To_Queue(stand_can_frame_t *object_motor ,uint8_t CAN_NUMBER)
 {
-	object_motor->tx_buf_can_stand[0] = (v1>>8)&0xff;
-	object_motor->tx_buf_can_stand[1] =    (v1)&0xff;
-	object_motor->tx_buf_can_stand[2] = (v2>>8)&0xff;
-	object_motor->tx_buf_can_stand[3] =    (v2)&0xff;
-	object_motor->tx_buf_can_stand[4] = (v3>>8)&0xff;
-	object_motor->tx_buf_can_stand[5] =    (v3)&0xff;
-	object_motor->tx_buf_can_stand[6] = (v4>>8)&0xff;
-	object_motor->tx_buf_can_stand[7] =    (v4)&0xff;
-
 	switch (CAN_NUMBER)
 	{
 		case CAN1_NUMBER:
@@ -180,6 +162,7 @@ void Push_Dji_Motor_current_to_queue(stand_can_frame_t *object_motor ,uint8_t CA
 		}
 		case CAN3_NUMBER:
 		{
+			//该代码配成了FDCAN，不匹配，直接返回
 			return ;
 		}
 		default:
@@ -188,28 +171,143 @@ void Push_Dji_Motor_current_to_queue(stand_can_frame_t *object_motor ,uint8_t CA
 		}
 	}
 }
-void Object_Head_Init(FDCAN_TxHeaderTypeDef *can_handle,uint16_t id_range)
+void  Push_FD_Can_Frame_To_Queue(FD_can_frame_t *object_motor ,uint8_t CAN_NUMBER)
 {
-	can_handle->Identifier=id_range;
-	can_handle->IdType=FDCAN_STANDARD_ID;
-	can_handle->TxFrameType=FDCAN_DATA_FRAME;
-	can_handle->DataLength=FDCAN_DLC_BYTES_8;
-	can_handle->ErrorStateIndicator=FDCAN_ESI_ACTIVE;
-	can_handle->BitRateSwitch=FDCAN_BRS_OFF;
-	can_handle->FDFormat=FDCAN_CLASSIC_CAN;
-	can_handle->TxEventFifoControl=FDCAN_NO_TX_EVENTS;
-	can_handle->MessageMarker=0;
+	switch (CAN_NUMBER)
+	{
+		case CAN3_NUMBER:
+		{
+			xQueueSend(can3_tx_queue,object_motor,0);
+			return ;
+		}
+		default:
+		{
+			return ;
+		}
+	}
 }
-void Object_Fdcan_Head_Init(FDCAN_TxHeaderTypeDef *FD_Can,uint16_t id_range)
+void Push_Dji_Motor_current_to_queue(uint8_t CAN_NUMBER,uint16_t ID_range,int16_t v1,int16_t v2,int16_t v3,int16_t v4)
 {
-	FD_Can->IdType=FDCAN_STANDARD_ID;  //标准ID  or  扩展ID
-    FD_Can->TxFrameType=FDCAN_DATA_FRAME;     //数据帧 /  远程帧
-    FD_Can->DataLength=FDCAN_DLC_BYTES_64;                    //单帧大小 DLC
-	FD_Can->ErrorStateIndicator=FDCAN_ESI_ACTIVE;    //不知，不管他,问了一下AI 这个只有在FD帧格式下有用
-	FD_Can->BitRateSwitch=FDCAN_BRS_ON;           //是否开启波特率切换
-	FD_Can->FDFormat=FDCAN_FD_CAN;     //经典CAN 还是 CAN_FD
-	FD_Can->TxEventFifoControl=FDCAN_NO_TX_EVENTS;   //是否记录发送信息
-    FD_Can->MessageMarker=0; //跟上面的连锁，上面关闭则该项无意义
+	stand_can_frame_t the_can_handle;
+	the_can_handle.basic_can_head.Identifier=ID_range;
+	the_can_handle.basic_can_head.IdType=FDCAN_STANDARD_ID;
+	the_can_handle.basic_can_head.TxFrameType=FDCAN_DATA_FRAME;
+	the_can_handle.basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
+	the_can_handle.basic_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;
+	the_can_handle.basic_can_head.BitRateSwitch=FDCAN_BRS_OFF;
+	the_can_handle.basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
+	the_can_handle.basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
+	the_can_handle.basic_can_head.MessageMarker=0;
+
+	the_can_handle.tx_buf_can_stand[0] = (v1>>8)&0xff;
+	the_can_handle.tx_buf_can_stand[1] =    (v1)&0xff;
+	the_can_handle.tx_buf_can_stand[2] = (v2>>8)&0xff;
+	the_can_handle.tx_buf_can_stand[3] =    (v2)&0xff;
+	the_can_handle.tx_buf_can_stand[4] = (v3>>8)&0xff;
+	the_can_handle.tx_buf_can_stand[5] =    (v3)&0xff;
+	the_can_handle.tx_buf_can_stand[6] = (v4>>8)&0xff;
+	the_can_handle.tx_buf_can_stand[7] =    (v4)&0xff;
+	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
+}
+void Push_DM_Motor_MIT_To_queue(uint8_t CAN_NUMBER,uint16_t ID_range,float _pos, float _vel, float _KP, float _KD, float _torq)
+{
+	uint16_t pos_tmp,vel_tmp,kp_tmp,kd_tmp,tor_tmp;
+    pos_tmp = float_to_uint(_pos,  P_MIN,  P_MAX, 16);
+    vel_tmp = float_to_uint(_vel,  V_MIN,  V_MAX, 12);
+    kp_tmp  = float_to_uint(_KP,  KP_MIN, KP_MAX, 12);
+    kd_tmp  = float_to_uint(_KD,  KD_MIN, KD_MAX, 12);
+    tor_tmp = float_to_uint(_torq, T_MIN,  T_MAX, 12);
+    //避免参数过大电机进入保护模式
+    if(_torq>=33)
+      _torq = 33.0f;
+    if(_torq<=-33)
+      _torq = -33.0f;
+	stand_can_frame_t the_can_handle;
+	the_can_handle.basic_can_head.Identifier=ID_range;
+	the_can_handle.basic_can_head.IdType=FDCAN_STANDARD_ID;
+	the_can_handle.basic_can_head.TxFrameType=FDCAN_DATA_FRAME;
+	the_can_handle.basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
+	the_can_handle.basic_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;
+	the_can_handle.basic_can_head.BitRateSwitch=FDCAN_BRS_OFF;
+	the_can_handle.basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
+	the_can_handle.basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
+	the_can_handle.basic_can_head.MessageMarker=0;
+    the_can_handle.tx_buf_can_stand[0] = (pos_tmp >> 8);
+    the_can_handle.tx_buf_can_stand[1] = pos_tmp;
+    the_can_handle.tx_buf_can_stand[2] = (vel_tmp >> 4);
+    the_can_handle.tx_buf_can_stand[3] = ((vel_tmp&0xF)<<4)|(kp_tmp>>8);
+    the_can_handle.tx_buf_can_stand[4] = kp_tmp;
+    the_can_handle.tx_buf_can_stand[5] = (kd_tmp >> 4);
+    the_can_handle.tx_buf_can_stand[6] = ((kd_tmp&0xF)<<4)|(tor_tmp>>8);
+    the_can_handle.tx_buf_can_stand[7] = tor_tmp;
+
+	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
+}
+void Push_DM_Motor_Enable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range)
+{
+	stand_can_frame_t the_can_handle;
+	the_can_handle.basic_can_head.Identifier=ID_range;
+	the_can_handle.basic_can_head.IdType=FDCAN_STANDARD_ID;
+	the_can_handle.basic_can_head.TxFrameType=FDCAN_DATA_FRAME;
+	the_can_handle.basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
+	the_can_handle.basic_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;
+	the_can_handle.basic_can_head.BitRateSwitch=FDCAN_BRS_OFF;
+	the_can_handle.basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
+	the_can_handle.basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
+	the_can_handle.tx_buf_can_stand[0] = 0xFF;
+	the_can_handle.tx_buf_can_stand[1] = 0xFF;
+	the_can_handle.tx_buf_can_stand[2] = 0xFF;
+    the_can_handle.tx_buf_can_stand[3] = 0xFF;
+	the_can_handle.tx_buf_can_stand[4] = 0xFF;
+	the_can_handle.tx_buf_can_stand[5] = 0xFF;
+	the_can_handle.tx_buf_can_stand[6] = 0xFF;
+	the_can_handle.tx_buf_can_stand[7] = 0xFC;
+	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
+}
+void Push_DM_Motor_Disable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range)
+{
+	stand_can_frame_t the_can_handle;
+	the_can_handle.basic_can_head.Identifier=ID_range;
+	the_can_handle.basic_can_head.IdType=FDCAN_STANDARD_ID;
+	the_can_handle.basic_can_head.TxFrameType=FDCAN_DATA_FRAME;
+	the_can_handle.basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
+	the_can_handle.basic_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;
+	the_can_handle.basic_can_head.BitRateSwitch=FDCAN_BRS_OFF;
+	the_can_handle.basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
+	the_can_handle.basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
+	the_can_handle.tx_buf_can_stand[0] = 0xFF;
+	the_can_handle.tx_buf_can_stand[1] = 0xFF;
+	the_can_handle.tx_buf_can_stand[2] = 0xFF;
+    the_can_handle.tx_buf_can_stand[3] = 0xFF;
+	the_can_handle.tx_buf_can_stand[4] = 0xFF;
+	the_can_handle.tx_buf_can_stand[5] = 0xFF;
+	the_can_handle.tx_buf_can_stand[6] = 0xFF;
+	the_can_handle.tx_buf_can_stand[7] = 0xFD;
+	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
+}
+void Push_DM_Pos_ctrl_To_queue(uint8_t CAN_NUMBER,uint16_t id_range, float _pos, float _vel)
+{
+    uint8_t *pbuf,*vbuf;
+    pbuf=(uint8_t*)&_pos;
+    vbuf=(uint8_t*)&_vel;
+	stand_can_frame_t the_can_handle;
+    the_can_handle.basic_can_head.Identifier= 0x100 + id_range;
+	the_can_handle.basic_can_head.IdType=FDCAN_STANDARD_ID;
+	the_can_handle.basic_can_head.TxFrameType=FDCAN_DATA_FRAME;
+	the_can_handle.basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
+	the_can_handle.basic_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;
+	the_can_handle.basic_can_head.BitRateSwitch=FDCAN_BRS_OFF;
+	the_can_handle.basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
+	the_can_handle.basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
+	the_can_handle.tx_buf_can_stand[0] = *pbuf;
+	the_can_handle.tx_buf_can_stand[1] = *(pbuf+1);
+	the_can_handle.tx_buf_can_stand[2] = *(pbuf+2);
+	the_can_handle.tx_buf_can_stand[3] = *(pbuf+3);
+	the_can_handle.tx_buf_can_stand[4] = *vbuf;
+	the_can_handle.tx_buf_can_stand[5] = *(vbuf+1);
+	the_can_handle.tx_buf_can_stand[6] = *(vbuf+2);
+	the_can_handle.tx_buf_can_stand[7] = *(vbuf+3);
+	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
 }
 //大yaw9个电机
 dj_motor_measure_t speed_motor_3508[4];
@@ -361,13 +459,6 @@ void HAL_FDCAN_RxFifo1Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo1ITs)
 		    }
 		}
     }
-	// else if(RxFifo1ITs&FDCAN_IT_RX_FIFO1_WATERMARK != RESET)
-	// {
-	// 	if(hfdcan->Instance==FDCAN2)
-	// 	{
-
-	// 	}
-	// }
 }
 /*以下为各电机发送电流函数*/
 //DJI电机

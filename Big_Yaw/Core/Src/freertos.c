@@ -66,8 +66,8 @@ const osThreadAttr_t INS_Task_attributes = {
 osThreadId_t System_Up_Data_Handle;
 const osThreadAttr_t System_Up_Data__attributes = {
   .name = "System_Up_Data_",
-  .stack_size = 192 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal4,
 };
 /* Definitions for Referee_Task */
 osThreadId_t Referee_TaskHandle;
@@ -80,7 +80,7 @@ const osThreadAttr_t Referee_Task_attributes = {
 osThreadId_t Big_yaw_TaskHandle;
 const osThreadAttr_t Big_yaw_Task_attributes = {
   .name = "Big_yaw_Task",
-  .stack_size = 192 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for Chassis_Task */
@@ -95,13 +95,13 @@ osThreadId_t System_TaskHandle;
 const osThreadAttr_t System_Task_attributes = {
   .name = "System_Task",
   .stack_size = 256 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityBelowNormal4,
 };
 /* Definitions for Decision_Task */
 osThreadId_t Decision_TaskHandle;
 const osThreadAttr_t Decision_Task_attributes = {
   .name = "Decision_Task",
-  .stack_size = 192 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for Transmit_Task */
@@ -116,7 +116,7 @@ osThreadId_t Detect_TaskHandle;
 const osThreadAttr_t Detect_Task_attributes = {
   .name = "Detect_Task",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityBelowNormal,
 };
 
 /* Private function prototypes -----------------------------------------------*/

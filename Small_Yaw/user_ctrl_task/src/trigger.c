@@ -11,7 +11,7 @@
 #if HEAT_CONTROL
 #endif
 #define OUT_LIMIT_TIME 700
-//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿??
+//é”Ÿæ–¤æ‹·é”Ÿæ–¤æ‹·é”Ÿæ–¤æ‹·é”Ÿ??
 #define ALLOWED_ERROR 1500
 #define ONE_ANGLE  (8192*4)
 #define TRIGGER_BACK_ANGLE  (8192)
@@ -22,15 +22,15 @@
 #define STATE_MACHINE_ALTER
 pid_alg idle_mode_v_a;
 pid_alg idle_mode_x_v;
-//µ¥·¢pid
+//å•å‘pid
 pid_alg singal_mode_x_v;
 pid_alg singal_mode_v_a;
-//Á¬·¢pid
+//è¿å‘pid
 pid_alg torrent_mode_v_a;
-//·´²¦pid
+//åæ‹¨pid
 pid_alg back_pos_circle;
 pid_alg back_vel_circle;
-//²¦µ¯ÅÌ½á¹¹Ìå
+//æ‹¨å¼¹ç›˜ç»“æ„ä½“
 trigger_t  Trigger_s;
 int ppppp=0;
 uint32_t SWITCH_TIME=0;
@@ -44,18 +44,17 @@ void Start_Trigger_Task(void const * argument)
 		#ifdef TRIGGER_START
 	    trigger_calculate(&Trigger_s);
 		#else
-		set_motor_current(&hcan2,0x200,0,0,0,0);
 		#endif
 		osDelay(1);
     }
-	
+
 }
 void trigger_state_judge(trigger_t *Trigger_s)
 {
 	//
 	if(small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.SHOOT_STATE_TX==SHOOT_DISABLE || toe_is_error(BOARD_TO_BOARD_TOE)==true)
 	{
-		//Ä¦²ÁÂÖÃ»¿ª£¬²¦ÅÌÒ²²»ÄÜ¿ª
+		//æ‘©æ“¦è½®æ²¡å¼€ï¼Œæ‹¨ç›˜ä¹Ÿä¸èƒ½å¼€
 		Trigger_s->TRIGGER_STATE=TRIGGER_IDLE;
 	}
 	else
@@ -83,14 +82,14 @@ void trigger_state_judge(trigger_t *Trigger_s)
 				break;
 			}
 		}
-		
+
 	}
 	Trigger_s->LAST_TRIGGER_STATE=Trigger_s->TRIGGER_STATE;
 }
 void Trigger_Vision_State_Choose(trigger_t *Vision_Choose)
 {
     Vision_Fire_Conttrol(&fire_control);
-	
+
 	switch(Vision_Choose->TRIGGER_STATE)
 	{
 		case TRIGGER_IDLE :
@@ -195,7 +194,7 @@ void Trigger_RC_State_Choose(trigger_t *RC_Choose)
 }
 void Heat_Control(trigger_t *Trigger_S)
 {
-	//10£¬30£¬90
+	//10ï¼Œ30ï¼Œ90
 	if(small_Yaw_Rx_Message.shoot_cooling_val<30)
 	{
 		Trigger_S->rapid_mode.shoot_freq= con_freq_10;
@@ -207,7 +206,7 @@ void Heat_Control(trigger_t *Trigger_S)
 		Trigger_S->shoot_remain_limit = trig_30_power_limit ;
 	}
 	else if(small_Yaw_Rx_Message.shoot_cooling_val==60)
-	{   
+	{
 		Trigger_S->rapid_mode.shoot_freq= con_freq_15;
 		Trigger_S->shoot_remain_limit = trig_30_power_limit;
 	}
@@ -221,10 +220,10 @@ void Heat_Control(trigger_t *Trigger_S)
 		Trigger_S->rapid_mode.shoot_freq = con_freq_20;
 		Trigger_S->shoot_remain_limit = trig_90_power_limit;
 	}
-	else 
-	{ 
+	else
+	{
 	    Trigger_S->rapid_mode.shoot_freq= con_freq_10;
-		Trigger_S->shoot_remain_limit= trig_10_power_limit; 
+		Trigger_S->shoot_remain_limit= trig_10_power_limit;
 	}
 	if(small_Yaw_Rx_Message.shoot_heat_val_now>(small_Yaw_Rx_Message.shoot_heat_limit-Trigger_S->shoot_remain_limit))
 	{
@@ -234,7 +233,7 @@ void Heat_Control(trigger_t *Trigger_S)
 	else
 	{
 		Trigger_S->rapid_mode.shoot_freq=Trigger_S->rapid_mode.shoot_freq;
-	}   
+	}
 	Trigger_S->rapid_mode.shoot_freq=20;
 //	Trigger_S->singal_mode.singal_record_ecd=trigger_motor_2006.total_ecd-ONE_ANGLE;
 }
@@ -248,7 +247,7 @@ void Heat_Control(trigger_t *Trigger_S)
 // 		if(Trigger_S->TRIGGER_STATE==SINGAL_MODE || Trigger_S->TRIGGER_STATE==RAPID_MODE)
 // 		{
 // 			if(abs(trigger_motor_2006.speed_rpm)<22 && abs(trigger_motor_2006.given_current)>MAX_CURRENT )
-// 			{	
+// 			{
 // 				JAM_CNT++;
 // 			}
 // 			else
@@ -353,7 +352,7 @@ void singal_calculate(trigger_t *Trigger_S)
 	Trigger_S->singal_mode.singal_tar_ecd=Trigger_S->singal_mode.singal_record_ecd+ONE_ANGLE;
 	                        my_pid_alg(&singal_mode_x_v,trigger_motor_2006.total_ecd,Trigger_S->singal_mode.singal_tar_ecd);
 	Trigger_S->current_send=my_pid_alg(&singal_mode_v_a,trigger_motor_2006.speed_rpm,singal_mode_x_v.tot_out);
-	//¼ÇÂ¼¿ÕÏĞºÍ·´²¦µÄÄ¿±êecd
+	//è®°å½•ç©ºé—²å’Œåæ‹¨çš„ç›®æ ‡ecd
 	Trigger_S->back_record_ecd=trigger_motor_2006.total_ecd;
 	Trigger_S->idle_mode.idle_record_ecd=trigger_motor_2006.total_ecd;
 	//singal_to_idle(Trigger_S);
@@ -363,7 +362,7 @@ void idle_handle(trigger_t *Trigger_S)
 	Trigger_S->idle_mode.idle_tar_ecd=trigger_motor_2006.total_ecd;
 	                        my_pid_alg(&idle_mode_x_v,trigger_motor_2006.total_ecd,Trigger_S->idle_mode.idle_tar_ecd);
 	Trigger_S->current_send=my_pid_alg(&idle_mode_v_a,trigger_motor_2006.speed_rpm,idle_mode_x_v.tot_out);
-	//¼ÇÂ¼µ¥·¢ºÍ·´²¦µÄÄ¿±êecd
+	//è®°å½•å•å‘å’Œåæ‹¨çš„ç›®æ ‡ecd
 	Trigger_S->back_record_ecd=trigger_motor_2006.total_ecd;
 	Trigger_S->singal_mode.singal_record_ecd=trigger_motor_2006.total_ecd;
 }
@@ -377,16 +376,16 @@ void singal_to_idle(trigger_t *Trigger_S)
 			Trigger_S->TRIGGER_STATE=TRIGGER_IDLE;
 			SWITCH_TIME=HAL_GetTick();
 		}
-		else 
+		else
 		{
 			Trigger_S->singal_mode.singal_cnt=HAL_GetTick()-Trigger_S->singal_mode.singal_time;
-			//³¬Ê±¼ì²â
+			//è¶…æ—¶æ£€æµ‹
 			//singal_time_cnt++;
 			if(Trigger_S->singal_mode.singal_cnt>SINGAL_MAX_TIME)
 			{
 				 singal_time_cnt=0;
 				Trigger_S->TRIGGER_STATE=TRIGGER_IDLE;
-				//¼ÇÂ¼µ¥·¢ÇĞ»»µ½¿ÕÏĞµÄÊ±¿Ì
+				//è®°å½•å•å‘åˆ‡æ¢åˆ°ç©ºé—²çš„æ—¶åˆ»
 				SWITCH_TIME=HAL_GetTick();
 			}
 		}
@@ -442,11 +441,11 @@ void back_calculate(trigger_t *Trigger_S)
 // 		}
 //     //}
 // }
-//ÅĞ¶ÏÊÇ·ñ·¢µ¯£¬Îä¿Æ£º
+//åˆ¤æ–­æ˜¯å¦å‘å¼¹ï¼Œæ­¦ç§‘ï¼š
 // bool IF_SHOOT=0;
 // void WUST_judge_if_fire(void)
 // {
-// 	//Ãéµ½µĞÈËºó£¬ÅĞ¶Ïµ±Ç°Ğ¡yawµÄÊµ¼Ê½Ç¶ÈÊÇ·ñÔÚÊÓ¾õ¸ø¶¨µÄÄ¿±êÎó²î·¶Î§ÄÚ£¬Èç¹ûÔÚ¾Í·¢µ¯
+// 	//ç„åˆ°æ•Œäººåï¼Œåˆ¤æ–­å½“å‰å°yawçš„å®é™…è§’åº¦æ˜¯å¦åœ¨è§†è§‰ç»™å®šçš„ç›®æ ‡è¯¯å·®èŒƒå›´å†…ï¼Œå¦‚æœåœ¨å°±å‘å¼¹
 // 	if(wust_vision_rx.appear==true)
 // 	{
 // 		if(shoot_machine.SHOOT_STATE==SHOOT_START)
@@ -477,21 +476,21 @@ void back_calculate(trigger_t *Trigger_S)
 
 // //  if(r)
 // //  {
-// //  
+// //
 //    if(small_yaw_rx_data.shoot_heat>=260-trig_outpost_power_limit )
 // 	{
 // 	    Trigger_S->shoot_freq=0;
 // 	}
-//    else 
+//    else
 // 	{
 // 	    Trigger_S->shoot_freq=con_freq_20;
 //    }
-   
+
 // //  }
 // //   else  Trigger_S->shoot_freq=con_freq_20;
 // }
 //2.7
-/*************ÒÔÏÂÎª²¨µ¨ÅÌ³õÊ¼»¯******************/
+/*************ä»¥ä¸‹ä¸ºæ³¢èƒ†ç›˜åˆå§‹åŒ–******************/
 void triggr_init(trigger_t *Trigger_S)
 {
 	memset(Trigger_S,0,sizeof(*Trigger_S));

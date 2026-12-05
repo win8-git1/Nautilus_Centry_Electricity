@@ -59,12 +59,12 @@ void Start_System_Task(void const * argument)
 //		Trigger_s.if_shoot_allow=false;
 //	}
 //}
-//���Сyaw�۵�״̬
+//检测小yaw折叠状态
 void Small_Yaw_State_Detect(fold_gimbal_t * fold_state)
 {
 	switch(small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.Small_yaw_stste)
 	{
-		//ʧ��ʱ��ǰ�۵������ʲô״̬�ͱ���ԭ״̬����
+		//失能时当前折叠电机是什么状态就保持原状态不变
 		case SMALL_YAW_DISABLE :
 		{
 			Disable_Gimbal_Detect(fold_state);
@@ -99,10 +99,10 @@ void Small_Yaw_State_Detect(fold_gimbal_t * fold_state)
 		}
 	}
 	Folding_Over_Time_Detect(fold_state);
-	//��¼��һ�ε�״̬
+	//记录上一次的状态
 	fold_state->LAST_FOLD_STATE=fold_state->FOLD_STATE;
 }
-//չ��
+//展开
 void Unfold_Detect(fold_gimbal_t * fold_state)
 {
 	if(fabs(roll_motor_4310.POS-UNFOLD_ANGLE)< 0.15f)
@@ -151,7 +151,7 @@ void Fold_Detect(fold_gimbal_t * fold_state)
 	else
 	{
 		fold_state->FOLD_STATE=FOLDING;
-	    //�ж�Сyaw�Ƿ����
+	    //判断小yaw是否回正
 		if(abs(yaw_motor_6020.ecd-YAW_FRONT_ECD)<75u)
 		{
 			fold_state->yaw_if_back_mid=true;
@@ -160,7 +160,7 @@ void Fold_Detect(fold_gimbal_t * fold_state)
 		{
 		    fold_state->yaw_if_back_mid=false;
 		}
-		//�ж�pitch�Ƿ�ˮƽ
+		//判断pitch是否水平
 		if(fabs(INS.Pitch-PITCH_HORIZON_INS_VAL)<7.0f)
 		{
 			fold_state->pitch_if_horizon=true;
@@ -181,7 +181,7 @@ void Fold_Detect(fold_gimbal_t * fold_state)
 	fold_state->if_reset_over=true;
 	//
 }
-//�ж��Ƿ����reset
+//判断是否进入reset
 void Folding_Over_Time_Detect(fold_gimbal_t * folding_time_out)
 {
 	// if(folding_time_out->FOLD_STATE==FOLDING)
@@ -196,14 +196,14 @@ void Folding_Over_Time_Detect(fold_gimbal_t * folding_time_out)
 	// 	{
 	// 		folding_time_out->folding_cnt=0;
 	// 	}
-	// 	//���ڳ�ʱʱ��
+	// 	//大于超时时间
 	// 	if(	folding_time_out->folding_cnt>JAM_OVER_TIME_LIMIT)
 	// 	{
 	// 		folding_time_out->if_reset_folding=true;
 	// 		folding_time_out->folding_cnt=0;
 	// 	}
 	// }
-    //����۵���ʼʱ����м�ʱ
+    //检测折叠开始时间进行计时
 	if(folding_time_out->FOLD_STATE==FOLDING && folding_time_out->LAST_FOLD_STATE!= FOLDING)
 	{
 		folding_time_out->folding_time=HAL_GetTick();
@@ -216,7 +216,7 @@ void Folding_Over_Time_Detect(fold_gimbal_t * folding_time_out)
 	{
 		folding_time_out->folding_cnt=0;
 	}
-	//6�����δ�۵����������
+	//6秒后仍未折叠完成则重置
 	if(folding_time_out->if_reset_folding==false)
 	{
 		if(folding_time_out->folding_cnt>1500)
@@ -244,11 +244,11 @@ void Disable_Gimbal_Detect(fold_gimbal_t * fold_state)
 }
 void Get_Small_Yaw_Base_Angle(Small_yaw_angle_t *Small_Yaw_Base_Angle)
 {
-	//����е��λ�й�������ȥ���޹�������ԭ����ֵ
+	//若机械限位有过零则消去，无过零则用原来的值
 	//-4096~+4,096
 	Small_Yaw_Base_Angle->temp_yaw_ecd=yaw_motor_6020.ecd;// > 4096 ? motor_yaw.ecd-8192 : motor_yaw.ecd;
 	Small_Yaw_Base_Angle->small_yaw_front_ecd=YAW_FRONT_ECD;
-	//�õ�Сyaw��Դ�yaw�ĽǶȣ���Ϊ��
+	//得到小yaw相对大yaw的角度，左为正
 	Small_Yaw_Base_Angle->small_yaw_diff_angle=(Small_Yaw_Base_Angle->temp_yaw_ecd-	Small_Yaw_Base_Angle->small_yaw_front_ecd)/8191.0f*360.0f;
 	//
 	if(Small_Yaw_Base_Angle->small_yaw_diff_angle>180.0f)
@@ -260,10 +260,10 @@ void Get_Small_Yaw_Base_Angle(Small_yaw_angle_t *Small_Yaw_Base_Angle)
 		Small_Yaw_Base_Angle->small_yaw_diff_angle+=360.0f;
 	}
 	
-	//�õ���yaw��Сyaw����ϵ�µ�ֵ��1�������Ӿ���2��Ѳ��ʱ�ø�ֵ����Сyawֵ�������ۼӼ��ɵõ�Ŀ��Сyaw
+	//得到大yaw在小yaw坐标系下的值，1：传给视觉，2：巡航时用该值加上小yaw值的增量累加即可得到目标小yaw
 	Small_Yaw_Base_Angle->big_yaw_val_in_small_yaw_system=INS.YawTotalAngle-Small_Yaw_Base_Angle->small_yaw_diff_angle;
 }
-//��أ����ڲ������ڴ�yaw�����˸о�û�б�Ҫ������trigger����һ������ֱ����system������л���ж�
+//火控，由于拨弹盘在大yaw，个人感觉没有必要单独给trigger安排一个任务，直接在system里面进行火控判断
 void Vision_Fire_Conttrol(fire_control_t * fire_control)
 {
 	fire_control->now_diff_angle=wust_vision_rx.target_yaw-INS.Yaw;
@@ -275,7 +275,7 @@ void Vision_Fire_Conttrol(fire_control_t * fire_control)
 	{
 		fire_control->now_diff_angle+=180.0f;
 	}
-	//ǰ�������ʶ�𵽵��� ��Сyawչ�����Ӿ�ͨ������
+	//前面主相机识别到敌人 ，小yaw展开，视觉通信正常
 	if(wust_vision_rx.appear==1 && 
 	   FOLD_GIMBAL_STATE.FOLD_STATE==UNFOLD && 
 	   toe_is_error(VISION_TOE)==false&& 
@@ -310,7 +310,7 @@ void Vision_Fire_Conttrol(fire_control_t * fire_control)
 //void LQR_Curve_fitting(fitting_data_t *fit_data)
 //{
 //	
-//	//������Ť�ص���
+//	//反馈的扭矩电流
 //	fit_data->dt=DWT_GetDeltaT(&fit_data->time_record);
 //	if (fit_data->dt != fit_data->dt || fit_data->dt <= 0.0f || fit_data->dt > 0.02f)
 //    {
@@ -337,7 +337,7 @@ void Trigger_Data_Updata(trigger_t *Trigger_S)
 {
   //  trigger_vision_Switch(Trigger_S);
     Trigger_Jam_Detect(&trigger_detect);
-	//�����ϵ�ǰģʽΪ������û�д�������
+	//不符合当前模式为单发且没有触发卡弹
 	if(!(Trigger_S->TRIGGER_STATE==SINGAL_MODE && trigger_detect.if_need_back==false))
 	{
 		Trigger_S->singal_mode.singal_time=HAL_GetTick();
@@ -360,13 +360,13 @@ void Trigger_Jam_Detect(trigger_detect_t * trigger_det)
 }
 void Judge_If_Jam(trigger_detect_t * trigger_det)
 {
-	//�ٶ�
-	//�����Ͽ���ʱʵʱ���µ�ǰʱ��
+	//速度
+	//不符合卡弹时实时更新当前时间
 	if((trigger_det->if_need_back==true) ||!(  (trigger_motor_2006.speed_rpm<JAM_SPEED_LIMIT   && trigger_motor_2006.speed_rpm >-JAM_SPEED_LIMIT)   &&  ((trigger_motor_2006.given_current>JAM_CURRENT)  || (trigger_motor_2006.given_current < -JAM_CURRENT))  ) )
 	{
 		trigger_det->JAM_TIME=HAL_GetTick();
 	}
-	//����ʱ��ʱ�䲻�ٸ���
+	//卡弹时该时间不再更新
 	trigger_det->JAM_CNT=HAL_GetTick()-trigger_det->JAM_TIME;
 	//
 	if(small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.TRIGGER_STATE==TRIGGER_RC)
@@ -399,7 +399,7 @@ void End_Back(trigger_detect_t * trigger_det)
 		}
 		else
 		{
-			//�������̳�ʱ���
+			//卡弹过程超时检测
 			trigger_det->jaming_cnt=HAL_GetTick()-trigger_det->jaming_time;
 			if(trigger_det->jaming_cnt>1000)
 			{
@@ -460,7 +460,7 @@ void Small_Yaw_LED_Waring(Warning_data_t *warninng)
 			warninng->if_motor_off_line=true;
 		}
 	}
-	//���ʧ�����ȼ����
+	//电机失联优先级最高
 	if(warninng->if_motor_off_line==true)
 	{
 		warninng->led_color.ws2812_blue_number=0;
@@ -483,7 +483,7 @@ void Small_Yaw_LED_Waring(Warning_data_t *warninng)
 	}
 	else if(warninng->if_vision_off_line==true)
 	{
-		//���Ӿ� ���Ƶ���
+		//掉视觉 ：黄灯闪
 		warninng->led_color.ws2812_blue_number=0;
 		warninng->led_color.ws2812_red_number+=warninng->led_color.red_dir;
 		warninng->led_color.ws2812_green_number=warninng->led_color.ws2812_red_number;
@@ -505,16 +505,16 @@ void Small_Yaw_LED_Waring(Warning_data_t *warninng)
 	}
 	else
 	{
-		//�̵� ��ͨ������
+		//绿灯 ：通信正常
 		warninng->led_color.ws2812_blue_number=0;
 		warninng->led_color.ws2812_red_number=0;
 		warninng->led_color.ws2812_green_number=200;
 	}
 	ws2812_show_number_DMA(warninng->led_color.ws2812_red_number,warninng->led_color.ws2812_green_number,warninng->led_color.ws2812_blue_number);
 }
-/*���⹩��ʹ�����ţ�һ������·PWM����5V��������룬
-  ������·�ֱ����������XT30���⹩�磬1��2��Ӧcan1��can2
-  ����CAN�շ���5V���磬ֻ����¼���޷��շ����ݣ��������usb5����
+/*对外供电使能引脚，一个是四路PWM对外5V供电的排针，
+  另外两路分别管左右两个XT30对外供电，1，2对应can1，can2
+  板载CAN收发器5V供电，只连烧录线无法收发数据，建议电脑usb5供电
   */
 void Power_Enable(void)
 {

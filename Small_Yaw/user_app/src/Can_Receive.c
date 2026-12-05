@@ -1,10 +1,26 @@
+/*
+ * @Author: èµµç«‹ç¥¥
+ * @Date: 2026-11-16 14:20:31
+ * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
+ * @LastEditTime: 2026-12-04 04:32:46
+ * @Telephone: 13356347292
+ * @QQ: 1637938206
+ * @Description: H7canæ€»çº¿æ”¶å‘å°è£…åº“ï¼Œæ”¯æŒfreertosé˜Ÿåˆ—å…¥é˜Ÿå’Œæˆ˜é˜Ÿç»Ÿä¸€çš„canä¿¡å·æ”¶å‘å½¢å¼
+ *
+ *  Copyright (c) 2026 by èµµç«‹ç¥¥, All Rights Reserved.
+ */
 #include "Can_Receive.h"
 #include "bsp_transmit.h"
 #include "FreeRTOS.h"
 #include "string.h"
+// uint8_t can1_rx_buf_stand[8];
+// uint8_t can3_rx_buf_stand[8];
+// uint8_t can2_rx_buf_stand[8];
+// uint8_t can1_rx_buf_fd[64];
+// uint8_t can3_rx_buf_fd[64];
+// uint8_t can2_rx_buf_fd[64];
 int llllp=0;
 FDCAN_RxHeaderTypeDef temp_rx_head;
-uint8_t stand_can2_Rx_Buf[8];
 
 QueueHandle_t can1_tx_queue;
 QueueHandle_t can2_tx_queue;
@@ -32,31 +48,31 @@ void Can_Tx_Init(fdcan_tx_message_handel *the_can_handle,FDCAN_HandleTypeDef * t
 	the_can_handle->basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
 	the_can_handle->basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
 	the_can_handle->basic_can_head.MessageMarker=0;
-	//	ÒÔÏÂÎªfdcanÄ£Ê½ÏÂµÄÖÙ²Ã³¡ºÍ¿ØÖÆ³¡µÄÅäÖÃ
+	//	ä»¥ä¸‹ä¸ºfdcanæ¨¡å¼ä¸‹çš„ä»²è£åœºå’Œæ§åˆ¶åœºçš„é…ç½®
 
-    the_can_handle->fd_can_head.IdType=FDCAN_STANDARD_ID;  //±ê×¼ID  or  À©Õ¹ID
-    the_can_handle->fd_can_head.TxFrameType=FDCAN_DATA_FRAME;     //Êı¾İÖ¡ /  Ô¶³ÌÖ¡
-    the_can_handle->fd_can_head.DataLength=FDCAN_DLC_BYTES_64;                    //µ¥Ö¡´óĞ¡ DLC
-    the_can_handle->fd_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;    //²»Öª£¬²»¹ÜËû,ÎÊÁËÒ»ÏÂAI Õâ¸öÖ»ÓĞÔÚFDÖ¡¸ñÊ½ÏÂÓĞÓÃ
-    the_can_handle->fd_can_head.BitRateSwitch=FDCAN_BRS_ON;           //ÊÇ·ñ¿ªÆô²¨ÌØÂÊÇĞ»»
-    the_can_handle->fd_can_head.FDFormat=FDCAN_FD_CAN;     //¾­µäCAN »¹ÊÇ CAN_FD
-    the_can_handle->fd_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;   //ÊÇ·ñ¼ÇÂ¼·¢ËÍĞÅÏ¢
-    the_can_handle->fd_can_head.MessageMarker=0; //¸úÉÏÃæµÄÁ¬Ëø£¬ÉÏÃæ¹Ø±ÕÔò¸ÃÏîÎŞÒâÒå
+    the_can_handle->fd_can_head.IdType=FDCAN_STANDARD_ID;  //æ ‡å‡†ID  or  æ‰©å±•ID
+    the_can_handle->fd_can_head.TxFrameType=FDCAN_DATA_FRAME;     //æ•°æ®å¸§ /  è¿œç¨‹å¸§
+    the_can_handle->fd_can_head.DataLength=FDCAN_DLC_BYTES_64;                    //å•å¸§å¤§å° DLC
+    the_can_handle->fd_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;    //ä¸çŸ¥ï¼Œä¸ç®¡ä»–,é—®äº†ä¸€ä¸‹AI è¿™ä¸ªåªæœ‰åœ¨FDå¸§æ ¼å¼ä¸‹æœ‰ç”¨
+    the_can_handle->fd_can_head.BitRateSwitch=FDCAN_BRS_ON;           //æ˜¯å¦å¼€å¯æ³¢ç‰¹ç‡åˆ‡æ¢
+    the_can_handle->fd_can_head.FDFormat=FDCAN_FD_CAN;     //ç»å…¸CAN è¿˜æ˜¯ CAN_FD
+    the_can_handle->fd_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;   //æ˜¯å¦è®°å½•å‘é€ä¿¡æ¯
+    the_can_handle->fd_can_head.MessageMarker=0; //è·Ÿä¸Šé¢çš„è¿é”ï¼Œä¸Šé¢å…³é—­åˆ™è¯¥é¡¹æ— æ„ä¹‰
 	memset(the_can_handle->tx_buf_can_fd,0,sizeof(the_can_handle->tx_buf_can_fd));
 
 	memset(the_can_handle->tx_buf_can_stand,0,sizeof(the_can_handle->tx_buf_can_stand));
 
 }
-//´´½¨µÄcan·¢ËÍ¶ÓÁĞ
+//åˆ›å»ºçš„canå‘é€é˜Ÿåˆ—
 void Creat_can_tx_queue(void)
 {
-	taskENTER_CRITICAL(); // ½øÈëÁÙ½çÇø
-	//±ê×¼Ö¡
+	taskENTER_CRITICAL(); // è¿›å…¥ä¸´ç•ŒåŒº
+	//æ ‡å‡†å¸§
     can1_tx_queue = xQueueCreate(CAN1_TX_QUEUE_LENTH, sizeof(stand_can_frame_t));
     can2_tx_queue = xQueueCreate(CAN2_TX_QUEUE_LENTH, sizeof(stand_can_frame_t));
 	//FDÖ¡
     can3_tx_queue = xQueueCreate(CAN3_TX_QUEUE_LENTH, sizeof(FD_can_frame_t));
-    taskEXIT_CRITICAL(); //ÍË³öÁÙ½çÇø
+    taskEXIT_CRITICAL(); //é€€å‡ºä¸´ç•ŒåŒº
     if (can1_tx_queue == NULL || can2_tx_queue == NULL || can3_tx_queue == NULL)
 	{
 		Error_Handler();
@@ -118,7 +134,7 @@ void CAN2_Timer_Callback(void)
 void CAN3_Timer_Callback(void)
 {
     FD_can_frame_t SendCanTxMsg;
-	//ÅĞ¶Ï·¢ËÍ¶ÓÁĞÀïÊÇ·ñ»¹ÓĞ¿ÕÎ»
+	//åˆ¤æ–­å‘é€é˜Ÿåˆ—é‡Œæ˜¯å¦è¿˜æœ‰ç©ºä½
 	if(HAL_FDCAN_GetTxFifoFreeLevel(&hfdcan3)==0)
 	{
 		return;
@@ -135,17 +151,8 @@ void CAN3_Timer_Callback(void)
         }
     }
 }
-void Push_Dji_Motor_current_to_queue(stand_can_frame_t *object_motor ,uint8_t CAN_NUMBER,int16_t v1,int16_t v2,int16_t v3,int16_t v4)
+void  Push_StandCan_Frame_To_Queue(stand_can_frame_t *object_motor ,uint8_t CAN_NUMBER)
 {
-	object_motor->tx_buf_can_stand[0] = (v1>>8)&0xff;
-	object_motor->tx_buf_can_stand[1] =    (v1)&0xff;
-	object_motor->tx_buf_can_stand[2] = (v2>>8)&0xff;
-	object_motor->tx_buf_can_stand[3] =    (v2)&0xff;
-	object_motor->tx_buf_can_stand[4] = (v3>>8)&0xff;
-	object_motor->tx_buf_can_stand[5] =    (v3)&0xff;
-	object_motor->tx_buf_can_stand[6] = (v4>>8)&0xff;
-	object_motor->tx_buf_can_stand[7] =    (v4)&0xff;
-
 	switch (CAN_NUMBER)
 	{
 		case CAN1_NUMBER:
@@ -160,6 +167,7 @@ void Push_Dji_Motor_current_to_queue(stand_can_frame_t *object_motor ,uint8_t CA
 		}
 		case CAN3_NUMBER:
 		{
+			//è¯¥ä»£ç é…æˆäº†FDCANï¼Œä¸åŒ¹é…ï¼Œç›´æ¥è¿”å›
 			return ;
 		}
 		default:
@@ -168,6 +176,145 @@ void Push_Dji_Motor_current_to_queue(stand_can_frame_t *object_motor ,uint8_t CA
 		}
 	}
 }
+void  Push_FD_Can_Frame_To_Queue(FD_can_frame_t *object_motor ,uint8_t CAN_NUMBER)
+{
+	switch (CAN_NUMBER)
+	{
+		case CAN3_NUMBER:
+		{
+			xQueueSend(can3_tx_queue,object_motor,0);
+			return ;
+		}
+		default:
+		{
+			return ;
+		}
+	}
+}
+void Push_Dji_Motor_current_to_queue(uint8_t CAN_NUMBER,uint16_t ID_range,int16_t v1,int16_t v2,int16_t v3,int16_t v4)
+{
+	stand_can_frame_t the_can_handle;
+	the_can_handle.basic_can_head.Identifier=ID_range;
+	the_can_handle.basic_can_head.IdType=FDCAN_STANDARD_ID;
+	the_can_handle.basic_can_head.TxFrameType=FDCAN_DATA_FRAME;
+	the_can_handle.basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
+	the_can_handle.basic_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;
+	the_can_handle.basic_can_head.BitRateSwitch=FDCAN_BRS_OFF;
+	the_can_handle.basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
+	the_can_handle.basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
+	the_can_handle.basic_can_head.MessageMarker=0;
+
+	the_can_handle.tx_buf_can_stand[0] = (v1>>8)&0xff;
+	the_can_handle.tx_buf_can_stand[1] =    (v1)&0xff;
+	the_can_handle.tx_buf_can_stand[2] = (v2>>8)&0xff;
+	the_can_handle.tx_buf_can_stand[3] =    (v2)&0xff;
+	the_can_handle.tx_buf_can_stand[4] = (v3>>8)&0xff;
+	the_can_handle.tx_buf_can_stand[5] =    (v3)&0xff;
+	the_can_handle.tx_buf_can_stand[6] = (v4>>8)&0xff;
+	the_can_handle.tx_buf_can_stand[7] =    (v4)&0xff;
+	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
+}
+void Push_DM_Motor_MIT_To_queue(uint8_t CAN_NUMBER,uint16_t ID_range,float _pos, float _vel, float _KP, float _KD, float _torq)
+{
+	uint16_t pos_tmp,vel_tmp,kp_tmp,kd_tmp,tor_tmp;
+    pos_tmp = float_to_uint(_pos,  P_MIN,  P_MAX, 16);
+    vel_tmp = float_to_uint(_vel,  V_MIN,  V_MAX, 12);
+    kp_tmp  = float_to_uint(_KP,  KP_MIN, KP_MAX, 12);
+    kd_tmp  = float_to_uint(_KD,  KD_MIN, KD_MAX, 12);
+    tor_tmp = float_to_uint(_torq, T_MIN,  T_MAX, 12);
+    //é¿å…å‚æ•°è¿‡å¤§ç”µæœºè¿›å…¥ä¿æŠ¤æ¨¡å¼
+    if(_torq>=33)
+      _torq = 33.0f;
+    if(_torq<=-33)
+      _torq = -33.0f;
+	stand_can_frame_t the_can_handle;
+	the_can_handle.basic_can_head.Identifier=ID_range;
+	the_can_handle.basic_can_head.IdType=FDCAN_STANDARD_ID;
+	the_can_handle.basic_can_head.TxFrameType=FDCAN_DATA_FRAME;
+	the_can_handle.basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
+	the_can_handle.basic_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;
+	the_can_handle.basic_can_head.BitRateSwitch=FDCAN_BRS_OFF;
+	the_can_handle.basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
+	the_can_handle.basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
+	the_can_handle.basic_can_head.MessageMarker=0;
+    the_can_handle.tx_buf_can_stand[0] = (pos_tmp >> 8);
+    the_can_handle.tx_buf_can_stand[1] = pos_tmp;
+    the_can_handle.tx_buf_can_stand[2] = (vel_tmp >> 4);
+    the_can_handle.tx_buf_can_stand[3] = ((vel_tmp&0xF)<<4)|(kp_tmp>>8);
+    the_can_handle.tx_buf_can_stand[4] = kp_tmp;
+    the_can_handle.tx_buf_can_stand[5] = (kd_tmp >> 4);
+    the_can_handle.tx_buf_can_stand[6] = ((kd_tmp&0xF)<<4)|(tor_tmp>>8);
+    the_can_handle.tx_buf_can_stand[7] = tor_tmp;
+
+	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
+}
+void Push_DM_Motor_Enable_To_queue(stand_can_frame_t *object_motor ,uint8_t CAN_NUMBER,uint8_t ID_range)
+{
+	stand_can_frame_t the_can_handle;
+	the_can_handle.basic_can_head.Identifier=ID_range;
+	the_can_handle.basic_can_head.IdType=FDCAN_STANDARD_ID;
+	the_can_handle.basic_can_head.TxFrameType=FDCAN_DATA_FRAME;
+	the_can_handle.basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
+	the_can_handle.basic_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;
+	the_can_handle.basic_can_head.BitRateSwitch=FDCAN_BRS_OFF;
+	the_can_handle.basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
+	the_can_handle.basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
+	the_can_handle.tx_buf_can_stand[0] = 0xFF;
+	the_can_handle.tx_buf_can_stand[1] = 0xFF;
+	the_can_handle.tx_buf_can_stand[2] = 0xFF;
+    the_can_handle.tx_buf_can_stand[3] = 0xFF;
+	the_can_handle.tx_buf_can_stand[4] = 0xFF;
+	the_can_handle.tx_buf_can_stand[5] = 0xFF;
+	the_can_handle.tx_buf_can_stand[6] = 0xFF;
+	the_can_handle.tx_buf_can_stand[7] = 0xFC;
+	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
+}
+void Push_DM_Motor_Disable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range)
+{
+	stand_can_frame_t the_can_handle;
+	the_can_handle.basic_can_head.Identifier=ID_range;
+	the_can_handle.basic_can_head.IdType=FDCAN_STANDARD_ID;
+	the_can_handle.basic_can_head.TxFrameType=FDCAN_DATA_FRAME;
+	the_can_handle.basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
+	the_can_handle.basic_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;
+	the_can_handle.basic_can_head.BitRateSwitch=FDCAN_BRS_OFF;
+	the_can_handle.basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
+	the_can_handle.basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
+	the_can_handle.tx_buf_can_stand[0] = 0xFF;
+	the_can_handle.tx_buf_can_stand[1] = 0xFF;
+	the_can_handle.tx_buf_can_stand[2] = 0xFF;
+    the_can_handle.tx_buf_can_stand[3] = 0xFF;
+	the_can_handle.tx_buf_can_stand[4] = 0xFF;
+	the_can_handle.tx_buf_can_stand[5] = 0xFF;
+	the_can_handle.tx_buf_can_stand[6] = 0xFF;
+	the_can_handle.tx_buf_can_stand[7] = 0xFD;
+	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
+}
+void Push_DM_Pos_ctrl_To_queue(uint8_t CAN_NUMBER,uint16_t id_range, float _pos, float _vel)
+{
+    uint8_t *pbuf,*vbuf;
+    pbuf=(uint8_t*)&_pos;
+    vbuf=(uint8_t*)&_vel;
+	stand_can_frame_t the_can_handle;
+    the_can_handle.basic_can_head.Identifier= 0x100 + id_range;
+	the_can_handle.basic_can_head.IdType=FDCAN_STANDARD_ID;
+	the_can_handle.basic_can_head.TxFrameType=FDCAN_DATA_FRAME;
+	the_can_handle.basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
+	the_can_handle.basic_can_head.ErrorStateIndicator=FDCAN_ESI_ACTIVE;
+	the_can_handle.basic_can_head.BitRateSwitch=FDCAN_BRS_OFF;
+	the_can_handle.basic_can_head.FDFormat=FDCAN_CLASSIC_CAN;
+	the_can_handle.basic_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;
+	the_can_handle.tx_buf_can_stand[0] = *pbuf;
+	the_can_handle.tx_buf_can_stand[1] = *(pbuf+1);
+	the_can_handle.tx_buf_can_stand[2] = *(pbuf+2);
+	the_can_handle.tx_buf_can_stand[3] = *(pbuf+3);
+	the_can_handle.tx_buf_can_stand[4] = *vbuf;
+	the_can_handle.tx_buf_can_stand[5] = *(vbuf+1);
+	the_can_handle.tx_buf_can_stand[6] = *(vbuf+2);
+	the_can_handle.tx_buf_can_stand[7] = *(vbuf+3);
+	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
+}
+
 //
 dj_motor_measure_t friction_left_motor;
 dj_motor_measure_t friction_right_motor;
@@ -178,7 +325,7 @@ dj_motor_measure_t trigger_motor_2006;
 Dm_Motor_measure_t pitch_motor_4310;
 Dm_Motor_measure_t roll_motor_4310;
 dj_motor_measure_t yaw_motor_6020;
-/*ÒÔÏÂÎªµç»ú½ÓÊÕÊı¾İÖĞ¶Ï»Øµ÷º¯Êı*/
+/*ä»¥ä¸‹ä¸ºç”µæœºæ¥æ”¶æ•°æ®ä¸­æ–­å›è°ƒå‡½æ•°*/
 //
 uint8_t tx_data[64];
 int iii=0;
@@ -190,10 +337,10 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 	static uint8_t can3_rx_buf[8];
 	FDCAN_RxHeaderTypeDef  fdcan1_fifo_Rxhead;
 	FDCAN_RxHeaderTypeDef  fdcan3_fifo_Rxhead;
-	//FDCAN_IT_RX_FIFO0_NEW_MESSAGE ÖĞ¶ÏÊ¹ÄÜ¼Ä´æÆ÷µÄÄ³Ò»Î»
-	//RxFifo0ITs ÊÇ¶ÁÈ¡µÄÕû¸öÖĞ¶Ï×´Ì¬¼Ä´æÆ÷µÄÖµ£¬ÎÒÃÇÅĞ¶ÏFDCAN_IT_RX_FIFO0_NEW_MESSAGE Î»ÊÇ·ñ±»ÖÃ1£¬À´È·¶¨ÊÇ·ñ´¥·¢ÏàÓ¦ÖĞ¶Ï
-	//ÕâÀï±êÖ¾Î»HALÒÑ¾­°ïÎÒÃÇÇå³ıÁË£¬Í¨³£²»ĞèÒª×Ô¼ºÇå³ı £¡£¡£¡£¡£¡
-	if( (RxFifo0ITs & FDCAN_IT_RX_FIFO0_NEW_MESSAGE) != RESET) //ÏÈ¿´fifoÊÇ·ñ½ÓÊÜµ½Êı¾İ£¬ÔÙ¿´ÊÇcan1»¹ÊÇcan3
+	//FDCAN_IT_RX_FIFO0_NEW_MESSAGE ä¸­æ–­ä½¿èƒ½å¯„å­˜å™¨çš„æŸä¸€ä½
+	//RxFifo0ITs æ˜¯è¯»å–çš„æ•´ä¸ªä¸­æ–­çŠ¶æ€å¯„å­˜å™¨çš„å€¼ï¼Œæˆ‘ä»¬åˆ¤æ–­FDCAN_IT_RX_FIFO0_NEW_MESSAGE ä½æ˜¯å¦è¢«ç½®1ï¼Œæ¥ç¡®å®šæ˜¯å¦è§¦å‘ç›¸åº”ä¸­æ–­
+	//è¿™é‡Œæ ‡å¿—ä½HALå·²ç»å¸®æˆ‘ä»¬æ¸…é™¤äº†ï¼Œé€šå¸¸ä¸éœ€è¦è‡ªå·±æ¸…é™¤ ï¼ï¼ï¼ï¼ï¼
+	if( (RxFifo0ITs & FDCAN_IT_RX_FIFO0_NEW_MESSAGE) != RESET) //å…ˆçœ‹fifoæ˜¯å¦æ¥å—åˆ°æ•°æ®ï¼Œå†çœ‹æ˜¯can1è¿˜æ˜¯can3
 	{
 		if(hfdcan->Instance==FDCAN1)
 		{
@@ -216,10 +363,10 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 					break;
 				}
 				default:
-				{   
+				{
 					break;
 				}
-				
+
 			}
 		}
 		else if(hfdcan->Instance==FDCAN3)
@@ -233,23 +380,23 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 					break;
 				}
                 default:
-                {     
+                {
 
                     break;
 				}
 			}
 		}
-    } 
+    }
 }
 void HAL_FDCAN_RxFifo1Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo1ITs)
 {
     static uint8_t FDcan2_Rx_Buf[64];
-
-	if((RxFifo1ITs&FDCAN_IT_RX_FIFO1_NEW_MESSAGE) != RESET) //¼ì²â½ÓÊÜ±êÖ¾Î»ÊÇ·ñ±»ÖÃ1
+    static uint8_t stand_can2_Rx_Buf[8];
+	if((RxFifo1ITs&FDCAN_IT_RX_FIFO1_NEW_MESSAGE) != RESET) //æ£€æµ‹æ¥å—æ ‡å¿—ä½æ˜¯å¦è¢«ç½®1
     {
 		if(hfdcan->Instance==FDCAN2)
 		{
-			HAL_FDCAN_GetRxMessage(hfdcan,FDCAN_RX_FIFO1,&temp_rx_head,stand_can2_Rx_Buf);//½øĞĞÊı¾İ½ÓÊÜ
+			HAL_FDCAN_GetRxMessage(hfdcan,FDCAN_RX_FIFO1,&temp_rx_head,stand_can2_Rx_Buf);//è¿›è¡Œæ•°æ®æ¥å—
 			switch(temp_rx_head.Identifier)
 			{
 				case 0X200 :
@@ -276,23 +423,16 @@ void HAL_FDCAN_RxFifo1Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo1ITs)
 				{
 					break;
 				}
-			}			
+			}
 		}
     }
-	// else if(RxFifo1ITs&FDCAN_IT_RX_FIFO1_WATERMARK != RESET)
-	// {
-	// 	if(hfdcan->Instance==FDCAN2)
-	// 	{
-
-	// 	}
-	// }
 }
-/*ÒÔÏÂÎª¸÷µç»ú·¢ËÍµçÁ÷º¯Êı*/
-//DJIµç»ú
+/*ä»¥ä¸‹ä¸ºå„ç”µæœºå‘é€ç”µæµå‡½æ•°*/
+//DJIç”µæœº
 void jd_set_motor_current(fdcan_tx_message_handel *hfdcan_handle,uint32_t motor_id ,int16_t v1,int16_t v2,int16_t v3,int16_t v4)
 {
     hfdcan_handle->basic_can_head.Identifier=motor_id;
-	
+
 	hfdcan_handle-> tx_buf_can_stand[0] = (v1>>8)&0xff;
 	hfdcan_handle-> tx_buf_can_stand[1] =    (v1)&0xff;
 	hfdcan_handle-> tx_buf_can_stand[2] = (v2>>8)&0xff;
@@ -313,7 +453,7 @@ void MIT_ctrl_motor(fdcan_tx_message_handel *hfdcan_handle,uint16_t id_range, fl
     kp_tmp  = float_to_uint(_KP,  KP_MIN, KP_MAX, 12);
     kd_tmp  = float_to_uint(_KD,  KD_MIN, KD_MAX, 12);
     tor_tmp = float_to_uint(_torq, T_MIN,  T_MAX, 12);
-    //±ÜÃâ²ÎÊı¹ı´óµç»ú½øÈë±£»¤Ä£Ê½
+    //é¿å…å‚æ•°è¿‡å¤§ç”µæœºè¿›å…¥ä¿æŠ¤æ¨¡å¼
     if(_torq>=33)
       _torq = 33.0f;
     if(_torq<=-33)
@@ -330,7 +470,7 @@ void MIT_ctrl_motor(fdcan_tx_message_handel *hfdcan_handle,uint16_t id_range, fl
     state = HAL_FDCAN_AddMessageToTxFifoQ(hfdcan_handle->hfdcan,&hfdcan_handle->basic_can_head, hfdcan_handle->tx_buf_can_stand);
 }
 /**
- * @description: Î»ÖÃËÙ¶ÈÄ£Ê½·¢ËÍº¯Êı
+ * @description: ä½ç½®é€Ÿåº¦æ¨¡å¼å‘é€å‡½æ•°
  * @param {CAN_HandleTypeDef*} hcan
  * @param {uint16_t} id_range
  * @param {float} _pos
@@ -357,7 +497,7 @@ void Pos_ctrl_motor(fdcan_tx_message_handel *hfdcan_handle,uint16_t id_range, fl
 }
 
 /**
- * @description: ËÙ¶ÈÄ£Ê½·¢ËÍº¯Êı
+ * @description: é€Ÿåº¦æ¨¡å¼å‘é€å‡½æ•°
  * @param {CAN_HandleTypeDef*} hcan
  * @param {uint16_t} id_range
  * @param {float} _vel
@@ -380,8 +520,8 @@ void Vel_ctrl_motor(fdcan_tx_message_handel *hfdcan_handle,uint16_t id_range, fl
     HAL_FDCAN_AddMessageToTxFifoQ( hfdcan_handle->hfdcan, &hfdcan_handle->basic_can_head,hfdcan_handle->tx_buf_can_stand);
   	hfdcan_handle->basic_can_head.DataLength=FDCAN_DLC_BYTES_8;
 }
-/** 
- * @description: Ê¹ÄÜDM4310µç»ú
+/**
+ * @description: ä½¿èƒ½DM4310ç”µæœº
  * @param {CAN_HandleTypeDef*} hcan
  * @param {uint16_t} id_range
  * @return {*}
@@ -392,34 +532,34 @@ void Enable_DM4310_motor(fdcan_tx_message_handel *hfdcan_handle,uint16_t id_rang
 	hfdcan_handle->basic_can_head.Identifier=id_range;
 	hfdcan_handle->tx_buf_can_stand[0] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[1] = 0xFF;
+	hfdcan_handle->tx_buf_can_stand[2] = 0xFF;
     hfdcan_handle->tx_buf_can_stand[3] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[4] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[5] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[6] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[7] = 0xFC;
-	
-	HAL_FDCAN_AddMessageToTxFifoQ(hfdcan_handle->hfdcan, &hfdcan_handle->basic_can_head, hfdcan_handle->tx_buf_can_stand); 
+
+	HAL_FDCAN_AddMessageToTxFifoQ(hfdcan_handle->hfdcan, &hfdcan_handle->basic_can_head, hfdcan_handle->tx_buf_can_stand);
 }
 
 /**
- * @description: Ê§ÄÜDM4310µç»ú
+ * @description: å¤±èƒ½DM4310ç”µæœº
  * @param {CAN_HandleTypeDef*} hcan
  * @param {uint16_t} id_range
  * @return {*}
  */
 void Disable_DM4310_motor(fdcan_tx_message_handel *hfdcan_handle,uint16_t id_range)
 {
-
 	hfdcan_handle->basic_can_head.Identifier=id_range;
 	hfdcan_handle->tx_buf_can_stand[0] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[1] = 0xFF;
+	hfdcan_handle->tx_buf_can_stand[2] = 0xFF;
     hfdcan_handle->tx_buf_can_stand[3] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[4] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[5] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[6] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[7] = 0xFD;
-	
-	HAL_FDCAN_AddMessageToTxFifoQ(hfdcan_handle->hfdcan, &hfdcan_handle->basic_can_head, hfdcan_handle->tx_buf_can_stand); 
+	HAL_FDCAN_AddMessageToTxFifoQ(hfdcan_handle->hfdcan, &hfdcan_handle->basic_can_head, hfdcan_handle->tx_buf_can_stand);
 }
 void DMmotor_Clear_WrongID(fdcan_tx_message_handel *hfdcan_handle,uint16_t id_range)
 {
@@ -432,9 +572,9 @@ void DMmotor_Clear_WrongID(fdcan_tx_message_handel *hfdcan_handle,uint16_t id_ra
 	hfdcan_handle->tx_buf_can_stand[5] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[6] = 0xFF;
 	hfdcan_handle->tx_buf_can_stand[7] = 0xFB;
-	HAL_FDCAN_AddMessageToTxFifoQ(hfdcan_handle->hfdcan, &hfdcan_handle->basic_can_head, hfdcan_handle->tx_buf_can_stand); 
-}	
-/**ÒÔÏÂÎªµç»ú½ÓÊÕÊı¾İº¯Êı**/
+	HAL_FDCAN_AddMessageToTxFifoQ(hfdcan_handle->hfdcan, &hfdcan_handle->basic_can_head, hfdcan_handle->tx_buf_can_stand);
+}
+/**ä»¥ä¸‹ä¸ºç”µæœºæ¥æ”¶æ•°æ®å‡½æ•°**/
 void Get_Dj_Motor_Measure(dj_motor_measure_t *motor,uint8_t *rx_buf)
 {
     motor->ecd=(uint16_t)(rx_buf[1] | rx_buf[0]<<8);
@@ -460,7 +600,7 @@ void get_DM4310_moto_measure(Dm_Motor_measure_t *ptr, uint8_t RXdata[8])
     int p_int = (RXdata[1] << 8) | RXdata[2];
     int v_int = (RXdata[3] << 4) | (RXdata[4] >> 4);
     int t_int = ((RXdata[4] & 0xF) << 8) | RXdata[5];
-    
+
 	  ptr->POS_int = DM4310_P_to_POS(p_int);
     ptr->POS     = uint_to_float(p_int, P_MIN, P_MAX, 16); // (-12.5,12.5)
     ptr->Angle   = ptr->POS_int * 57.29577f;
@@ -474,7 +614,7 @@ void get_DM4310_moto_measure(Dm_Motor_measure_t *ptr, uint8_t RXdata[8])
 	else if(ptr->last_pos > 11 && ptr->POS < -11)
 		ptr->round_cnt ++;
 	ptr->offset_pos = ptr->round_cnt * 0.1327408;  //2*(PI*4-P_MAX);
-	
+
 	ptr->last_pos = ptr->POS;
 }
 // void Get_Unitree_Motor_Measure(uint8_t ID, uint8_t mode,int16_t Torque,int16_t txpect_speed,int16_t expect_pos)
@@ -492,7 +632,7 @@ void get_DM4310_moto_measure(Dm_Motor_measure_t *ptr, uint8_t RXdata[8])
 
 // }
 /**
- * @description: 
+ * @description:
  * @param {int} x_int
  * @return {*}
  */
@@ -502,7 +642,7 @@ float DM4310_P_to_POS(int x_int)
 	return P_out;
 }
 /**
- * @description: ÕûÊıµÈ±ÈÀı×ª»»³É¸¡µãÊı¾İ
+ * @description: æ•´æ•°ç­‰æ¯”ä¾‹è½¬æ¢æˆæµ®ç‚¹æ•°æ®
  * @param {int} x_int
  * @param {float} x_min
  * @param {float} x_max
@@ -518,7 +658,7 @@ float uint_to_float(int x_int, float x_min, float x_max, int bits)
 }
 
 /**
- * @description: ¸¡µãÊı¾İµÈ±ÈÀı×ª»»³ÉÕûÊı
+ * @description: æµ®ç‚¹æ•°æ®ç­‰æ¯”ä¾‹è½¬æ¢æˆæ•´æ•°
  * @param {float} x
  * @param {float} x_min
  * @param {float} x_max

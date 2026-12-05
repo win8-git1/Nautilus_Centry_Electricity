@@ -3,11 +3,11 @@
 #include "struct_typedef.h"
 #include "main.h"
 //#include "INS_task.h"
-#define NO_IMPROVEMENT 0  //丝进行优�? 对应优化枚举�?�?0
-#define GRAVITY_COMP 1  //針力补坿
-#define FUZZY_CAL 2     //模糊�?适应pid
+#define NO_IMPROVEMENT 0  //不进行优化，对应优化枚举为0
+#define GRAVITY_COMP 1  //重力补偿
+#define FUZZY_CAL 2     //模糊自适应pid
 
-#define USE_DWT_CNT 1
+#define USE_DWT_CNT 0
 //
 #define PITCH_INIT_ANGLE 5
 #define KT 1
@@ -42,7 +42,7 @@
 	else if(OUT<-OUT_MAX)         \
 	{OUT=-OUT_MAX;                \
 	}                             \
-}  
+}
 #define DM_over_zero(FED,SET)\
 {\
 	if(SET-FED>3.14)       	 \
@@ -65,7 +65,7 @@
 		SET+=360;         \
 	}  \
 }
-//大疆�?0处睆       
+//大疆过0处理
 #define dj_over_zero(ACTUAL,SET) \
 {                                   \
 	if(SET-ACTUAL>4096)       	 \
@@ -77,7 +77,7 @@
 		ACTUAL-=8191;         \
 	}                                        \
 }
-//陀螺仪�?0处睆
+//陀螺仪过0处理
 #define bmi_over_zero(FED,TAR) \
 {                                  \
 	if((TAR-FED)>180)					\
@@ -88,21 +88,21 @@
 	{                            \
 		FED-=360;               \
 	}\
-} 
+}
 typedef  struct
 {
-    float input;        //????
-    float out;          //???????
-    float num;          //????
-    float frame_period; //??????? ?? s
+    float input;        //输入数据
+    float out;          //滤波输出的数据
+    float num;          //滤波参数
+    float frame_period; //滤波的时间间隔 单位 s
 	float last_out;
 } first_order_filter_type_t;
-typedef enum 
+typedef enum
 {
 	NO_IMPROVE =0,
 	GRAVITY_COMPENSATE=1,
 	FUZZY_PID=2
-	
+
 }pid_improve;
 typedef struct
 {
@@ -116,7 +116,7 @@ typedef enum pid
 {
 	POS_MODE=0,
 	INC_MODE=1
-	
+
 }PID_MODE;
 typedef struct
 {
@@ -125,17 +125,17 @@ typedef struct
 	fp32 kd;
 	fp32 i_out_max;
 	fp32 tot_out_max;
-	
+
 	fp32 set;
 	fp32 fed;
-	
+
 	fp32 pout;
 	fp32 iout;
 	fp32 dout;
 	fp32 tot_out;
-	
+
 	fp32 err[3];
-	//增針弝pid
+	//增量式pid
 	fp32 inc_pout;
 	fp32 inc_iout;
 	fp32 inc_dout;
@@ -144,9 +144,9 @@ typedef struct
 	uint32_t DWT_CNT;
 	PID_MODE PID_MODE;
 	pid_improve pid_Improve ;
-	
+
 } pid_alg;
-//剝�??
+//前馈
 extern feed_forward Feed_forward;
 void feed_forward_init(feed_forward * feed,float ka,float kb,float out_put_max);
 float feed_forward_calculate(feed_forward * feed,float expect_tar);
@@ -159,4 +159,4 @@ float pid_increase (pid_alg *pid , fp32 get,fp32 set );
 //fp32 over_zero(fp32 actual,fp32 set);
 void p_stay(fp32 *tar,fp32 *rc);
 float gravity_compensate(float dif_angle);
-#endif 
+#endif

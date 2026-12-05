@@ -5,12 +5,15 @@
   ******************************************************************************
   */
 #include "chassis_odom.h"
+#include "chassis_ctrl.h"       /* 复用底盘类型预编译开关 USE_STEER_WHEEL */
 #include "arm_math.h"
 #include "string.h"
 
 #define ODOM_WHEEL_NUM  4
 
 // 轮子正转（沿轮子指向前进）对应的电机转速符号，顺序 FR/FL/RR/RL
+#if USE_STEER_WHEEL
+/* 舵轮：与 Chassis_Cal() 中 speed_liner_vel 的 ±1 保持一致 */
 static const float odom_wheel_dir[ODOM_WHEEL_NUM] =
 {
     ODOM_WHEEL_DIR_FR,
@@ -18,6 +21,16 @@ static const float odom_wheel_dir[ODOM_WHEEL_NUM] =
     ODOM_WHEEL_DIR_RR,
     ODOM_WHEEL_DIR_RL
 };
+#else
+/* 全向：chassis_vel_solve() 中没有电机安装翻转，实测轮速与 tar_speed 同号 */
+static const float odom_wheel_dir[ODOM_WHEEL_NUM] =
+{
+     1.0f,   /* FR */
+     1.0f,   /* FL */
+     1.0f,   /* RR */
+     1.0f    /* RL */
+};
+#endif
 
 // 轮心相对底盘中心的位置，顺序 FR/FL/RR/RL（用于轮速角速度估计）
 static const float odom_wheel_pos[ODOM_WHEEL_NUM][2] =
@@ -27,6 +40,46 @@ static const float odom_wheel_pos[ODOM_WHEEL_NUM][2] =
     {-ODOM_HALF_WHEELBASE_X, -ODOM_HALF_TRACK_Y },
     {-ODOM_HALF_WHEELBASE_X,  ODOM_HALF_TRACK_Y }
 };
+
+#if !USE_STEER_WHEEL
+/**
+  * @brief  全向轮正解：四轮实测线速度 -> 四轮速度矢量（固定 ±45° 安装）
+  *         与 chassis_ctrl.c 中 chassis_vel_solve() 互为反函数：
+  *             s_FR = ( vx + vy)/cos45 + Z    s_FL = ( vy - vx)/cos45 + Z
+  *             s_RR = ( vx - vy)/cos45 + Z    s_RL = (-vy - vx)/cos45 + Z
+  *         这里只做"轮速 -> 单轮速度矢量"，后续的 ω 最小二乘、旋转补偿、
+  *         中位数求均值、单轮残差全部与舵轮分支共用。
+  */
+static void Odom_Omni_Wheel_Vector(const float wheel_speed[ODOM_WHEEL_NUM],
+                                   float wheel_v_x[ODOM_WHEEL_NUM],
+                                   float wheel_v_y[ODOM_WHEEL_NUM])
+{
+    /* 顺序 FR/FL/RR/RL，与 odom_wheel_pos 一致；x 前、y 左、逆时针为正 */
+    static const float omni_cos[ODOM_WHEEL_NUM] =
+    {
+         0.7071068f,   /* FR = +45°  */
+        -0.7071068f,   /* FL = +135° */
+         0.7071068f,   /* RR = -45°  */
+        -0.7071068f    /* RL = -135° */
+    };
+    static const float omni_sin[ODOM_WHEEL_NUM] =
+    {
+         0.7071068f,   /* FR = +45°  */
+         0.7071068f,   /* FL = +135° */
+        -0.7071068f,   /* RR = -45°  */
+        -0.7071068f    /* RL = -135° */
+    };
+    uint8_t i;
+
+    for (i = 0; i < ODOM_WHEEL_NUM; i++)
+    {
+        float s = wheel_speed[i] * ODOM_WHEEL_SPEED_SCALE * odom_wheel_dir[i];
+
+        wheel_v_x[i] = s * omni_cos[i];
+        wheel_v_y[i] = s * omni_sin[i];
+    }
+}
+#endif
 
 /**
   * @brief  逐轴预测：v += (a - bias) * dt   （仅 vx/vy 两轴）
@@ -159,7 +212,7 @@ static float Odom_Median4(float x0, float x1, float x2, float x3)
     if (x0 > x2) { t = x0; x0 = x2; x2 = t; }
     if (x1 > x3) { t = x1; x1 = x3; x3 = t; }
     if (x1 > x2) { t = x1; x1 = x2; x2 = t; }
- 
+
     return 0.5f * (x1 + x2);
 }
 
@@ -191,9 +244,9 @@ void Chassis_Odom_Init(chassis_odom_t *odom)
   * para1:  四个轮子线速度
   * para2:  舵向电机角度
   * para3:  大yaw系x轴加速度
-  * para4： 大yaw系y轴加速度 
+  * para4： 大yaw系y轴加速度
   * papr5:  底盘观测自转角速度
-  * 
+  *
   */
 void Chassis_Odom_Update(chassis_odom_t *odom,
                          const float wheel_speed[4],
@@ -256,6 +309,7 @@ void Chassis_Odom_Update(chassis_odom_t *odom,
     }
 
     /* ---------------- 1. 轮速里程计：单轮速度矢量 ---------------- */
+#if USE_STEER_WHEEL
     for (i = 0; i < ODOM_WHEEL_NUM; i++)
     {
         //轮子实际线速度
@@ -264,6 +318,11 @@ void Chassis_Odom_Update(chassis_odom_t *odom,
         singal_wheel_v_x[i] = s * arm_cos_f32(wheel_angle[i]);
         singal_wheel_v_y[i] = s * arm_sin_f32(wheel_angle[i]);
     }
+#else
+    /* 全向：没有舵机，安装角固定，直接调封装好的正解 */
+    (void)wheel_angle;
+    Odom_Omni_Wheel_Vector(wheel_speed, singal_wheel_v_x, singal_wheel_v_y);
+#endif
     //最小二乘法拟合w
     /* 轮速角速度：omega = Σ(r × v) / Σ|r|^2，与轮速同一坐标系，无需外部符号标定 */
     sum_x = 0.0f;
@@ -478,7 +537,7 @@ void Chassis_Odom_Update(chassis_odom_t *odom,
      * When a wheel slips the wheel speed is wrong but body acceleration is still real,
      * so this channel is the reference for slip detection. */
     if (odom->imu_valid)
-    { 
+    {
         float ax = odom->v_imu[0];
         float ay = odom->v_imu[1];
         //积分得加速度
@@ -633,7 +692,7 @@ void Chassis_Odom_Update(chassis_odom_t *odom,
     for (i = 0; i < ODOM_WHEEL_NUM; i++)
     {
         float dx = singal_wheel_v_x[i] - vx_in_chassis_ord_by_motor_speed_pre_filter;
-        float dy = singal_wheel_v_y[i] - vy_in_chassis_ord_by_motor_speed_pre_filter; 
+        float dy = singal_wheel_v_y[i] - vy_in_chassis_ord_by_motor_speed_pre_filter;
         odom->residual[i] = sqrtf(dx * dx + dy * dy);
         if ((fabsf(w_chassis_mix) < ODOM_WHEEL_RES_GYRO_GATE) && (odom->residual[i] > ODOM_WHEEL_RES_TH))
         {

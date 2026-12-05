@@ -47,15 +47,15 @@ typedef struct
 {
 	float temp;
 }uart_error_handle_t;
-//typedef enum 
+//typedef enum
 //{
-//	//µô×ÔÃé
+//	//æ‰è‡ªç„
 //	VISION_LOST=0,
-//	//Î´Ë÷µĞ
+//	//æœªç´¢æ•Œ
 //	ENEMY_LOST=1,
-//	//Ö÷Ïà»úË÷µĞ
+//	//ä¸»ç›¸æœºç´¢æ•Œ
 //	ENEMY_FRONT=2,
-//	//Á½¸ö¸ĞÖªÏà»úË÷µĞ
+//	//ä¸¤ä¸ªæ„ŸçŸ¥ç›¸æœºç´¢æ•Œ
 //	ENEMY_BACK=3,
 //	// ENEMY_LEFT=3,
 //	// ENEMY_RIGHT=4,
@@ -63,10 +63,10 @@ typedef struct
 typedef union
 {
 	uint8_t tx_buf;
-	
+
 	struct
 	{
-		//ÕÛµşÔÆÌ¨×´Ì¬
+		//æŠ˜å äº‘å°çŠ¶æ€
 		uint8_t GIMBAL_ROLL_STATE :2;
 		uint8_t GIMBAL_VISION_STATE :3;
 		uint8_t reserve_bit :3;
@@ -81,8 +81,8 @@ typedef struct
 	// float now_yaw_motor_pos;
 
     State_tx_package_t	TX_STATE;//
-	
-	//zc ¾ö²ß´úÂëÖĞµÄÍ¨ĞÅÊ§Áª¼ì²â£¬ÏÈ¼ÓÉÏ
+
+	//zc å†³ç­–ä»£ç ä¸­çš„é€šä¿¡å¤±è”æ£€æµ‹ï¼Œå…ˆåŠ ä¸Š
     uint32_t buff_seq;
 	uint32_t last_seq;
 	//
@@ -104,18 +104,18 @@ typedef enum
 }AGV_CTRL_MODE;
 typedef enum
 {
-	SMALL_YAW_DISABLE=0,//Ğ¡yawÊ§ÄÜ
+	SMALL_YAW_DISABLE=0,//å°yawå¤±èƒ½
 	SMALL_YAW_AUTO=1,//
 	SMALL_YAW_RC=2,
 	SMALL_YAW_FOLD=3,
     SMALL_YAW_LOCK=4
 }small_yaw_state_t;
-//Éä»÷Ä£Ê½
-typedef enum 
+//å°„å‡»æ¨¡å¼
+typedef enum
 {
-	//×°¼×°å
+	//è£…ç”²æ¿
 	SHOOT_ARMOR_T=0,
-	//´ó¸£
+	//å¤§ç¦
 	SHOOT_FU=1
 }SHOOT_MODE_T;
 typedef enum
@@ -133,25 +133,25 @@ typedef enum
     BIG_YAW_DISABLE=0,
 	BIG_YAW_CRUISE=1,
 	BIG_YAW_FOLLOW_SMALL_YAW=2,
-	BIG_YAW_RC=3,//ÕÛµşÄ£Ê½Ò£¿ØÆ÷¿ØÖÆ
-    BIG_YAW_NAVIGATE=4,//µ¼º½´óyaw¸³Öµ
+	BIG_YAW_RC=3,//æŠ˜å æ¨¡å¼é¥æ§å™¨æ§åˆ¶
+    BIG_YAW_NAVIGATE=4,//å¯¼èˆªå¤§yawèµ‹å€¼
 	BIG_YAW_BACK_CENTER=5,
 	BIG_YAW_LOCK=6
 }BIG_YAW_AGV_STATE_T;
-typedef union 
+typedef union
 {
 	uint16_t rx_package;
-	struct __attribute__((packed)) 
+	struct __attribute__((packed))
 	{
-		AGV_CTRL_MODE ctrl_mode : 1;      //pc»òÕßÒ£¿ØÆ÷
-		BIG_YAW_AGV_STATE_T Big_Yaw_state :3;  //´óyaw×´Ì¬»ú
-		small_yaw_state_t Small_yaw_stste :3;  //Ğ¡yaw×´Ì¬»ú
-		SHOOT_STATE_T SHOOT_STATE_TX :1; //ÊÇ·ñ¿ªÄ¦²ÁÂÖ
-		bool chassis_if_back_center: 1;  //ÕÛµşÊ±ÅĞ¶Ïµ×ÅÌÊÇ·ñ¶Ô²ÛÍê³É
-		bool if_small_yaw_enable :1 ;   //Ò£¿ØÆ÷ÀëÏß
-		SHOOT_MODE_T shoot_whate :1;     //´ó¸£»¹ÊÇ´ò°å
-		Wheel_State_t wheel_state : 3;   //Ò£¿ØÆ÷¹öÂÖ×´Ì¬
-		TRIGGER_STATE_T TRIGGER_STATE :2;  //²¦µ¯ÅÌ
+		AGV_CTRL_MODE ctrl_mode : 1;      //pcæˆ–è€…é¥æ§å™¨
+		BIG_YAW_AGV_STATE_T Big_Yaw_state :3;  //å¤§yawçŠ¶æ€æœº
+		small_yaw_state_t Small_yaw_stste :3;  //å°yawçŠ¶æ€æœº
+		SHOOT_STATE_T SHOOT_STATE_TX :1; //æ˜¯å¦å¼€æ‘©æ“¦è½®
+		bool chassis_if_back_center: 1;  //æŠ˜å æ—¶åˆ¤æ–­åº•ç›˜æ˜¯å¦å¯¹æ§½å®Œæˆ
+		bool if_small_yaw_enable :1 ;   //é¥æ§å™¨ç¦»çº¿
+		SHOOT_MODE_T shoot_whate :1;     //å¤§ç¦è¿˜æ˜¯æ‰“æ¿
+		Wheel_State_t wheel_state : 3;   //é¥æ§å™¨æ»šè½®çŠ¶æ€
+		TRIGGER_STATE_T TRIGGER_STATE :2;  //æ‹¨å¼¹ç›˜
 	}AGV_MODE_T;
 }mode_Rx_t;
 
@@ -161,22 +161,22 @@ typedef struct
 	int16_t rc_yaw_channel;
 	int16_t rc_pitch_channel;
 	mode_Rx_t mode_rx;
-	//´óyawÍÓÂİÒÇ
+	//å¤§yawé™€èºä»ª
 	float yaw_val;
 	float pitch_val;
-	//µ¯ËÙ
+	//å¼¹é€Ÿ
 	float bullet_speed;
 	bool if_moving;
-	//ÀäÈ´Öµ
+	//å†·å´å€¼
 	uint16_t shoot_cooling_val;
 	uint16_t shoot_heat_limit;
 	uint16_t shoot_heat_val_now;
-	//´óyawÀïÃæ¼ÆËã·¢µ¯Êı·¢¸øĞ¡yaw»òÕßĞ¡yaw×Ô¼ºËã
+	//å¤§yawé‡Œé¢è®¡ç®—å‘å¼¹æ•°å‘ç»™å°yawæˆ–è€…å°yawè‡ªå·±ç®—
 	uint16_t shoot_number;
 }small_yaw_rx_message_t;
-void Small_Yaw_Tx_Message(fdcan_tx_message_handel * what_can,small_yaw_tx_message_t *tx_message);
-void FDcan_Tx_data_run(fdcan_tx_message_handel * whate_can,uint32_t tx_id);
-void Big_Yaw_tx_run(fdcan_tx_message_handel * whate_can,small_yaw_tx_message_t * tx_message);
+void Small_Yaw_Tx_Message(uint8_t *can_tx_buf,small_yaw_tx_message_t *tx_message);
+
+void FDcan_Tx_data_run(uint32_t tx_id,uint8_t *tx_buf_fdcan);
 void Small_Yaw_Rx_Message_Decode(small_yaw_rx_message_t * rx_Message,uint8_t *rx_buf,uint32_t frame_data_lenth);
 extern uint8_t board_to_board_rx_buf[SMALL_YAW_RX_LENTH];
 extern small_yaw_rx_message_t small_Yaw_Rx_Message;

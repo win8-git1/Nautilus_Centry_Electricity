@@ -16,11 +16,11 @@
 #define KD_MAX        5.0f
 #define T_MIN        -10.0f
 #define T_MAX         10.0f
-//ÓîÊ÷µç»ú
-#define UNITTREE_FRAME_HEAD_ONE  0xFE 
+//å®‡æ ‘ç”µæœº
+#define UNITTREE_FRAME_HEAD_ONE  0xFE
 #define UNITTREE_FRAME_HEAD_TWO  0xEE
 
-//µç»ú½á¹¹ÌåÊı×éĞòºÅ
+//ç”µæœºç»“æ„ä½“æ•°ç»„åºå·
 #define CAN1_TX_QUEUE_LENTH 1
 #define CAN2_TX_QUEUE_LENTH 2
 #define CAN3_TX_QUEUE_LENTH 1
@@ -41,14 +41,14 @@ typedef enum
 	YAW_MOTOR_RX_ID,
 	ROLL_MOTOR_RX_ID,
 	PITCH_MOTOR_RX_ID,
-	//°æ¼äÍ¨ĞÅ´óyaw½ÓÊÕid
+	//ç‰ˆé—´é€šä¿¡å¤§yawæ¥æ”¶id
 	YAW_BOARD_RX_ID
 }CAN_RX_ID;
 typedef enum
 {
-	//´óyaw·¢ËÍid
+	//å¤§yawå‘é€id
 FRICTION_TX_ID=0,
-	
+
 	YAW_MOTOR_TX_ID,
 	PITCH_MOTOR_TX_ID,
 	ROLL_MOTOR_TX_ID,
@@ -60,10 +60,9 @@ typedef struct
     FDCAN_TxHeaderTypeDef basic_can_head;
    uint8_t tx_buf_can_stand[8];
 }stand_can_frame_t;
-typedef struct
+typedef struct 
 {
 	FDCAN_TxHeaderTypeDef fd_can_head;
-	//
    uint8_t tx_buf_can_fd[64];
 }FD_can_frame_t;
 typedef struct
@@ -77,55 +76,55 @@ typedef struct
     uint8_t tx_buf_can_stand[8];
 	uint8_t tx_buf_can_fd[64];
 }fdcan_tx_message_handel;
-/*******ÒÔÏÂÎªµç»ú¸÷ÏîÊı¾İµÄ½á¹¹Ìå******/
-//DJIµç»úÍ¨ÓÃ
+/*******ä»¥ä¸‹ä¸ºç”µæœºå„é¡¹æ•°æ®çš„ç»“æ„ä½“******/
+//DJIç”µæœºé€šç”¨
 typedef struct
 {
-    // ÒÔÏÂÊÇµç»úµçµ÷Ö±½Ó»Ø´«µÄÊı¾İ
-    int16_t ecd;                    //µç»úµÄ±àÂëÆ÷ÊıÖµ
-    int16_t last_ecd;               //ÉÏÒ»´Îµç»úµÄ±àÂëÆ÷ÊıÖµ
-    int16_t  speed_rpm;              //µç»úµÄ×ªËÙÖµ
-    int16_t  given_current;				 	//µç»úÊµ¼ÊµçÁ÷
-    uint8_t temperate;							 //µç»úÎÂ¶È
+    // ä»¥ä¸‹æ˜¯ç”µæœºç”µè°ƒç›´æ¥å›ä¼ çš„æ•°æ®
+    int16_t ecd;                    //ç”µæœºçš„ç¼–ç å™¨æ•°å€¼
+    int16_t last_ecd;               //ä¸Šä¸€æ¬¡ç”µæœºçš„ç¼–ç å™¨æ•°å€¼
+    int16_t  speed_rpm;              //ç”µæœºçš„è½¬é€Ÿå€¼
+    int16_t  given_current;				 	//ç”µæœºå®é™…ç”µæµ
+    uint8_t temperate;							 //ç”µæœºæ¸©åº¦
 
-    // ÒÔÏÂÊÇ¼ÆËã³öÀ´µÄµç»úÏà¹ØÊı¾İ 
-    int32_t  round_cnt;              //µç»úĞı×ªµÄ×ÜÈ¦Êı
-    int32_t  total_ecd;              //µç»úĞı×ªµÄ×Ü±àÂëÆ÷ÊıÖµ
-    int32_t  total_angle;            //µç»úĞı×ªµÄ×Ü½Ç¶È
-    int32_t  set_current;						 //µç»úÉè¶¨µÄµçÁ÷Öµ
-    uint32_t msg_cnt;								//Ã¿´Î½ÓÊÕµ½Ò»´ÎĞÅÏ¢¾Í¼ÓÒ»
-    // ÒÔÏÂµç»ú¼ÆËãÏà¹ØÊı¾İÊ±µÄÖĞ¼ä±äÁ¿£¬¿ÉÒÔºöÂÔ 
+    // ä»¥ä¸‹æ˜¯è®¡ç®—å‡ºæ¥çš„ç”µæœºç›¸å…³æ•°æ®
+    int32_t  round_cnt;              //ç”µæœºæ—‹è½¬çš„æ€»åœˆæ•°
+    int32_t  total_ecd;              //ç”µæœºæ—‹è½¬çš„æ€»ç¼–ç å™¨æ•°å€¼
+    int32_t  total_angle;            //ç”µæœºæ—‹è½¬çš„æ€»è§’åº¦
+    int32_t  set_current;						 //ç”µæœºè®¾å®šçš„ç”µæµå€¼
+    uint32_t msg_cnt;								//æ¯æ¬¡æ¥æ”¶åˆ°ä¸€æ¬¡ä¿¡æ¯å°±åŠ ä¸€
+    // ä»¥ä¸‹ç”µæœºè®¡ç®—ç›¸å…³æ•°æ®æ—¶çš„ä¸­é—´å˜é‡ï¼Œå¯ä»¥å¿½ç•¥
     uint16_t offset_ecd;
 } dj_motor_measure_t;
-//´ïÃîµç»ú
+//è¾¾å¦™ç”µæœº
 typedef struct
 {
-	int ERR;            //¹ÊÕÏÀàĞÍ£¬8³¬Ñ¹¡¢9Ç·Ñ¹¡¢A¹ıµçÁ÷¡¢BMOS¹ıÎÂ¡¢Cµç»úÏßÈ¦¹ıÎÂ¡¢DÍ¨Ñ¶¶ªÊ§¡¢E¹ıÔØ
-	
-	//×ª»»³öµÄÊµ¼ÊÖµ
+	int ERR;            //æ•…éšœç±»å‹ï¼Œ8è¶…å‹ã€9æ¬ å‹ã€Aè¿‡ç”µæµã€BMOSè¿‡æ¸©ã€Cç”µæœºçº¿åœˆè¿‡æ¸©ã€Dé€šè®¯ä¸¢å¤±ã€Eè¿‡è½½
+
+	//è½¬æ¢å‡ºçš„å®é™…å€¼
 	float POS_int;
-	float POS;	  	    //Î»ÖÃ_»¡¶È
-	float Angle;		//Î»ÖÃ_½Ç¶È
-	float VEL;		    //ËÙ¶È
-	float Torque;		//Å¤¾Ø
-	//µçµ÷´«»ØµÄÖµ
-	uint8_t T_MOS;		//Çı¶¯MOSÎÂ¶È
-	uint8_t T_Rotor;	//µç»úÄÚ²¿ÏßÈ¦µÄÆ½¾ùÎÂ¶È
-    //·¢ËÍµÄÖµ
-    float p_des;        //Î»ÖÃ¸ø¶¨
-    float v_des;        //ËÙ¶È¸ø¶¨
-	
-	// ÖĞ¼ä´¦Àí
-	float last_pos;     //ÉÏÒ»´Î»ñÈ¡µ½µÄÎ»ÖÃ
-	int32_t round_cnt;  //×ª¹ıµÄÈ¦Êı
-	float offset_pos;   //²¹³¥Î»ÖÃĞÅÏ¢
+	float POS;	  	    //ä½ç½®_å¼§åº¦
+	float Angle;		//ä½ç½®_è§’åº¦
+	float VEL;		    //é€Ÿåº¦
+	float Torque;		//æ‰­çŸ©
+	//ç”µè°ƒä¼ å›çš„å€¼
+	uint8_t T_MOS;		//é©±åŠ¨MOSæ¸©åº¦
+	uint8_t T_Rotor;	//ç”µæœºå†…éƒ¨çº¿åœˆçš„å¹³å‡æ¸©åº¦
+    //å‘é€çš„å€¼
+    float p_des;        //ä½ç½®ç»™å®š
+    float v_des;        //é€Ÿåº¦ç»™å®š
+
+	// ä¸­é—´å¤„ç†
+	float last_pos;     //ä¸Šä¸€æ¬¡è·å–åˆ°çš„ä½ç½®
+	int32_t round_cnt;  //è½¬è¿‡çš„åœˆæ•°
+	float offset_pos;   //è¡¥å¿ä½ç½®ä¿¡æ¯
 } Dm_Motor_measure_t;
-//ÓîÊ÷µç»ú
-typedef struct 
+//å®‡æ ‘ç”µæœº
+typedef struct
 {
 }Unitree_Date_handle;
 
-//ÒÔÏÂÎª±äÁ¿ÉùÃ÷Çø
+//ä»¥ä¸‹ä¸ºå˜é‡å£°æ˜åŒº
 extern QueueHandle_t can1_tx_queue;
 extern QueueHandle_t can2_tx_queue;
 extern QueueHandle_t can3_tx_queue;
@@ -142,7 +141,7 @@ extern dj_motor_measure_t yaw_motor_6020;
 extern fdcan_tx_message_handel can3_tx_handle;
 extern fdcan_tx_message_handel can2_tx_handle;
 extern fdcan_tx_message_handel can1_tx_handle;
-//ÒÔÏÂÎªº¯ÊıÉùÃ÷Çø
+//ä»¥ä¸‹ä¸ºå‡½æ•°å£°æ˜åŒº
 extern void jd_set_motor_current(fdcan_tx_message_handel *hfdcan_handle,uint32_t motor_id ,int16_t v1,int16_t v2,int16_t v3,int16_t v4);
 extern void Enable_DM4310_motor(fdcan_tx_message_handel *hfdcan_handle,uint16_t id_range);
 extern void Disable_DM4310_motor(fdcan_tx_message_handel *hfdcan_handle,uint16_t id_range);
@@ -163,6 +162,14 @@ void CAN2_Timer_Callback(void);
 void CAN3_Timer_Callback(void);
 void Can_Timer_Callback(TIM_HandleTypeDef *htim);
 void Can_Tx_Init(fdcan_tx_message_handel *the_can_handle,FDCAN_HandleTypeDef * the_can);
+//
+void Push_DM_Motor_MIT_To_queue(uint8_t CAN_NUMBER,uint16_t ID_range,float _pos, float _vel, float _KP, float _KD, float _torq);
+void  Push_FD_Can_Frame_To_Queue(FD_can_frame_t *object_motor ,uint8_t CAN_NUMBER);
+void Push_DM_Motor_MIT_To_queue(uint8_t CAN_NUMBER,uint16_t ID_range,float _pos, float _vel, float _KP, float _KD, float _torq);
+void Push_DM_Motor_Enable_To_queue(stand_can_frame_t *object_motor ,uint8_t CAN_NUMBER,uint8_t ID_range);
+void Push_DM_Motor_Disable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range);
+void Push_DM_Pos_ctrl_To_queue(uint8_t CAN_NUMBER,uint16_t id_range, float _pos, float _vel);
+
 extern uint8_t tx_data[64];
 
 #endif

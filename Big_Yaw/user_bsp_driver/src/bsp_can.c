@@ -120,14 +120,8 @@ void Can_filter_init(void)
      /*从CSDN上面看了很多文章，都没有说这个offset为什么这样配
      基本公式是： offset= 数据段预分频* 相位缓冲段 ,第二个参数和第一个保持一致我的数据段预分频是1，seg1是17*/
     HAL_FDCAN_Start(&hfdcan3);
-    //
+    //非队列模式下can发送结构体初始化
     Can_Tx_Init(&can1_tx_handle,&hfdcan1);
     Can_Tx_Init(&can2_tx_handle,&hfdcan2);
     Can_Tx_Init(&can3_tx_handle,&hfdcan3);
-    //
-    Object_Head_Init(&Steer_Motor_current.basic_can_head,7);
-    Object_Head_Init(&speed_Motor_current.basic_can_head,0X200);
-    Object_Head_Init(&Big_Yaw_Motor_Torque.basic_can_head,1);
-    Object_Head_Init(&super_cap_tx.basic_can_head,4);
-    Object_Fdcan_Head_Init(&board_to_board_data.fd_can_head,0x300);
 }

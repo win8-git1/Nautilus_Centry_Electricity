@@ -9,7 +9,7 @@
 #define MIN_BULLET_SPEED 22.0
 #define FRICTION_MAX_INC_VAL 80
 #define FRIVTION_MAX_DEC_VAL 25
-//µ¯ËÙĞ£×¼µİÔöµİ¼õËÙ¶È
+//å¼¹é€Ÿæ ¡å‡†é€’å¢é€’å‡é€Ÿåº¦
 #define BULLET_CAL_INC_VAL 25
 #define BULLET_CAL_DEC_VAL 60
 #define SHOOT_BASE_SPEED 6600
@@ -18,18 +18,18 @@ typedef struct
     float cooling_temper;
 	float max_temp;
 	float now_temp;
-	 //ÎÂ¶ÈĞ£×¼
+	 //æ¸©åº¦æ ¡å‡†
     float shoot_temper_cal_speed;
 }speed_temp_cal_t;
-//µ¯ËÙĞ£×¼
+//å¼¹é€Ÿæ ¡å‡†
 typedef struct 
 {
-    //×î´ó£¬×îĞ¡ËÙ¶È
+    //æœ€å¤§ï¼Œæœ€å°é€Ÿåº¦
     float min_speed;
     float max_speed;
 
     float bullet_speed_cal;
-    //µİÔöºÍµİ¼õËÙ¶È£¬³õÊ¼»¯Ê±¸³Öµ
+    //é€’å¢å’Œé€’å‡é€Ÿåº¦ï¼Œåˆå§‹åŒ–æ—¶èµ‹å€¼
 
     float Inc_vel;
     float Dec_vel;
@@ -37,19 +37,19 @@ typedef struct
 }bullet_speed_cal_t;
 typedef struct 
 {
-    //Á½¸öÄ¦²ÁÂÖĞ±ÆÂ¹æ»®
+    //ä¸¤ä¸ªæ‘©æ“¦è½®æ–œå¡è§„åˆ’
     slope_t slope_friction;
     //slope_t slope_friction_right;
     //
     SHOOT_STATE_T SHOOT_STATE;
-    //×îÖÕÄ¿±ê×ªËÙ
+    //æœ€ç»ˆç›®æ ‡è½¬é€Ÿ
     float shoot_tar_speed;
-    //Ğ±ÆÂ¹æ»®ºó×ªËÙ
+    //æ–œå¡è§„åˆ’åè½¬é€Ÿ
     float real_time_tar_speed;
     speed_temp_cal_t speed_temp_cal;
-    //µ¯ËÙĞ£×¼
+    //å¼¹é€Ÿæ ¡å‡†
     bullet_speed_cal_t bullet_speed_calibration;
-    //µ¯ËÙĞ£×¼
+    //å¼¹é€Ÿæ ¡å‡†
 
     float bullet_speed;
 	uint16_t shoot_number;

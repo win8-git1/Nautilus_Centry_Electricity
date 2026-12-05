@@ -2,8 +2,8 @@
   ************************************* Copyright ****************************** 
   * FileName   : Nautilus_Vision.c   
   * Version    : v1.0		
-  * Author     : Íõ×ÓÅå
-  * last_Author: ÖÜ²Ó
+  * Author     : çŽ‹å­ä½©
+  * last_Author: å‘¨ç¿
   * Number     : 18602780430 	
   * Date       : 2023-12-26         
   * Description:    
@@ -38,7 +38,7 @@
 #include "bsp_transmit.h"
 //#include "Small_Yaw.h"
 
-//Ð¡yawÕý·½Ïò
+//å°yawæ­£æ–¹å‘
 #define ECD_DIFF_ANGLE 1
 //#undef ECD_DIFF_ANGLE
 Vision_rx_Data_t Rx_Vision;
@@ -52,8 +52,8 @@ TJ_Vision_Rx_t TJ_Vision_Rx;
 TJ_Vision_Tx_t TJ_Vision_Tx;
 /**
   * @Name    TJ_Vision_Tx
-  * @brief   ·¢ËÍÊý¾Ý´¦Àí
-  * @param   data: [ÊäÈë/³ö] 
+  * @brief   å‘é€æ•°æ®å¤„ç†
+  * @param   data: [è¾“å…¥/å‡º] 
   * @Data    2024-03-11
 */
 uint8_t uuuuu;
@@ -193,7 +193,7 @@ void tj_vision_handle(TJ_Vision_Rx_t *data)
 }
 
 
-/*****Îä¿ÆÊÓ¾õÍ¨ÐÅÐ­Òé*******/
+/*****æ­¦ç§‘è§†è§‰é€šä¿¡åè®®*******/
 int tx_cnt=0;
 int usb_state;
 uint8_t wust_tx_data[wust_Tx_count];
@@ -202,13 +202,13 @@ USBD_StatusTypeDef USBD_StatusTypeDef_t;
 //uint8_t count_wust;
 int16_t wust_tx_temp_ecd=0;
 float big_small_yaw_diff_angle=0;
-//ÏÖÔÚÐ¡yaw×ø±êÏµÏÂµÄ´óyawÅ·À­½ÇÖµ
+//çŽ°åœ¨å°yawåæ ‡ç³»ä¸‹çš„å¤§yawæ¬§æ‹‰è§’å€¼
 float big_yaw_ins_val_in_small_yaw_system;
 void wust_send_data(wust_vision_tx_t *data )
 {
 	tx_cnt++;
 	wust_tx_temp_ecd=yaw_motor_6020.ecd ;
-	//ÄæÊ±ÕëÎªÕý·½ÏòÊ±Ð¡yawÏà¶ÔºÍ´óyawÕý¶ÔÊ±½Ç¶ÈµÄ²î½Ç
+	//é€†æ—¶é’ˆä¸ºæ­£æ–¹å‘æ—¶å°yawç›¸å¯¹å’Œå¤§yawæ­£å¯¹æ—¶è§’åº¦çš„å·®è§’
 	big_small_yaw_diff_angle=(((wust_tx_temp_ecd-YAW_FRONT_ECD)/8191.0f)*360.0f);
 	if(big_small_yaw_diff_angle>180.0f)
 	{
@@ -264,7 +264,7 @@ void wust_send_data(wust_vision_tx_t *data )
 //    }
 //    else
 //    {
-        //0´ò³µ   
+        //0æ‰“è½¦   
         data->AGV_mode=0;
   //  }
 	data->big_yaw_in_world=big_yaw_ins_val_in_small_yaw_system;
@@ -364,7 +364,7 @@ void wust_receive_data(wust_vision_rx_t *data,uint8_t *buff,uint32_t Len)
 //   data->target_id = buff[48];
 //   data->source_camera = buff[49];
    data->back_state = 0;
-   //ÀÏÐ­ÒéÃ»ÓÐ¸ÐÖªÏà»ú£¬Ã»Ê¶±ðÖ±½Ó¸ø3
+   //è€åè®®æ²¡æœ‰æ„ŸçŸ¥ç›¸æœºï¼Œæ²¡è¯†åˆ«ç›´æŽ¥ç»™3
 //   if(data->appear==1)
 //   {
 //	   data->source_camera=0;
@@ -413,7 +413,7 @@ void wust_receive_data(wust_vision_rx_t *data,uint8_t *buff,uint32_t Len)
     {
 		data->yaw_add+=360.0f;
     }
-	//ÔÚÍ¨ÐÅÓÐµÄÇé¿öÏÂÅÐ¶ÏÊÇ·ñÁ½´Î´«µÄÖµÏàÍ¬£¬
+	//åœ¨é€šä¿¡æœ‰çš„æƒ…å†µä¸‹åˆ¤æ–­æ˜¯å¦ä¸¤æ¬¡ä¼ çš„å€¼ç›¸åŒï¼Œ
 	if(data->last_total_yaw==data->yaw_total_target && data->last_pitch==data->pitch)
 	{
 		lost_cnt++;
@@ -438,7 +438,7 @@ void wust_receive_data(wust_vision_rx_t *data,uint8_t *buff,uint32_t Len)
 	{
 		data->yaw_total_target = INS.YawTotalAngle;
 	}
-	//ÇÐ´òÇ°ÉÚºÍ´ò³µ
+	//åˆ‡æ‰“å‰å“¨å’Œæ‰“è½¦
 	data->last_total_yaw=data->yaw_total_target;
 	data->last_pitch=data->pitch;
 }

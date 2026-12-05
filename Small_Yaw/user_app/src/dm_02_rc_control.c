@@ -5,22 +5,22 @@
 #define HAL_RC 0
 //#undef HAL_RC
 /*
-H7ÄÚ´æ·ÖÇøµÄÊ×µØÖ· ÎÒ¼Ç²»×¡£¬Ò²Ã»±ØÒª¼Ç×¡£¬ÕâÀïÐ´ÏÂÀ´£¬Ê¹ÓÃÊ±·½±ã¶ÔÕÕ
-//ÆµÂÊ¸ß£¬DMA²»ÄÜ·ÃÎÊ
-//Õý³£¶¨ÒåÊÇ½á¹¹ÌåÒ»°ãÔÚÕâÀïÃæ
-TCM : ½ôÃÜñîºÏÄÚ´æ
-	ITCM   (Ö¸Áî)  : 0x0000 0000    ´óÐ¡ 64kb
-	DTCM  £¨Êý¾Ý£© : 0x2000 0000    ´óÐ¡ 128kb
-//ÆµÂÊµÍ   DMAÄÜ·ÃÎÊ DMAÒª°áÔËµÄÊý×éÒ»°ã¶¨ÒåÔÚÕâÀïÃæ
+H7å†…å­˜åˆ†åŒºçš„é¦–åœ°å€ æˆ‘è®°ä¸ä½ï¼Œä¹Ÿæ²¡å¿…è¦è®°ä½ï¼Œè¿™é‡Œå†™ä¸‹æ¥ï¼Œä½¿ç”¨æ—¶æ–¹ä¾¿å¯¹ç…§
+//é¢‘çŽ‡é«˜ï¼ŒDMAä¸èƒ½è®¿é—®
+//æ­£å¸¸å®šä¹‰æ˜¯ç»“æž„ä½“ä¸€èˆ¬åœ¨è¿™é‡Œé¢
+TCM : ç´§å¯†è€¦åˆå†…å­˜
+	ITCM   (æŒ‡ä»¤)  : 0x0000 0000    å¤§å° 64kb
+	DTCM  ï¼ˆæ•°æ®ï¼‰ : 0x2000 0000    å¤§å° 128kb
+//é¢‘çŽ‡ä½Ž   DMAèƒ½è®¿é—® DMAè¦æ¬è¿çš„æ•°ç»„ä¸€èˆ¬å®šä¹‰åœ¨è¿™é‡Œé¢
 SRAM 
-    AXI_SRAM  ´óÐ¡£º128Kbytes ÆðÊ¼µØÖ·£º0x2400 0000
-    SRAM1     ´óÐ¡  16Kbytes  ÆðÊ¼µØÖ·£º 0x3000 0000 
-	SRAM2     ´óÐ¡  16Kbytes ÆðÊ¼µØÖ·£º0x3000 4000
-	SRAM4     ´óÐ¡  16Kbytes£¬ÆðÊ¼µØÖ·Îª0x3800 0000,
+    AXI_SRAM  å¤§å°ï¼š128Kbytes èµ·å§‹åœ°å€ï¼š0x2400 0000
+    SRAM1     å¤§å°  16Kbytes  èµ·å§‹åœ°å€ï¼š 0x3000 0000 
+	SRAM2     å¤§å°  16Kbytes èµ·å§‹åœ°å€ï¼š0x3000 4000
+	SRAM4     å¤§å°  16Kbytesï¼Œèµ·å§‹åœ°å€ä¸º0x3800 0000,
 */
 /*
 *
-DMA×Ô¶¯°ÑÊý¾Ý°ÑÄÚ´æÖÐµÄÊý¾Ý¸úÍâ½ç½øÐÐ½»»¥£¬debug¿´µ½µÄÊÇcpuÊµ¼Ê¶ÁÈ¡µÄÊý¾Ý
+DMAè‡ªåŠ¨æŠŠæ•°æ®æŠŠå†…å­˜ä¸­çš„æ•°æ®è·Ÿå¤–ç•Œè¿›è¡Œäº¤äº’ï¼Œdebugçœ‹åˆ°çš„æ˜¯cpuå®žé™…è¯»å–çš„æ•°æ®
 *
 */
 extern UART_HandleTypeDef huart5;
@@ -46,8 +46,8 @@ void UART5_RX_Handler(void)
 	//__HAL_UART_GET_FLAG(huart, UART_FLAG_IDLE)
 	if(__HAL_UART_GET_FLAG(&huart5,UART_FLAG_IDLE))
 	{
-		/*DMAµÄ¿ØÖÆ¼Ä´æÆ÷£º DMA_SxCR_CTÎ»zÔÚË«»º³åÄ£Ê½ÏÂ£¬DMA_SxCR_CTÎª1Ê±£¬µ÷ÓÃ»º³åÇø2
-		DMA_SxCR_CTÎª0Ê±£¬µ÷ÓÃ»º³åÇø1
+		/*DMAçš„æŽ§åˆ¶å¯„å­˜å™¨ï¼š DMA_SxCR_CTä½zåœ¨åŒç¼“å†²æ¨¡å¼ä¸‹ï¼ŒDMA_SxCR_CTä¸º1æ—¶ï¼Œè°ƒç”¨ç¼“å†²åŒº2
+		DMA_SxCR_CTä¸º0æ—¶ï¼Œè°ƒç”¨ç¼“å†²åŒº1
 		*/
 		communication_frame_rate_update(BOARD_TO_BOARD_TOE);
 		if((((DMA_Stream_TypeDef *)huart5.hdmarx->Instance)->CR & DMA_SxCR_CT)==RESET)
@@ -56,9 +56,9 @@ void UART5_RX_Handler(void)
 			__HAL_DMA_DISABLE(huart5.hdmarx);
 				//	ppp++;
 			((DMA_Stream_TypeDef *)huart5.hdmarx->Instance)->CR |=DMA_SxCR_CT;
-			//¼ÇÂ¼µ±´ÎÊý¾Ý³¤¶È
+			//è®°å½•å½“æ¬¡æ•°æ®é•¿åº¦
 			this_time_cnt_number=SBUS_RX_BUF-((DMA_Stream_TypeDef *)huart5.hdmarx->Instance)->NDTR;
-			//ÖØÐÂÉè¶¨Êý¾Ý³¤¶È
+			//é‡æ–°è®¾å®šæ•°æ®é•¿åº¦
 			//__HAL_DMA_SET_COUNTER(huart5.hdmarx,SBUS_RX_BUF);
 			((DMA_Stream_TypeDef *)huart5.hdmarx->Instance)->NDTR=SBUS_RX_BUF;
 			__HAL_DMA_ENABLE(huart5.hdmarx);
@@ -74,9 +74,9 @@ void UART5_RX_Handler(void)
 			//HAL_UART_AbortReceive();
 			__HAL_DMA_DISABLE(huart5.hdmarx);
 			((DMA_Stream_TypeDef *)huart5.hdmarx->Instance)->CR &=(~DMA_SxCR_CT);
-			//¼ÇÂ¼µ±´ÎÊý¾Ý³¤¶È
+			//è®°å½•å½“æ¬¡æ•°æ®é•¿åº¦
 			this_time_cnt_number=SBUS_RX_BUF-((DMA_Stream_TypeDef *)huart5.hdmarx->Instance)->NDTR;
-			//ÖØÐÂÉè¶¨Êý¾Ý³¤¶È
+			//é‡æ–°è®¾å®šæ•°æ®é•¿åº¦
 			//__HAL_DMA_SET_COUNTER(huart5.hdmarx,SBUS_RX_BUF);
 			((DMA_Stream_TypeDef *)huart5.hdmarx->Instance)->NDTR=SBUS_RX_BUF;
 			__HAL_DMA_ENABLE(huart5.hdmarx);
@@ -165,7 +165,7 @@ void WHEEL_STATE_Ctrl(void)
 		WHEEL_DOWN_TIME ++;
 	}
 	
-	//ÅÐ¶ÏÎªÁãÎ»
+	//åˆ¤æ–­ä¸ºé›¶ä½
 	if ( rc_ctrl.rc.wheel_vel>=-600 && rc_ctrl.rc.wheel_vel<=600 && rc_ctrl.rc.last_wheel_vel>=-600 &&  rc_ctrl.rc.last_wheel_vel<=600 )
 	{
 		rc_ctrl.rc.WHEEL_STATE = ZERO;
@@ -173,13 +173,13 @@ void WHEEL_STATE_Ctrl(void)
 		WHEEL_UP_TIME = 0;
 	}
 	
-	//UP--ÊÍ·ÅÊ±ÅÐ¶ÏSHORT or LONG
+	//UP--é‡Šæ”¾æ—¶åˆ¤æ–­SHORT or LONG
 	if ( rc_ctrl.rc.wheel_vel>=-600 && rc_ctrl.rc.wheel_vel<=600 && rc_ctrl.rc.last_wheel_vel<-600 && WHEEL_UP_TIME<50 )
 	{
 		/*
-		Ä£Ê½ÇÐ»»
-		0£ºÒ£¿ØÆ÷
-		1£ºAGV
+		æ¨¡å¼åˆ‡æ¢
+		0ï¼šé¥æŽ§å™¨
+		1ï¼šAGV
 		*/
 	//	mode_switch_flag= !mode_switch_flag;
 		rc_ctrl.rc.WHEEL_STATE = UP_SHORT;
@@ -187,7 +187,7 @@ void WHEEL_STATE_Ctrl(void)
 	else if( rc_ctrl.rc.wheel_vel<-600 && WHEEL_UP_TIME>=50 )
 		rc_ctrl.rc.WHEEL_STATE = UP_LONG;
 	
-	//DOWN--ÊÍ·ÅÊ±ÅÐ¶ÏSHORT or LONG
+	//DOWN--é‡Šæ”¾æ—¶åˆ¤æ–­SHORT or LONG
 	if ( rc_ctrl.rc.wheel_vel>=-600 && rc_ctrl.rc.wheel_vel<=600 && rc_ctrl.rc.last_wheel_vel>600 && WHEEL_DOWN_TIME<50 )
 	{
 		rc_ctrl.rc.WHEEL_STATE = DOWN_SHORT;
@@ -205,7 +205,7 @@ void WHEEL_STATE_Ctrl(void)
 	rc_ctrl.rc.LAST_WHEEL=rc_ctrl.rc.WHEEL_STATE;
 }
 /**
- * @brief Êó±ê×ó°´¼ü×´Ì¬Ê¶±ð
+ * @brief é¼ æ ‡å·¦æŒ‰é”®çŠ¶æ€è¯†åˆ«
  * @param 
  */
 int KEY_LEFT_TIME;
@@ -220,7 +220,7 @@ void KEY_STATE_Ctrl(rc_ctrl_t * rc_ctrl)
 		KEY_LEFT_TIME = 0;
 		rc_ctrl->mouse .MOUSE_STATE_L = NO_PRESS;
 	}
-	//ÊÍ·ÅÊ±ÅÐ¶ÏSHORT or LONG
+	//é‡Šæ”¾æ—¶åˆ¤æ–­SHORT or LONG
 	if ( rc_ctrl->mouse.press_L==0 &&  rc_ctrl->mouse.last_press_L==1 && KEY_LEFT_TIME<20 )
 	{
 		rc_ctrl->mouse .MOUSE_STATE_L  = SHORT_PRESS;

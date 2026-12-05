@@ -5,7 +5,7 @@
 #include "detect.h"
 #include "bsp_transmit.h"
 #include "dm_02_rc_control.h"
-//Á½¸öÄ¦²ÁÂÖ
+//ä¸¤ä¸ªæ‘©æ“¦è½®
 shoot_handle_typedef shoot_handle;
 pid_alg friction_left_pid;
 pid_alg friction_right_pid;
@@ -20,17 +20,14 @@ void Start_Shoot_Task(void const * argument)
     {
         Shooot_State_up_Data(&shoot_handle);
         Shoot_Cal(&shoot_handle);
-		//
-	jd_set_motor_current(&can1_tx_handle,0x200,shoot_handle.friction_left_set_current,shoot_handle.friction_right_set_current,shoot_handle.friction_down_set_current,1);
-		//jd_set_motor_current(&can2_tx_handle,0x200,shoot_handle.friction_left_set_current,0,0,0)
         osDelay(1);
     }
     /* USER CODE END Start_Shoot_Task */
 }
 uint16_t SHOOT_NUM_1=0;
 int now_speed=0,last_speed=0;
-/*·´À¡´òµ¯ÊýÁ¿*/
-//1:²ÉÓÃ²ÃÅÐÏµÍ³µÄÊý¾Ý
+/*åé¦ˆæ‰“å¼¹æ•°é‡*/
+//1:é‡‡ç”¨è£åˆ¤ç³»ç»Ÿçš„æ•°æ®
 uint32_t Report_Shoot_NUM(void)
 {
 //    if(rc_ctrl.keyboard.key_B == 1)
@@ -90,7 +87,7 @@ void Shoot_Cal(shoot_handle_typedef *shoot_cal)
 	{
 		if_updata_cal=false;
 	}
-	//·¢Ò»´Îµ¯Ð£×¼Ò»´Î
+	//å‘ä¸€æ¬¡å¼¹æ ¡å‡†ä¸€æ¬¡
 	if(if_updata_cal==true && small_Yaw_Rx_Message.bullet_speed>15)
 	{
 		test++;
@@ -100,7 +97,7 @@ void Shoot_Cal(shoot_handle_typedef *shoot_cal)
 	//
     if(shoot_cal->SHOOT_STATE==SHOOT_ENABLE)
     {
-        //×îÖÕÄ¿±ê×ªËÙµÈÓÚ»ù×¼×ªËÙ¼ÓÎÂ¶ÈÐ£×¼¼Óµ¯ËÙÐ£×¼
+        //æœ€ç»ˆç›®æ ‡è½¬é€Ÿç­‰äºŽåŸºå‡†è½¬é€ŸåŠ æ¸©åº¦æ ¡å‡†åŠ å¼¹é€Ÿæ ¡å‡†
         shoot_cal->shoot_tar_speed=SHOOT_BASE_SPEED+shoot_cal->speed_temp_cal.shoot_temper_cal_speed+shoot_cal->bullet_speed_calibration.bullet_speed_cal;
     }
     else
@@ -166,7 +163,7 @@ float Bullet_Speed_Cal(bullet_speed_cal_t *shoot_cal)
 //    {
 //    }
     //
-    
+
 }
 float Temp_Cal(speed_temp_cal_t *shoot_cal)
 {
@@ -192,5 +189,5 @@ float Temp_Cal(speed_temp_cal_t *shoot_cal)
 void Temp_Cal_Init(speed_temp_cal_t *temp_cal)
 {
 	temp_cal->cooling_temper=35;
-	temp_cal->max_temp=70;	
+	temp_cal->max_temp=70;
 }

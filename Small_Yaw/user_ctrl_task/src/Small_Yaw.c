@@ -8,22 +8,22 @@
 #include "bsp_dwt.h"
 Small_Yaw_t small_yaw;
 float pitch_record=0;
-//pitchÖá×ÔÃé
+//pitchè½´è‡ªçž„
 pid_alg pitch_vision_car_vel;
 pid_alg pitch_vision_car_pos;
-//yawÖá×ÔÃé
+//yawè½´è‡ªçž„
 pid_alg yaw_vision_car_vel;
 pid_alg yaw_vision_car_pos;
 
 pid_alg pitch_vel;
 pid_alg pitch_pos;
-//yawÖápid
+//yawè½´pid
 pid_alg yaw_normal_vel;
 pid_alg yaw_normal_pos;
 //
 pid_alg fold_yaw_pos;
 pid_alg fold_yaw_vel;
-//yawÑ²º½
+//yawå·¡èˆª
 pid_alg cruise_yaw_pos;
 pid_alg cruise_yaw_vel;
 //
@@ -34,7 +34,7 @@ feed_forward yaw_feed_forward_vel;
 feed_forward yaw_feed_forward_accel;
 feed_forward pitch_feed_forward_vel;
 feed_forward pitch_feed_dorward_accel;
-//yawÕÛµþË«»·
+//yawæŠ˜å åŒçŽ¯
 yaw_get_reference_t yaw_ref;
 get_measure_data_t measure_data;
 first_order_filter_type_t vision_vel_filter;
@@ -42,7 +42,7 @@ first_order_filter_type_t vision_accel_filter;
 
 // pid_alg yaw_fold_pos;
 // pid_alg yaw_fold_vel;
-//ÕÛµþµç»úÊÇÎ»ÖÃËÙ¶ÈÄ£Ê½£ºpos£ºÄ¿±êËÙ¶È£¬ vel:ÏÞÖÆ×î´óËÙ¶È
+//æŠ˜å ç”µæœºæ˜¯ä½ç½®é€Ÿåº¦æ¨¡å¼ï¼šposï¼šç›®æ ‡é€Ÿåº¦ï¼Œ vel:é™åˆ¶æœ€å¤§é€Ÿåº¦
 void Start_Small_Yaw_Task(void const * argument)
 {
 	/* USER CODE BEGIN Start_Small_Yaw_Task */
@@ -83,37 +83,37 @@ void small_yaw_init(Small_Yaw_t * small_yaw)
 }
 void Auto_Aim_Init()
 {
-	parameter_config.j_kg_m2              = 0.0176f;    // Êµ²â±æÊ¶
-	parameter_config.b_nms_rad            = 0.0885f;    // Êµ²â±æÊ¶
-	parameter_config.k_theta              = 63.2455532f;  // ÓÉ CARE ½â³ö
-	parameter_config.k_omega              = 2.01956588f;     // ÓÉ CARE ½â³ö
-	parameter_config.k_i                  = 0.006;     // ÏÈ 0£¬ÎÈ¶¨ºóÔÙ¼Ó
-	//½Ç¶ÈÎó²î»ý·ÖÏÞ·ù
-	parameter_config.theta_integral_limit_rad_s = 0.1f;   // ×¢Òâ£º0 = ÎÞÏÞ·ù£¡
-	//Ä¦²ÁÁ¦²¹³¥
+	parameter_config.j_kg_m2              = 0.0176f;    // å®žæµ‹è¾¨è¯†
+	parameter_config.b_nms_rad            = 0.0885f;    // å®žæµ‹è¾¨è¯†
+	parameter_config.k_theta              = 63.2455532f;  // ç”± CARE è§£å‡º
+	parameter_config.k_omega              = 2.01956588f;     // ç”± CARE è§£å‡º
+	parameter_config.k_i                  = 0.006;     // å…ˆ 0ï¼Œç¨³å®šåŽå†åŠ 
+	//è§’åº¦è¯¯å·®ç§¯åˆ†é™å¹…
+	parameter_config.theta_integral_limit_rad_s = 0.1f;   // æ³¨æ„ï¼š0 = æ— é™å¹…ï¼
+	//æ‘©æ“¦åŠ›è¡¥å¿
 	parameter_config.tau_coulomb_nm       = 0.0178f;
 	parameter_config.coulomb_smooth_rad_s = 1;
-	parameter_config.eso_enable           = 1;        // ÏÈ¹Ø£¬»ù´¡±Õ»·ÎÈÁËÔÙ¿ª
+	parameter_config.eso_enable           = 1;        // å…ˆå…³ï¼ŒåŸºç¡€é—­çŽ¯ç¨³äº†å†å¼€
 	parameter_config.eso_bandwidth_rad_s  = 60.0f;
-	parameter_config.eso_comp_gain        = 0.1;     // ¿ª ESO ºó´Ó 0 ¡ú 1 ÂýÂý¼Ó
+	parameter_config.eso_comp_gain        = 0.1;     // å¼€ ESO åŽä»Ž 0 â†’ 1 æ…¢æ…¢åŠ 
 	parameter_config.eso_comp_limit_nm    = 0.2f;
 	//
 	parameter_config.eso_omega_gate_rad_s = 0.8f;
 	parameter_config.eso_alpha_gate_rad_s2= 8.0f;
 	parameter_config.eso_comp_enable      = 0;
-	//Æ«ÖÃ×ÔÑ§Ï°»ý·ÖÏµÊý
+	//åç½®è‡ªå­¦ä¹ ç§¯åˆ†ç³»æ•°
 	parameter_config.tau_bias_ki          = 0.05f;    
-	//Æ«ÖÃ×ÔÑ§Ï°Å¤¾ØÏÞ·ù
+	//åç½®è‡ªå­¦ä¹ æ‰­çŸ©é™å¹…
 	parameter_config.tau_bias_limit_nm    = 0.1f;
-	//Å¤¾Ø²âÁ¿ÖµÒ»½×µÍÍ¨ÂË²¨
+	//æ‰­çŸ©æµ‹é‡å€¼ä¸€é˜¶ä½Žé€šæ»¤æ³¢
 	parameter_config.tau_meas_lpf_alpha   = 0.6f;    
-	//½Ç¶ÈÎó²îËÀÇøÏÞ·ù
+	//è§’åº¦è¯¯å·®æ­»åŒºé™å¹…
 	parameter_config.theta_deadband_rad   = 0.0001f;
 	parameter_config.torque_soft_limit_nm = 2.15f;
-	//Ëã³öÀ´µÄ×î´óÅ¤¾ØÎ»2.2
+	//ç®—å‡ºæ¥çš„æœ€å¤§æ‰­çŸ©ä½2.2
 	parameter_config.torque_min_nm        = -2.15;    
 	parameter_config.torque_max_nm        =  2.15;
-	//Å¤¾ØÐ±ÂÊÏÞ·ù
+	//æ‰­çŸ©æ–œçŽ‡é™å¹…
 	parameter_config.torque_slew_rate_nm_s= 220.0f;
 	parameter_config.torque_slew_enable   = 1;
 
@@ -168,7 +168,7 @@ void Small_Yaw_Pid_Init()
 void Small_Yaw_State_Updata(Small_Yaw_t * small_yaw)
 {
 	Vision_tar_updata(&yaw_ref);
-	//°å¼þÍ¨ÐÅÊÇ·ñÕý³££¬Õý³£ÔòÓÃ´«¹ýÀ´µÄ×´Ì¬£¬²»Õý³£ÔòÊ§ÄÜ
+	//æ¿ä»¶é€šä¿¡æ˜¯å¦æ­£å¸¸ï¼Œæ­£å¸¸åˆ™ç”¨ä¼ è¿‡æ¥çš„çŠ¶æ€ï¼Œä¸æ­£å¸¸åˆ™å¤±èƒ½
 	if(toe_is_error(BOARD_TO_BOARD_TOE)==true)
 	{
 		small_yaw->small_yaw_if_enable=false;
@@ -202,7 +202,7 @@ void Small_Yaw_Cal(Small_Yaw_t * small_yaw_run)
 		{
 			if(FOLD_GIMBAL_STATE.FOLD_STATE==UNFOLD)
 			{
-				//Õ¹¿ªÍê³É
+				//å±•å¼€å®Œæˆ
 				Small_Yaw_Auto_Run(small_yaw_run);
 			}
 			else
@@ -223,7 +223,7 @@ void Small_Yaw_Cal(Small_Yaw_t * small_yaw_run)
 			pitch_record=INS.Pitch;
 			if(FOLD_GIMBAL_STATE.FOLD_STATE==UNFOLD)
 			{
-				//Õ¹¿ªÍê³É
+				//å±•å¼€å®Œæˆ
 				Small_Yaw_Rc_Cal(small_yaw_run);
 			}
 			else
@@ -257,7 +257,7 @@ void Small_Yaw_Cal(Small_Yaw_t * small_yaw_run)
 //void small
 void Small_Yaw_Rc_Cal(Small_Yaw_t * small_yaw_follow)
 {
-	//Á½ÖáÄ¿±ê½Ç¶È
+	//ä¸¤è½´ç›®æ ‡è§’åº¦
 	small_yaw_follow->gimbal_fold.roll_motor_tar_angle=UNFOLD_ANGLE;
 	
 
@@ -285,14 +285,14 @@ void Small_Yaw_Rc_Cal(Small_Yaw_t * small_yaw_follow)
 	small_yaw_follow->gimbal_cruise.yaw_cruise_tar_INS=INS.YawTotalAngle;
 
 }
-/******ÒÔÏÂÎªÐ¡yawÕÛµþ¼ÆËã******/
+/******ä»¥ä¸‹ä¸ºå°yawæŠ˜å è®¡ç®—******/
 void small_yaw_fold_cal(Small_Yaw_t * small_yaw_fold)
 {
 	Small_Yaw_Fold_Motor_Cal(small_yaw_fold);
-	//¸úÒ£¿ØÆ÷¿ØÖÆÊ±ÓÃÍ¬Ò»¸ö±äÁ¿
-	//ÕÛµþ×´Ì¬Ê±pitchÒ»Ö±Ë®Æ½£¬ÎÞÂÛÊ²Ã´ÊÇ·ñÍê³ÉÕÛµþ
-	//Ð¡yawÕýÖÃ
-	//ÕÛµþµç»úÄ¿±ê½Ç¶È
+	//è·Ÿé¥æŽ§å™¨æŽ§åˆ¶æ—¶ç”¨åŒä¸€ä¸ªå˜é‡
+	//æŠ˜å çŠ¶æ€æ—¶pitchä¸€ç›´æ°´å¹³ï¼Œæ— è®ºä»€ä¹ˆæ˜¯å¦å®ŒæˆæŠ˜å 
+	//å°yawæ­£ç½®
+	//æŠ˜å ç”µæœºç›®æ ‡è§’åº¦
 	//small_yaw_fold->now_yaw_val=INS.Yaw;
 	small_yaw_fold->gimbal_fold.yaw_fold_tar_INS=INS.Yaw-Small_Yaw_Base_Angle.small_yaw_diff_angle;
 	INS_OVER_ZERO(small_yaw_fold->tar_pitch);
@@ -315,22 +315,22 @@ void small_yaw_fold_cal(Small_Yaw_t * small_yaw_fold)
 	small_yaw_fold->gimbal_vision.vision_taw_pitch=INS.Pitch;
 	small_yaw_fold->gimbal_vision.back_record_ins=Small_Yaw_Base_Angle.big_yaw_val_in_small_yaw_system;
 }
-//ÕÛµþµç»ú¸³Öµ¹ý³Ì
+//æŠ˜å ç”µæœºèµ‹å€¼è¿‡ç¨‹
 void Small_Yaw_Fold_Motor_Cal(Small_Yaw_t * small_yaw_folding)
 {
-	//ÕÛµþ¹ý³ÌÖÐ£¬µ±Ð¡yaw»ØÕýÊ±£¬ÕÛµþµç»ú²Å¿ªÊ¼ÕÛµþ
+	//æŠ˜å è¿‡ç¨‹ä¸­ï¼Œå½“å°yawå›žæ­£æ—¶ï¼ŒæŠ˜å ç”µæœºæ‰å¼€å§‹æŠ˜å 
 	if(FOLD_GIMBAL_STATE.FOLD_STATE==FOLD)
 	{
-		//ÕÛµþÍê³ÉºóËøËÀ
+		//æŠ˜å å®ŒæˆåŽé”æ­»
 		small_yaw_folding->gimbal_fold.roll_motor_tar_angle=FOLD_ANGLE;
-		//ÕÛµþÍê³ÉºópitchµÈÓÚµ±Ç°Öµ
+		//æŠ˜å å®ŒæˆåŽpitchç­‰äºŽå½“å‰å€¼
 		small_yaw_folding->tar_pitch=INS.Pitch;
     }
 	else
 	{
-		//ÕâÀï¼ÓÉÏÁË´óyawµÄpitch£¬Ê¹ÉÏÆÂÏÂÆÂÊ±±£³Ö´óÐ¡yawÏà¶Ô½Ç¶È²»±ä
+		//è¿™é‡ŒåŠ ä¸Šäº†å¤§yawçš„pitchï¼Œä½¿ä¸Šå¡ä¸‹å¡æ—¶ä¿æŒå¤§å°yawç›¸å¯¹è§’åº¦ä¸å˜
 		small_yaw_folding->tar_pitch=PITCH_HORIZON_INS_VAL+small_Yaw_Rx_Message.pitch_val;
-		//ÕÛµþ¹ý³ÌÖÐÅÐ¶ÏÐ¡yawÊÇ·ñ»ØÖÐ,pitchÊÇ·ñË®Æ½
+		//æŠ˜å è¿‡ç¨‹ä¸­åˆ¤æ–­å°yawæ˜¯å¦å›žä¸­,pitchæ˜¯å¦æ°´å¹³
 		if(FOLD_GIMBAL_STATE.yaw_if_back_mid==true && FOLD_GIMBAL_STATE.pitch_if_horizon==true && FOLD_GIMBAL_STATE.chassis_if_back_center==true)
 		{
 			small_yaw_folding->gimbal_fold.roll_motor_tar_angle=FOLD_ANGLE;
@@ -345,7 +345,7 @@ void small_yaw_unfolding_cal(Small_Yaw_t * small_yaw_unfolding)
 {
 	//
 
-	//Õ¹¿ª¹ý³ÌyawºÍpitch¹Ì¶¨£¬¼ì²âµ½Õ¹¿ªÍê³ÉÖ±½ÓÇÐ»»µ½ÆäËû×´Ì¬
+	//å±•å¼€è¿‡ç¨‹yawå’Œpitchå›ºå®šï¼Œæ£€æµ‹åˆ°å±•å¼€å®Œæˆç›´æŽ¥åˆ‡æ¢åˆ°å…¶ä»–çŠ¶æ€
 	small_yaw_unfolding->gimbal_fold.roll_motor_tar_angle=UNFOLD_ANGLE;
 	//
 	small_yaw_unfolding->tar_pitch=PITCH_HORIZON_INS_VAL+small_Yaw_Rx_Message.pitch_val;
@@ -370,7 +370,7 @@ void small_yaw_unfolding_cal(Small_Yaw_t * small_yaw_unfolding)
 	small_yaw_unfolding->gimbal_vision.vision_taw_pitch=INS.Pitch;
 	small_yaw_unfolding->gimbal_vision.back_record_ins=Small_Yaw_Base_Angle.big_yaw_val_in_small_yaw_system;
 }
-//Ñ²º½
+//å·¡èˆª
 void Small_Yaw_Cruise(Small_Yaw_t * small_yaw_cruise)
 {
 	small_yaw_cruise->gimbal_fold.roll_motor_tar_angle=UNFOLD_ANGLE;
@@ -394,7 +394,7 @@ void Small_Yaw_Cruise(Small_Yaw_t * small_yaw_cruise)
 	small_yaw_cruise->gimbal_vision.vision_taw_pitch=INS.Pitch;
 	pitch_record=INS.Pitch;
 }
-//yawÑ²º½·½Ïò¸Ä±ä
+//yawå·¡èˆªæ–¹å‘æ”¹å˜
 void Yaw_Cruise_Direction_Change(Small_Yaw_t * small_yaw_cruise)
 {
 	if(Small_Yaw_Base_Angle.small_yaw_diff_angle>LEFT_MAX_DIFF_ANGLE)
@@ -403,7 +403,7 @@ void Yaw_Cruise_Direction_Change(Small_Yaw_t * small_yaw_cruise)
 	}
 	else if(Small_Yaw_Base_Angle.small_yaw_diff_angle<RIGHT_MAX_DIFF_ANGLE)
 	{
-		//×óÕýÓÒ¸º
+		//å·¦æ­£å³è´Ÿ
 		small_yaw_cruise->gimbal_cruise.YAW_CRUISE_DIRECTION=ROTATION_TURN;
 	}
 	else
@@ -421,7 +421,7 @@ void Yaw_Cruise_Direction_Change(Small_Yaw_t * small_yaw_cruise)
 		}
 	}
 	small_yaw_cruise->gimbal_cruise.yaw_increase_ins=small_yaw_cruise->gimbal_cruise.YAW_CRUISE_DIRECTION*YAW_CRUISE_INC;
-	//Æ«²îÖµÀÛ¼Ó£¬¸ÃÖµÎªÐ¡yawÏà¶Ô´óyawµÄ²î½Ç£¬ÔÚÆäËûÄ£Ê½ÏÂµÈÓÚµ±Ç°²î½Ç
+	//åå·®å€¼ç´¯åŠ ï¼Œè¯¥å€¼ä¸ºå°yawç›¸å¯¹å¤§yawçš„å·®è§’ï¼Œåœ¨å…¶ä»–æ¨¡å¼ä¸‹ç­‰äºŽå½“å‰å·®è§’
 	small_yaw_cruise->gimbal_cruise.yaw_plus_ins+=small_yaw_cruise->gimbal_cruise.yaw_increase_ins;
 } 
 void Pitch_Cruise_Direction_Change(Small_Yaw_t * small_yaw_cruise)
@@ -484,7 +484,7 @@ void Small_Yaw_Auto_Run(Small_Yaw_t * Small_Yaw_Auto)
 			break;
 		}
 	}
-	//¼ÇÂ¼ÇÐ»»Ë²¼ä
+	//è®°å½•åˆ‡æ¢çž¬é—´
 	Small_Yaw_Auto->gimbal_vision.LAST_TIME_VISIOIN_STATE=Small_Yaw_Auto->gimbal_vision.VISION_STATE;
 } 
 //
@@ -494,14 +494,14 @@ void Judge_Vision_State(Small_Yaw_t * Small_Yaw_Auto)
 	{
 		if(wust_vision_rx.appear==1 && wust_vision_rx.source_camera==1   )
 		{
-			//ÅÐ¶ÏÖ÷Ïà»úÊÇ·ñÃéÉÏ
+			//åˆ¤æ–­ä¸»ç›¸æœºæ˜¯å¦çž„ä¸Š
 			Small_Yaw_Auto->gimbal_vision.front_if_lost_enemy=false;
 			Small_Yaw_Auto->gimbal_vision.if_back_appear=false;
 		}
 		else
 		{
 			Small_Yaw_Auto->gimbal_vision.front_if_lost_enemy=true;
-			//¸ÐÖªÏà»úÃéµ½µÐÈË
+			//æ„ŸçŸ¥ç›¸æœºçž„åˆ°æ•Œäºº
 			if(wust_vision_rx.appear==1 && (wust_vision_rx.source_camera==2 || wust_vision_rx.source_camera==3))
 			{
 				Small_Yaw_Auto->gimbal_vision.if_back_appear=true;
@@ -534,12 +534,12 @@ void Judge_Vision_State(Small_Yaw_t * Small_Yaw_Auto)
 //	{
 //		Small_Yaw_Auto->gimbal_vision.if_execute_backing=false;
 //	}
-	//¼ÇÂ¼Ö÷Ïà»ú¶ªÊ§Ä¿±êÊ±µÄÊ±¿Ì
+	//è®°å½•ä¸»ç›¸æœºä¸¢å¤±ç›®æ ‡æ—¶çš„æ—¶åˆ»
 	if(Small_Yaw_Auto->gimbal_vision.front_if_lost_enemy==true && Small_Yaw_Auto->gimbal_vision.last_time_front_if_lost_enemy==false)
 	{
 		Small_Yaw_Auto->gimbal_vision.front_camera_lost_enemy_time=HAL_GetTick();
 	}
-	//µ±¶ªÊ§Ä¿±êÊ±¼ÆÊ±
+	//å½“ä¸¢å¤±ç›®æ ‡æ—¶è®¡æ—¶
 	
 	if(Small_Yaw_Auto->gimbal_vision.front_if_lost_enemy==true)
 	{
@@ -547,7 +547,7 @@ void Judge_Vision_State(Small_Yaw_t * Small_Yaw_Auto)
 	}
 	else
 	{
-		//Ö÷Ïà»úÊ¶±ðÊ±
+		//ä¸»ç›¸æœºè¯†åˆ«æ—¶
 		Small_Yaw_Auto->gimbal_vision.front_camera_lost_cnt=0;
 	}
 
@@ -637,7 +637,7 @@ void Vision_Front(Small_Yaw_t * yaw_vision_front)
 	yaw_vision_front->gimbal_vision.vision_mrasure_pitch=INS.Pitch;
 	yaw_vision_front->gimbal_vision.vision_measure_yaw=INS.Yaw;
 	MIN_PATH(yaw_vision_front->gimbal_vision.vision_measure_yaw,yaw_vision_front->gimbal_vision.vision_tar_yaw);
-	// //Ç°À¡Ä¿Ç°ÏÈ²»ÐèÒª¼Ó
+	// //å‰é¦ˆç›®å‰å…ˆä¸éœ€è¦åŠ 
 //	                                  my_pid_alg(&yaw_vision_car_pos,yaw_vision_front->gimbal_vision.vision_measure_yaw,yaw_vision_front->gimbal_vision.vision_tar_yaw);
 //	 yaw_vision_front->yaw_set_current=my_pid_alg(&yaw_vision_car_vel,(INS.Gyro[2]*10),yaw_vision_car_pos.tot_out+feed_forward_calculate(&yaw_feed_forward_vel,wust_vision_rx.v_yaw))+feed_forward_calculate(&yaw_feed_forward_accel,wust_vision_rx.a_yaw);
 
@@ -645,7 +645,7 @@ void Vision_Front(Small_Yaw_t * yaw_vision_front)
 	 yaw_vision_front->pitch_set_current=my_pid_alg(&pitch_vision_car_vel,INS.Gyro[1],pitch_vision_car_pos.tot_out+feed_forward_calculate(&pitch_feed_forward_vel,wust_vision_rx.v_pitch))+Gravity_compensation(INS.Pitch);
 	Get_LQR_Control_data(&measure_state,&vision_reference_val);
 	YawAutoLqrEso_Calc(&lqr_control,&parameter_config,&measure_state,&vision_reference_val,yaw_ref.run_cycle_period,&lqr_output);
-	//Å¤¾Ø×ªµ½×ª¾ØµçÁ÷ÔÙÓ³Éäµ½canÐ­ÒéµÄµçÁ÷¸ø¶¨
+	//æ‰­çŸ©è½¬åˆ°è½¬çŸ©ç”µæµå†æ˜ å°„åˆ°canåè®®çš„ç”µæµç»™å®š
 	yaw_vision_front->yaw_set_current=(lqr_output.tau_cmd_nm/TORQUE_CONST_6020)/3.0f*16384.0f;
 	if(yaw_vision_front->yaw_set_current>16200.0f)
 	{
@@ -671,8 +671,8 @@ void Vision_Back(Small_Yaw_t * yaw_vision_back)
 {
 	yaw_vision_back->gimbal_fold.roll_motor_tar_angle=UNFOLD_ANGLE;
 
-	//Ö´ÐÐµôÍ·¹ý³ÌÖÐBACK_DIRËøËÀ
-	//Ä¿±êINSÖµÎªÇÐ»»Ç°Ò»Ê±¿ÌÐ¡yaw×ø±êÏµÏÂµÄ´óyawINSÖµ¼ÓÉÏÐèÒª×ªµÄ¶ÈÊý
+	//æ‰§è¡ŒæŽ‰å¤´è¿‡ç¨‹ä¸­BACK_DIRé”æ­»
+	//ç›®æ ‡INSå€¼ä¸ºåˆ‡æ¢å‰ä¸€æ—¶åˆ»å°yawåæ ‡ç³»ä¸‹çš„å¤§yawINSå€¼åŠ ä¸Šéœ€è¦è½¬çš„åº¦æ•°
 //	if(yaw_vision_back->gimbal_vision.BACK_DIR==RIGHT)
 //	{
 //		yaw_vision_back->gimbal_vision.vision_back_tar_yaw=yaw_vision_back->gimbal_vision.back_record_ins-RIGHT_CANERA_ANGLE;
@@ -685,7 +685,7 @@ void Vision_Back(Small_Yaw_t * yaw_vision_back)
 //	{
 //		yaw_vision_back->gimbal_vision.vision_back_tar_yaw=INS.YawTotalAngle;
 //	}
-//	//pitchÔÚµôÍ·Ê±±£³ÖÑ²º½
+//	//pitchåœ¨æŽ‰å¤´æ—¶ä¿æŒå·¡èˆª
 //	Pitch_Cruise_Direction_Change(yaw_vision_back);
 //	yaw_vision_back->gimbal_cruise.pitch_cruise_tar_INS+=yaw_vision_back->gimbal_cruise.pitch_increase_ins;
 	
@@ -721,7 +721,7 @@ void Pitch_Motor_Enable(void)
 		Enable_DM4310_motor(&can2_tx_handle,PITCH_MOTOR_TX_ID);	
 	}
 }
-//ÕÛµþµç»úÊ¹ÄÜÊ§ÄÜ
+//æŠ˜å ç”µæœºä½¿èƒ½å¤±èƒ½
 void Roll_motor_disable(void)
 {
 	Disable_DM4310_motor(&can2_tx_handle,ROLL_MOTOR_TX_ID);
@@ -762,7 +762,7 @@ void Small_Yaw_Disable(Small_Yaw_t * small_yaw_disable)
 	//small_yaw_disable->gimbal_cruise.YAW_CRUISE_DIRECTION=0;
 	small_yaw_disable->gimbal_cruise.PITCH_CRUISE_DIRECTION=1;
     small_yaw_disable->gimbal_cruise.YAW_CRUISE_DIRECTION=1;
-	//ÕÛµþ×´Ì¬
+	//æŠ˜å çŠ¶æ€
 	if(FOLD_GIMBAL_STATE.FOLD_STATE==FOLD)
 	{
 		small_yaw_disable->gimbal_fold.roll_motor_tar_angle=FOLD_ANGLE;
@@ -786,37 +786,37 @@ void Vision_tar_updata(yaw_get_reference_t *get_ref)
 	get_ref->run_cycle_period=DWT_GetDeltaT(&get_ref->time_cnt);
 	if (!(get_ref->run_cycle_period > 1e-5) || get_ref->run_cycle_period > 0.02)
 	{
-		get_ref->run_cycle_period = 0.001;   // ÓÃ !(x>eps) Ð´·¨¿ÉÍ¬Ê±µ² NaN
+		get_ref->run_cycle_period = 0.001;   // ç”¨ !(x>eps) å†™æ³•å¯åŒæ—¶æŒ¡ NaN
 	}
 	//
 	if(wust_vision_rx.appear==1 && wust_vision_rx.source_camera==1&& toe_is_error(VISION_TOE)==false)
 	{
-		//Ä¿±êyaw
+		//ç›®æ ‡yaw
 		get_ref->vision_tar_now_yaw_angle=wust_vision_rx.yaw_total_target;
 		get_ref->vision_tar_now_yaw_rad=get_ref->vision_tar_now_yaw_angle/180.0f*PI;
 		get_ref->yaw_diff=(get_ref->vision_tar_now_yaw_rad-get_ref->vision_tar_last_yaw);
-		//1: Ö±½ÓÓÃÊÓ¾õÄ¿±êÖµ
-		//2£ºÎ»ÖÃÄ¿±êÖµ²î·Ö
-		//²ÉÓÃÂË²¨¼Ó²î·ÖµÄ·½·¨ÊÇÒòÎªÊÓ¾õ·¢À´µÄÄ¿±ê¼ÓËÙ¶ÈºÍÄ¿±ê½ÇËÙ¶È²»ÊÇÎ»ÖÃÇúÏßµÄÊµ¼ÊÒ»½×µ¼ºÍ¶þ½×µ¼£¬Ö±½Ó²î·ÖÔëÉùÌ«´ó£¬ÕâÀï¼ÓÁËÒ»¸öÂË²¨ºóÐ§¹ûºÃÁËÒ»Ð©
+		//1: ç›´æŽ¥ç”¨è§†è§‰ç›®æ ‡å€¼
+		//2ï¼šä½ç½®ç›®æ ‡å€¼å·®åˆ†
+		//é‡‡ç”¨æ»¤æ³¢åŠ å·®åˆ†çš„æ–¹æ³•æ˜¯å› ä¸ºè§†è§‰å‘æ¥çš„ç›®æ ‡åŠ é€Ÿåº¦å’Œç›®æ ‡è§’é€Ÿåº¦ä¸æ˜¯ä½ç½®æ›²çº¿çš„å®žé™…ä¸€é˜¶å¯¼å’ŒäºŒé˜¶å¯¼ï¼Œç›´æŽ¥å·®åˆ†å™ªå£°å¤ªå¤§ï¼Œè¿™é‡ŒåŠ äº†ä¸€ä¸ªæ»¤æ³¢åŽæ•ˆæžœå¥½äº†ä¸€äº›
 		#if USE_VISION_TAR		
         get_ref->vision_tar_vel_yaw_now=wust_vision_rx.yaw_vel_rad_s;
 		#else
-		//²î½Ç 1: ²î·Ö
+		//å·®è§’ 1: å·®åˆ†
 	    get_ref->vision_tar_vel_yaw_now=get_ref->yaw_diff/get_ref->run_cycle_period;
 		first_order_filter_cali(&vision_vel_filter,get_ref->vision_tar_vel_yaw_now);
 		get_ref->vision_tar_vel_yaw_now=vision_vel_filter.out;
 		#endif
-		//Ò»½×µÍÍ¨ÂË²¨¶ÔËÙ¶È½øÐÐ²î·Ö
+		//ä¸€é˜¶ä½Žé€šæ»¤æ³¢å¯¹é€Ÿåº¦è¿›è¡Œå·®åˆ†
 		get_ref->vision_tar_accel_w_now=((get_ref->vision_tar_vel_yaw_now-get_ref->vision_tar_vel_yaw_last)/get_ref->run_cycle_period);
 		first_order_filter_cali(&vision_accel_filter,get_ref->vision_tar_accel_w_now);
 		//get_ref->vision_tar_accel_w_now=vision_accel_filter.out;
 		get_ref->vision_tar_accel_w_now=wust_vision_rx.yaw_accel_rad_s2;
-		// ¼ÇÂ¼ÉÏÒ»´ÎºÍÇ°Ò»´ÎµÄÖµ
+		// è®°å½•ä¸Šä¸€æ¬¡å’Œå‰ä¸€æ¬¡çš„å€¼
 		get_ref->vision_tar_vel_yaw_last=get_ref->vision_tar_vel_yaw_now;
 		get_ref->vision_tar_previous_yaw=get_ref->vision_tar_last_yaw;
 		get_ref->vision_tar_last_yaw=get_ref->vision_tar_now_yaw_rad;
 	}
-	//¸ÐÖªÏà»ú
+	//æ„ŸçŸ¥ç›¸æœº
 //	else if(wust_vision_rx.appear==1 && (wust_vision_rx.source_camera==2 || wust_vision_rx.source_camera==3)&& toe_is_error(VISION_TOE)==false)
 //	{
 //		get_ref->yaw_diff=0;
@@ -859,7 +859,7 @@ void Vision_Get_Measure(get_measure_data_t * measure_data)
 //	 	/* code */
 //	 	measure_data->measure_yaw_rad-=2*PI;
 //	 }
-//   ×ª¾ØµçÁ÷×ª³ÉÊµ¼ÊÅ¤¾Ø
+//   è½¬çŸ©ç”µæµè½¬æˆå®žé™…æ‰­çŸ©
 	measure_data->measure_torque=yaw_motor_6020.given_current/16384.0f *3.0f  *  0.741f;
 }
 void Get_LQR_Control_data(YawAutoLqrEsoFeedback_t *feed_back,YawAutoLqrEsoReference_t *reference)

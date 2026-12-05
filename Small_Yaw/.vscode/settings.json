@@ -1,11 +1,10 @@
 {
-     "cmake.useCMakePresets": "always",
+    "cmake.useCMakePresets": "always",
     "cmake.preferredGenerators": [
         "Ninja"
     ],
     "cmake.configureOnOpen": true,
     "cmake.buildBeforeRun": true,
-    "cortex-debug.openocdPath": "E:/CLionToolchains/openocd_new/bin/openocd.exe",
 
     "files.associations": {
         "*.s": "arm",
@@ -17,8 +16,9 @@
     "files.trimTrailingWhitespace": true,
     "files.insertFinalNewline": true,
 
+
     "search.exclude": {
-        "${workspaceFolder}/build": true
+        "**/build/**": true
     },
     "files.watcherExclude": {
         "**/build/**": true
@@ -29,5 +29,8 @@
     "emberprobe.openocdPath": "E:/CLionToolchains/openocd_new/bin/openocd.exe",
     "emberprobe.cmsisDapQuirk": "enable",
     "emberprobe.adapterSpeedKhz": 4000,
-    "emberprobe.samplingAdapterSpeedKhz": 1000
+    "emberprobe.samplingAdapterSpeedKhz": 1000,
+
+    "cortex-debug.openocdPath": "E:/CLionToolchains/openocd_new/bin/openocd.exe",
+
 }

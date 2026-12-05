@@ -16,7 +16,7 @@ void Chassis_Power_Control_init(chassis_power_limit_t * Power_init)
 }
 /*
 *param Power:底盘功率限制结构体指针
-*param speed_current: 四个轮向电机的电流 
+*param speed_current: 四个轮向电机的电流
 *param steer_current: 四个舵向电机的电流   (全向底盘给零)
 */
 void Chassis_Power_Limit(chassis_power_limit_t *Power)
@@ -29,7 +29,7 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 	//实时更新底盘缓冲功率
 	//Power->chassis_buffer_energy =power_heat_data.buffer_energy;
    // Power->chassis_up_limit=robot_status.chassis_power_limit;
-	
+
 	Power->chassis_buffer_energy =0;
     Power->chassis_up_limit=100;
 	//获得当前可用功率，pid,注意 能量的导数是功率，而pid的返回值整就是目标值的一阶导
@@ -39,7 +39,7 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 	{
 		Power->Chassis_available_power = Power->Chassis_available_power_no_cuper_cap ;
 	}
-	else 
+	else
 	{
 		Power->Chassis_available_power = Power->Chassis_available_power_no_cuper_cap;//没有超电时
 	}
@@ -83,7 +83,7 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 					{
 						Chassis.steer_current[i] = 16000;
 					}
-					else 
+					else
 					{
 						Chassis.steer_current[i] = temp_current;
 					}
@@ -95,18 +95,18 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 					{
 						Chassis.steer_current[i] = -16000;
 					}
-					else 
+					else
 					{
 						Chassis.steer_current[i] = temp_current;
-					}	
+					}
 				}
 			}
 		}
 	}
     #endif
-	// else 
+	// else
 	// {
-		
+
 	// }
 	/********以下为轮向电机数据处理*********/
 	//轮向电机可用功率
@@ -124,8 +124,8 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 		if(Power->speed_motor_consumption[i]<0)
 		{
 			continue;
-		}		
-		Power->current_speed_power_consumption += Power->speed_motor_consumption[i];	//得到轮向电机的总功率消耗				   
+		}
+		Power->current_speed_power_consumption += Power->speed_motor_consumption[i];	//得到轮向电机的总功率消耗
 	}
 	if(Power->current_speed_power_consumption > Power->Speed_Power_available)
 	{
@@ -138,12 +138,11 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 				continue;
 			}
 			Power->b= MOTOR_3508_KP * speed_motor_3508[i].speed_rpm;
-			Power->c= MOTOR_3508_KV 
-			        * speed_motor_3508[i].speed_rpm 
+			Power->c= MOTOR_3508_KV
+			        * speed_motor_3508[i].speed_rpm
 					* speed_motor_3508[i].speed_rpm
 					-Power->speed_motor_corrected_power[i]
 					+ MOTOR_3508_CONSTANT;
-
 			Power->a= MOTOR_3508_KT;
 			Power->delta_speed=(Power->b * Power->b - 4 * Power->a * Power->c);
 			//求根公式，得到修正后的电流限制值
@@ -158,7 +157,7 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 					{
 						Chassis.speed_current[i] = 16000;
 					}
-					else 
+					else
 					{
 						Chassis.speed_current[i] = temp_current;
 					}
@@ -170,7 +169,7 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 					{
 						Chassis.speed_current[i] = -16000;
 					}
-					else 
+					else
 					{
 						Chassis.speed_current[i] = temp_current;
 					}
@@ -205,38 +204,38 @@ void chassis_power_limit_set(void)
     float initial_total_power = 0;
     fp32 scaled_give_power[4];
     int steer_power;
-    fp32 chassis_power = 0.0f; 
+    fp32 chassis_power = 0.0f;
     fp32 chassis_power_buffer = 0.0f;
 
     //	fp32 toque_coefficient = 1.99688994e-6f; // (20/16384)*(0.3)*(187/3591)/9.55
     //	fp32 a = 1.23e-07;						 // k1
     //	fp32 k2 = 1.453e-07;					 // k2
     //	fp32 constant = 4.081f;
-	
+
 
     chassis_power=100.0f;
     chassis_power_buffer=power_heat_data.buffer_energy;//缓冲功率
 
 
     max_power_limit =robot_status.chassis_power_limit;         //哨兵为100,其他车体根据裁判系统功率填入数据
- 
-	
+
+
 	input_power = max_power_limit- my_pid_alg(&buffer_pid ,chassis_power_buffer ,30); ;//计算出的此时可用的功率
 
 	//
-	
+
    // SuperCAP.cap_v=0;//超电的电压，没有超电就填0，有超电注掉这一行
- 
- 
+
+
     //根据自己代码什么时候用超电什么时候cap_state为1,
- 
+
 	if(SuperCAP.cap_v >= 13.5f)
 	{
         if(robot_status.chassis_power_limit<40)
         {
             chassis_max_power = input_power + 20;
         }
-        else 
+        else
         {
             chassis_max_power = input_power + 60;
         }
@@ -251,7 +250,7 @@ void chassis_power_limit_set(void)
     //     initial_steer_power[i]= motor_6020_kp*AGV_steer_motor[i].speed_rpm*Chassis.steer_current[i]
     //                         +motor_6020_kw*AGV_steer_motor[i].speed_rpm*AGV_steer_motor[i].speed_rpm
     //                         +motor_6020_ki*Chassis.steer_current[i]*Chassis.steer_current[i]+motor_6020_constant;
-                            
+
     // if(initial_steer_power<0)
     // {
     //     continue;
@@ -259,7 +258,7 @@ void chassis_power_limit_set(void)
 
     //     initial_total_steer_power+=initial_steer_power[i];
     // }
- 
+
     // //  if(chassis.speed_in.wz!=0)
     // //  {
     // steer_power=chassis_max_power*0.8;
@@ -268,8 +267,8 @@ void chassis_power_limit_set(void)
     // get_power=initial_total_steer_power;
     // if (initial_total_steer_power > steer_power) // 判断是否超过最大舵向功率
     // {
-   
-   
+
+
     // fp32 power_scale = steer_power / initial_total_steer_power;
     // initial_total_steer_power=steer_power;
     // for (uint8_t i = 0; i < 4; i++)
@@ -278,7 +277,7 @@ void chassis_power_limit_set(void)
     //     if (scaled_give_power[i] < 0)
     //     {
     //         continue;
-    //     }	
+    //     }
 
     //     fp32 b = motor_6020_kp * AGV_steer_motor[i].speed_rpm;
     //     fp32 c = motor_6020_kw * AGV_steer_motor[i].speed_rpm * AGV_steer_motor[i].speed_rpm - scaled_give_power[i] + motor_6020_constant;
@@ -305,9 +304,9 @@ void chassis_power_limit_set(void)
     //     }
     // }
 		//}
- 
- 
- 
+
+
+
     //因为6020预测准确率没有3508好，加上只用第一个电机的数据拟合其他的参数，肯定会不准，在这里预留5w来做抵消误差
     chassis_remain_power=chassis_max_power-initial_total_steer_power-3;
     remain_power=chassis_remain_power;
@@ -321,9 +320,9 @@ void chassis_power_limit_set(void)
 										motor_3508_kw * speed_motor_3508[i].speed_rpm * speed_motor_3508[i].speed_rpm +
 										motor_3508_ki * Chassis.speed_current[i] * Chassis.speed_current[i]+ motor_3508_constant;
 	    if(initial_give_power[i] < 0) // negative power not included (transitory)
-		{  
+		{
 		  continue;
-		} 
+		}
 		initial_total_power += initial_give_power[i];
 	}
     if (initial_total_power > chassis_remain_power) // 判断是否超过最大轮向功率
@@ -335,7 +334,7 @@ void chassis_power_limit_set(void)
             if (scaled_give_power[i] < 0)
             {
                 continue;
-            }	
+            }
 
             fp32 b = motor_3508_kp * speed_motor_3508[i].speed_rpm;
             fp32 c = motor_3508_kw * speed_motor_3508[i].speed_rpm * speed_motor_3508[i].speed_rpm - scaled_give_power[i] + motor_3508_constant;

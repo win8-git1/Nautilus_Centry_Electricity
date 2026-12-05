@@ -9,7 +9,7 @@
 
     "cortex-debug.openocdPath": "E:/CLionToolchains/openocd_new/bin/openocd.exe",
 
-        "files.associations": {
+    "files.associations": {
         "*.s": "arm",
         "*.ioc": "xml"
     },

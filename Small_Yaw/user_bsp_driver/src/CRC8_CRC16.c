@@ -2,7 +2,7 @@
   ****************************(C) COPYRIGHT 2019 DJI****************************
   * @file       crc8_crc16.c/h
   * @brief      crc8 and crc16 calculate function, verify function, append function.
-  *             crc8ºÍcrc16¼ÆËãº¯Êı,Ğ£Ñéº¯Êı,Ìí¼Óº¯Êı
+  *             crc8å’Œcrc16è®¡ç®—å‡½æ•°,æ ¡éªŒå‡½æ•°,æ·»åŠ å‡½æ•°
   * @note       
   * @history
   *  Version    Date            Author          Modification
@@ -83,11 +83,11 @@ const uint16_t wCRC_table[256] =
   * @retval         calculated crc8
   */
 /**
-  * @brief          ¼ÆËãCRC8
-  * @param[in]      pch_message: Êı¾İ
-  * @param[in]      dw_length: Êı¾İºÍĞ£ÑéµÄ³¤¶È
-  * @param[in]      ucCRC8:³õÊ¼CRC8
-  * @retval         ¼ÆËãÍêµÄCRC8
+  * @brief          è®¡ç®—CRC8
+  * @param[in]      pch_message: æ•°æ®
+  * @param[in]      dw_length: æ•°æ®å’Œæ ¡éªŒçš„é•¿åº¦
+  * @param[in]      ucCRC8:åˆå§‹CRC8
+  * @retval         è®¡ç®—å®Œçš„CRC8
   */
 uint8_t get_CRC8_check_sum(unsigned char *pch_message,unsigned int dw_length,unsigned char ucCRC8)
 {
@@ -108,10 +108,10 @@ uint8_t get_CRC8_check_sum(unsigned char *pch_message,unsigned int dw_length,uns
   * @retval         true of false
   */
 /**
-  * @brief          CRC8Ğ£Ñéº¯Êı
-  * @param[in]      pch_message: Êı¾İ
-  * @param[in]      dw_length: Êı¾İºÍĞ£ÑéµÄ³¤¶È
-  * @retval         Õæ»òÕß¼Ù
+  * @brief          CRC8æ ¡éªŒå‡½æ•°
+  * @param[in]      pch_message: æ•°æ®
+  * @param[in]      dw_length: æ•°æ®å’Œæ ¡éªŒçš„é•¿åº¦
+  * @retval         çœŸæˆ–è€…å‡
   */
 uint32_t verify_CRC8_check_sum(unsigned char *pch_message, unsigned int dw_length)
 {
@@ -132,9 +132,9 @@ uint32_t verify_CRC8_check_sum(unsigned char *pch_message, unsigned int dw_lengt
   * @retval         none
   */
 /**
-  * @brief          Ìí¼ÓCRC8µ½Êı¾İµÄ½áÎ²
-  * @param[in]      pch_message: Êı¾İ
-  * @param[in]      dw_length: Êı¾İºÍĞ£ÑéµÄ³¤¶È
+  * @brief          æ·»åŠ CRC8åˆ°æ•°æ®çš„ç»“å°¾
+  * @param[in]      pch_message: æ•°æ®
+  * @param[in]      dw_length: æ•°æ®å’Œæ ¡éªŒçš„é•¿åº¦
   * @retval         none
   */
 void append_CRC8_check_sum(unsigned char *pch_message, unsigned int dw_length)
@@ -157,11 +157,11 @@ void append_CRC8_check_sum(unsigned char *pch_message, unsigned int dw_length)
   * @retval         calculated crc16
   */
 /**
-  * @brief          ¼ÆËãCRC16
-  * @param[in]      pch_message: Êı¾İ
-  * @param[in]      dw_length: Êı¾İºÍĞ£ÑéµÄ³¤¶È
-  * @param[in]      wCRC:³õÊ¼CRC16
-  * @retval         ¼ÆËãÍêµÄCRC16
+  * @brief          è®¡ç®—CRC16
+  * @param[in]      pch_message: æ•°æ®
+  * @param[in]      dw_length: æ•°æ®å’Œæ ¡éªŒçš„é•¿åº¦
+  * @param[in]      wCRC:åˆå§‹CRC16
+  * @retval         è®¡ç®—å®Œçš„CRC16
   */
 uint16_t get_CRC16_check_sum(uint8_t *pch_message,uint32_t dw_length,uint16_t wCRC)
 {
@@ -186,10 +186,10 @@ uint16_t get_CRC16_check_sum(uint8_t *pch_message,uint32_t dw_length,uint16_t wC
   * @retval         true of false
   */
 /**
-  * @brief          CRC16Ğ£Ñéº¯Êı
-  * @param[in]      pch_message: Êı¾İ
-  * @param[in]      dw_length: Êı¾İºÍĞ£ÑéµÄ³¤¶È
-  * @retval         Õæ»òÕß¼Ù
+  * @brief          CRC16æ ¡éªŒå‡½æ•°
+  * @param[in]      pch_message: æ•°æ®
+  * @param[in]      dw_length: æ•°æ®å’Œæ ¡éªŒçš„é•¿åº¦
+  * @retval         çœŸæˆ–è€…å‡
   */
 uint32_t verify_CRC16_check_sum(uint8_t *pchMessage, uint32_t dwLength)
 {
@@ -210,9 +210,9 @@ uint32_t verify_CRC16_check_sum(uint8_t *pchMessage, uint32_t dwLength)
   * @retval         none
   */
 /**
-  * @brief          Ìí¼ÓCRC16µ½Êı¾İµÄ½áÎ²
-  * @param[in]      pch_message: Êı¾İ
-  * @param[in]      dw_length: Êı¾İºÍĞ£ÑéµÄ³¤¶È
+  * @brief          æ·»åŠ CRC16åˆ°æ•°æ®çš„ç»“å°¾
+  * @param[in]      pch_message: æ•°æ®
+  * @param[in]      dw_length: æ•°æ®å’Œæ ¡éªŒçš„é•¿åº¦
   * @retval         none
   */
 void append_CRC16_check_sum(uint8_t * pchMessage,uint32_t dwLength)
@@ -230,9 +230,9 @@ void append_CRC16_check_sum(uint8_t * pchMessage,uint32_t dwLength)
 /*
  * dmimu_crc.c - CRC-8/SAE-J1850
  *
- * ÖğÎ»ÊµÏÖ£ºÃ¿Ö¡ 21 ×Ö½Ú£¬Ô¼ 168 ´ÎÑ­»·£¬Ïà¶Ô UART ÊÕ·¢ºÄÊ±¿ÉºöÂÔ£¬
- * Òò´Ë²»ÒıÈë 256 ×Ö½Ú²é±í£¬Ê¡ ROM Ò²±ÜÃâ±íÊı¾İ³ö´í¡£
- * ¶àÏîÊ½ 0x1D
+ * é€ä½å®ç°ï¼šæ¯å¸§ 21 å­—èŠ‚ï¼Œçº¦ 168 æ¬¡å¾ªç¯ï¼Œç›¸å¯¹ UART æ”¶å‘è€—æ—¶å¯å¿½ç•¥ï¼Œ
+ * å› æ­¤ä¸å¼•å…¥ 256 å­—èŠ‚æŸ¥è¡¨ï¼Œçœ ROM ä¹Ÿé¿å…è¡¨æ•°æ®å‡ºé”™ã€‚
+ * å¤šé¡¹å¼ 0x1D
  */
 #define DMIMU_CRC8_POLY   0x1Du
 #define DMIMU_CRC8_INIT   0xFFu

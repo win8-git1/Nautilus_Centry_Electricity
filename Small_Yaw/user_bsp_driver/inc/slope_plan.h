@@ -3,8 +3,8 @@
 #include "main.h"
 typedef struct
 {
-	float max_speed_increase; //×î´óÔö³¤ÏŞ·ù
-	float max_speed_decrease; //×î´ó¼õĞ¡ÏŞ·ù
+	float max_speed_increase; //æœ€å¤§å¢é•¿é™å¹…
+	float max_speed_decrease; //æœ€å¤§å‡å°é™å¹…
 	
 	float ultimate_tar;
 	float now_measure;

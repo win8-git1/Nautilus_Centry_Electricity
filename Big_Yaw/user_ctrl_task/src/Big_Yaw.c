@@ -34,9 +34,39 @@ void Start_Big_Yaw_Task(void const * argument)
         test2++;
 		Get_Small_Yaw_Base_Angle(&small_yaw_angle);
         Big_Yaw_run(&big_yaw_typedef_handle);
+        Big_Yaw_Mesage_Push_To_Queue(&big_yaw_typedef_handle);
         osDelay(1);
     }
     /* USER CODE END Start_BIG_YAW_Task */
+}
+//大yaw数据入队
+void Big_Yaw_Mesage_Push_To_Queue(Big_Yaw_typedef_handle_t *Big_Yaw_Handle)
+{
+    Big_Yaw_Handle->If_DBUS_TOE_ERROR=toe_is_error(DBUS_TOE);
+    //
+    if(Big_Yaw_Handle->If_DBUS_TOE_ERROR==true)
+    {
+        Push_DM_Motor_Disable_To_queue(CAN1_NUMBER,BIG_YAW_TX_ID);
+    }
+    else
+    {
+        //
+        if(Big_Yaw_Handle->BIG_YAW_AGV_STATE==BIG_YAW_DISABLE)
+        {
+            Push_DM_Motor_Disable_To_queue(CAN1_NUMBER,BIG_YAW_TX_ID);
+        }
+        else
+        {
+            if(yaw_motor_4310.ERR==0)
+            {
+                Push_DM_Motor_Enable_To_queue(CAN1_NUMBER,BIG_YAW_TX_ID);
+            }
+            else if(yaw_motor_4310.ERR==1)
+            {
+                Push_DM_Motor_MIT_To_queue(CAN1_NUMBER,BIG_YAW_TX_ID,0,0,0,0,Big_Yaw_Handle->big_yaw_set_Torque);
+            }
+        }
+    }
 }
 void Big_Yaw_Pid_Init(void)
 {
@@ -56,6 +86,7 @@ void Big_Yaw_Init(Big_Yaw_typedef_handle_t *init_big_yaw)
 {
    Big_Yaw_Pid_Init();
    init_big_yaw->big_yaw_if_enable=false;
+   init_big_yaw->If_DBUS_TOE_ERROR=true;
 }
 void Big_Yaw_State_Updata(Big_Yaw_typedef_handle_t *big_yaw_state)
 {
@@ -71,14 +102,6 @@ void Big_Yaw_State_Updata(Big_Yaw_typedef_handle_t *big_yaw_state)
 }
 void Big_Yaw_run(Big_Yaw_typedef_handle_t *Big_Yaw_Task)
 {
-    // if(AGV_system.AGV_mode_switch==RC_CTRL)
-    // {
-    //     Big_Yaw_RC_Run(Big_Yaw_Task);
-    // }
-    // else if(AGV_system.AGV_mode_switch==PC_AGV)
-    // {
-    //     Big_Yaw_AGV_Run(Big_Yaw_Task);
-    // }
     Big_Yaw_State_Updata(Big_Yaw_Task);
     switch(Big_Yaw_Task->BIG_YAW_AGV_STATE)
     {
@@ -175,7 +198,7 @@ void BIG_Yaw_Nav(Big_Yaw_typedef_handle_t *Big_Yaw_Task)
     // }
     Big_Yaw_Task->big_yaw_nav_measure=INS.YawTotalAngle;
                                        my_pid_alg(&Big_Yaw_nav_pos, Big_Yaw_Task->big_yaw_nav_measure,Big_Yaw_Task->nav_tar_ins);
-    Big_Yaw_Task->big_yaw_set_current=-my_pid_alg(&Big_Yaw_nav_vel,INS.Gyro[2],Big_Yaw_nav_pos.tot_out);
+    Big_Yaw_Task->big_yaw_set_Torque=-my_pid_alg(&Big_Yaw_nav_vel,INS.Gyro[2],Big_Yaw_nav_pos.tot_out);
     Big_Yaw_Task->lock_record_angle=INS.Yaw;
     Big_Yaw_Task->curise_tar_ins=INS.Yaw;
 	Big_Yaw_Task->big_yaw_ins_rc=INS.YawTotalAngle;
@@ -188,7 +211,7 @@ void Big_Yaw_Follow_Small_Yaw(Big_Yaw_typedef_handle_t *Big_Yaw_Task)
     Big_Yaw_Task->big_yaw_Measure=INS.Yaw;
     BMI_MINIUM_PATH(Big_Yaw_Task->big_yaw_Measure,Big_Yaw_Task->follow_tar_ins);
                                       my_pid_alg(&follow_x_v, Big_Yaw_Task->big_yaw_Measure,Big_Yaw_Task->follow_tar_ins);
-    Big_Yaw_Task->big_yaw_set_current=-my_pid_alg(&follow_v_a,INS.Gyro[2],follow_x_v.tot_out);
+    Big_Yaw_Task->big_yaw_set_Torque=-my_pid_alg(&follow_v_a,INS.Gyro[2],follow_x_v.tot_out);
     Big_Yaw_Task->lock_record_angle=INS.Yaw;
     Big_Yaw_Task->curise_tar_ins=INS.Yaw;
 	Big_Yaw_Task->big_yaw_ins_rc=INS.YawTotalAngle;
@@ -202,7 +225,7 @@ void Big_Yaw_LOCK(Big_Yaw_typedef_handle_t *big_yaw_rc)
     big_yaw_rc->big_yaw_Measure=INS.Yaw;
     BMI_MINIUM_PATH(big_yaw_rc->big_yaw_Measure,big_yaw_rc->big_yaw_tar_ins);
                                      my_pid_alg(&Big_Yaw_x_v, big_yaw_rc->big_yaw_Measure,big_yaw_rc->big_yaw_tar_ins);
-    big_yaw_rc->big_yaw_set_current=-my_pid_alg(&Big_Yaw_v_a,INS.Gyro[2],Big_Yaw_x_v.tot_out);
+    big_yaw_rc->big_yaw_set_Torque=-my_pid_alg(&Big_Yaw_v_a,INS.Gyro[2],Big_Yaw_x_v.tot_out);
     big_yaw_rc->curise_tar_ins=INS.Yaw;
 	big_yaw_rc->big_yaw_ins_rc=INS.YawTotalAngle;
 	big_yaw_rc->back_center.back_record_angle=INS.Yaw;
@@ -214,7 +237,7 @@ void Big_Yaw_Cruise(Big_Yaw_typedef_handle_t *big_yaw_cruise)
     big_yaw_cruise->big_yaw_Measure=INS.Yaw;
     BMI_MINIUM_PATH(big_yaw_cruise->big_yaw_Measure,big_yaw_cruise->curise_tar_ins);
                                          my_pid_alg(&Cruise_x_v,big_yaw_cruise->big_yaw_Measure,big_yaw_cruise->curise_tar_ins);
-    big_yaw_cruise->big_yaw_set_current=-my_pid_alg(&Cruise_v_a,INS.Gyro[2],Cruise_x_v.tot_out);
+    big_yaw_cruise->big_yaw_set_Torque=-my_pid_alg(&Cruise_v_a,INS.Gyro[2],Cruise_x_v.tot_out);
     big_yaw_cruise->lock_record_angle=INS.Yaw;
     big_yaw_cruise->big_yaw_tar_ins=INS.Yaw;
 	big_yaw_cruise->big_yaw_ins_rc=INS.YawTotalAngle;
@@ -227,7 +250,7 @@ void Big_Yaw_RC(Big_Yaw_typedef_handle_t *big_yaw_rc)
     big_yaw_rc->big_yaw_rc_measure=INS.YawTotalAngle;
     //BMI_MINIUM_PATH(big_yaw_rc->big_yaw_rc_measure,big_yaw_rc->big_yaw_ins_rc);
                                     my_pid_alg(&Big_Yaw_x_v,big_yaw_rc->big_yaw_rc_measure,big_yaw_rc->big_yaw_ins_rc);
-    big_yaw_rc->big_yaw_set_current=-my_pid_alg(&Big_Yaw_v_a,INS.Gyro[2],Big_Yaw_x_v.tot_out);
+    big_yaw_rc->big_yaw_set_Torque=-my_pid_alg(&Big_Yaw_v_a,INS.Gyro[2],Big_Yaw_x_v.tot_out);
     big_yaw_rc->lock_record_angle=INS.Yaw;
     big_yaw_rc->curise_tar_ins=INS.Yaw;
 	big_yaw_rc->big_yaw_tar_ins=INS.Yaw;
@@ -254,7 +277,7 @@ void Big_Yaw_Back_Center(Big_Yaw_typedef_handle_t * follow_cal)
     follow_cal->big_yaw_Measure=INS.Yaw;
     BMI_MINIUM_PATH(follow_cal->big_yaw_Measure,follow_cal->follow_tar_ins);
                                       my_pid_alg(&follow_x_v, follow_cal->big_yaw_Measure,follow_cal->follow_tar_ins);
-    follow_cal->big_yaw_set_current=-my_pid_alg(&follow_v_a,INS.Gyro[2],follow_x_v.tot_out);
+    follow_cal->big_yaw_set_Torque=-my_pid_alg(&follow_v_a,INS.Gyro[2],follow_x_v.tot_out);
     follow_cal->lock_record_angle=INS.Yaw;
     follow_cal->curise_tar_ins=INS.Yaw;
 	follow_cal->big_yaw_ins_rc=INS.YawTotalAngle;
@@ -291,7 +314,7 @@ void End_Follow(Big_Yaw_typedef_handle_t * follow_cal)
 }
 void Big_Yaw_Disable_Cal(Big_Yaw_typedef_handle_t *Big_Yaw_AGV)
 {
-    Big_Yaw_AGV->big_yaw_set_current=0;
+    Big_Yaw_AGV->big_yaw_set_Torque=0;
     Big_Yaw_AGV->nav_tar_ins=INS.YawTotalAngle;
     Big_Yaw_AGV->lock_record_angle=INS.Yaw;
     Big_Yaw_AGV->curise_tar_ins=INS.Yaw;

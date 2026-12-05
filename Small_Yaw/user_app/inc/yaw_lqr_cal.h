@@ -1,7 +1,7 @@
 #ifndef YAW_LQR_CAL_H
 #define YAW_LQR_CAL_H
 #include "main.h"
-//²Î¿¼Ä¿±êÖµ
+//å‚è€ƒç›®æ ‡å€¼
 typedef struct
 {
 	float theat_ref;
@@ -9,54 +9,54 @@ typedef struct
 	float accel_ref;
 	
 }yaw_ref_data_t;
-//²âÁ¿Öµ
+//æµ‹é‡å€¼
 typedef struct
 {
-	//½Ç¶È²âÁ¿
+	//è§’åº¦æµ‹é‡
 	float mear_angle_in_rad;
-	//ËÙ¶È
+	//é€Ÿåº¦
     float mear_vel_in_rad_s;
 	float mear_toque_in_NM;
-	//¼ÓËÙ¶È
+	//åŠ é€Ÿåº¦
 	float mear_accel_in_rad_s2;
 }yaw_mea_data_t;
 typedef struct
 {
 	float B ;
 	float J_kg_m2;
-	//ÀëÏßËã³öÀ´µÄÔöÒæ¾ØÕó
+	//ç¦»çº¿ç®—å‡ºæ¥çš„å¢ç›ŠçŸ©é˜µ
 	float k_angle_gain;
 	float k_vel_gain;
 	
 	float k_i;
-	//Å¤¾Ø±ä»¯ÂÊÏŞ·ù
+	//æ‰­çŸ©å˜åŒ–ç‡é™å¹…
 	float torque_change_rate_limit;
 	
 	float tau_max_limit;
 }yaw_lqr_cfg_t;
 typedef struct
 {
-	//lqr ±Õ»·
+	//lqr é—­ç¯
 	float angle_circle_torque;
 	float vel_circle_torque;
 	float lqr_set_torque;
-	//Ç°À¡
+	//å‰é¦ˆ
 	float accel_feed_forward;
 	float vel_feed_forward;
 	float total_feed_forward;
-	//»ı·ÖÏî
+	//ç§¯åˆ†é¡¹
 	float torque_set_i;
 	
-	//×îÖÕÊ©¼ÓµÄÅ¤¾Ø
+	//æœ€ç»ˆæ–½åŠ çš„æ‰­çŸ©
 	float ultimate_set_torque;
 	float last_torque_set;
 	
 }lqr_out_t;
 typedef struct
 {
-	//½Ç¶ÈÎó²î
+	//è§’åº¦è¯¯å·®
 	float angle_err;
-	//ËÙ¶ÈÎó²î
+	//é€Ÿåº¦è¯¯å·®
     float vel_err;	
 	float torque_change_rate;
 	float cal_period;

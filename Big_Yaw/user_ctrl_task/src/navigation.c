@@ -1,8 +1,7 @@
 
 
 /*导航信息处理*/
-#define DECISION_TEST
-#undef DECISION_TEST
+#define DECISION_TEST 1
 // #include "Odometer.h"
 #include "ins_task.h"
 #include "navigation.h"
@@ -38,8 +37,8 @@ navigation_rx_t navigation_rx;
 navigation_tx_t navigation_tx;
 Decision_tx_t Decision_tx;
 
-uint8_t Navigate_Tx_buff[navigation_tx_len];
-uint8_t Decisin_Tx_buff[decision_tx_len];
+uint8_t Navigate_Tx_buff[NAVIGATION_TX_LEN];
+uint8_t Decisin_Tx_buff[DECISION_TX_LEN];
 int navi_tx_count;
 int navigation_seq=0;
 uint8_t last_point_get;
@@ -57,17 +56,15 @@ float now_v_x;
 float now_v_y;
 void navigation_rx_handle(uint8_t *buff, uint32_t Len, navigation_rx_t *data)
 {
-
 	if (buff == NULL)
 	{
 	    rx++;
 		return;
 	}
 	navigation_seq++;
-	if (buff[0] == CONST_HEAD0 && buff[Len - 1] == CONST_END0)
+	if (buff[0] == 	NAUTILUS_NAV_HEAD && buff[Len - 1] == NAUTILUS_NAV_END)
 	{
 		navi_tx_count = 0;
-
 		temp_data_fp32 Vx, Vy, yaw, Sx, Sy,tunnel_yaw,navi_yaw;
 		communication_frame_rate_update(NAVIGATION_TOE);
 		for (int i = 0; i < 4; i++)
@@ -150,7 +147,7 @@ void Navigation_Tx_Send(navigation_tx_t *data)
 	// dist_x = -receive_gimbal_data.armor_dist * cos(transform_angle);
 	// dist_y = -receive_gimbal_data.armor_dist * sin(transform_angle);
 
-	data->nav_cmd_id = navigation_nav_id;
+	data->nav_cmd_id = NAV_ID;
 	if(game_state.game_progress!=0x04)
 	{
 		map_command.target_position_x=0;
@@ -169,20 +166,19 @@ void Navigation_Tx_Send(navigation_tx_t *data)
 		data->navi_set_y_pos=15-map_command.target_position_y;
 	}
 	data->current_yaw = INS.Yaw;
-	data->current_pitch = INS.Roll;
-	// if( receive_gimbal_data.vision_state == vision_frount)
-	// {
-	// 	data->enemy_pose.if_on_vision=1;
-	// }
-	// else
-	// {
-	// 	data->enemy_pose.if_on_vision=0;
-	// }
+	data->current_pitch = INS.Pitch;
+	if( Big_Yaw_Rx_Message.VISION_STATE == ENEMY_FRONT)
+	{
+		data->enemy_pose.if_on_vision=1;
+	}
+	else
+	{
+		data->enemy_pose.if_on_vision=0;
+	}
 	data->enemy_pose.enemy_pos_x = dist_x;
 	data->enemy_pose.enemy_pos_y = dist_y;
-	Navigate_Tx_buff[0] = CONST_HEAD0;
-	Navigate_Tx_buff[1] = 0x01;
-	//  memcmp(Navigate_Tx_buff + 1, &data->nav_cmd_id,1);
+	Navigate_Tx_buff[0] = NAUTILUS_NAV_HEAD;
+    memcmp(Navigate_Tx_buff + 1, &data->nav_cmd_id,1);
 	memcpy(Navigate_Tx_buff + 2, &data->navi_set_x_pos, 4);
 	memcpy(Navigate_Tx_buff + 6, &data->navi_set_y_pos, 4);
 	memcpy(Navigate_Tx_buff + 10, &data->current_yaw, 4);
@@ -191,8 +187,8 @@ void Navigation_Tx_Send(navigation_tx_t *data)
 	memcpy(Navigate_Tx_buff + 19, &data->enemy_pose.enemy_id, 1);
 	memcpy(Navigate_Tx_buff + 20, &data->enemy_pose.enemy_pos_x, 2);
 	memcpy(Navigate_Tx_buff + 22, &data->enemy_pose.enemy_pos_y, 2);
-	Navigate_Tx_buff[navigation_tx_len - 1] = CONST_END0;
-	IOIOL = (USBD_StatusTypeDef)CDC_Transmit_HS(Navigate_Tx_buff, navigation_tx_len);
+	Navigate_Tx_buff[NAVIGATION_TX_LEN - 1] = NAUTILUS_NAV_END;
+	IOIOL = (USBD_StatusTypeDef)CDC_Transmit_HS(Navigate_Tx_buff, NAVIGATION_TX_LEN);
 }
 uint16_t decision_HP=400;
 uint16_t test_enemy_outpost_hp=1500;
@@ -203,10 +199,10 @@ uint16_t t17_mm_allowance=500;
 int ppppppp;
 void Decision_Tx_Send(Decision_tx_t *data)
 {
-	data->decision_cmd_id = navigation_decision_id;
+	data->decision_cmd_id = NAV_DECISION_ID;
 	// memcpy(&data->sentry_decision_data, &decision.Judge_condition, sizeof(sentry_decision_data_t));
 	memset(&data->sentry_decision_data,0,sizeof(sentry_decision_data_t));
-	#ifdef DECISION_TEST
+	#if DECISION_TEST
 	data->game_remain_time=(420-(HAL_GetTick()/1000)%420);
 	data->game_state =test_game_proces;
 	data->projectile_allowance_17mm=t17_mm_allowance;
@@ -226,32 +222,25 @@ void Decision_Tx_Send(Decision_tx_t *data)
 	}
 	else
 	{
-				data->we_outpost_hp=game_robot_HP.outpost_R_HP;
+		data->we_outpost_hp=game_robot_HP.outpost_R_HP;
 	}
    // data->enemy_outpost_hp=game_robot_HP.enemy_outpost_HP;
 	#endif
-	//
-
-
-	 if(game_state.game_progress!=0x04)
+	if(game_state.game_progress!=0x04)
 	{
 		decision_datat_handle.if_get_manual_msg=0;
 		decision_datat_handle.if_get_radar_msg=0;
 	}
 	data->if_get_manual_msg=decision_datat_handle.if_get_manual_msg;//decision.if_get_map_msg;
 	data->if_get_radar_msg =decision_datat_handle.if_get_radar_msg;//decision.if_get_radar_msg;
-	//
-
 	data->remaining_energy_flags =0;
-
 	//是否获取到云台手消息
-
 	data->enemy_hero_y=0;
 	data->enemy_hero_x=0;
 	data->real_sentry_attitude_switch = sentry_info.state_info.state_bits.sentry_posture;
 	//
-	Decisin_Tx_buff[0] = CONST_HEAD0;
-	Decisin_Tx_buff[1] = 0x02;
+	Decisin_Tx_buff[0] = NAUTILUS_NAV_HEAD;
+	Decisin_Tx_buff[1] = data->decision_cmd_id;
 	//  memcmp(Decisin_Tx_buff + 1, &data->decision_cmd_id,1);
 	memcpy(Decisin_Tx_buff + 2, &data->sentry_decision_data.sentry_decision_data_1,1);
 	memcpy(Decisin_Tx_buff + 3, &data->sentry_decision_data.sentry_decision_data_2,1);
@@ -270,17 +259,13 @@ void Decision_Tx_Send(Decision_tx_t *data)
 	memcpy(Decisin_Tx_buff + 24, &data->remaining_energy_flags,1);
 	memcpy(Decisin_Tx_buff + 25, &data->if_get_manual_msg,1);
     memcpy(Decisin_Tx_buff + 26, &data->if_get_radar_msg,1);
-	Decisin_Tx_buff[decision_tx_len - 1] = CONST_END0;
+	Decisin_Tx_buff[DECISION_TX_LEN - 1] = NAUTILUS_NAV_END;
 	//  memcpy(TX_Buff + 17, &data->sentry_decision_data.sentry_decision_data_1, 1);
 	//  memcpy(TX_Buff + 18, &data->sentry_decision_data.sentry_decision_data_2, 1);
 	//  memcpy(TX_Buff + 19, &data->sentry_decision_data.sentry_decision_data_3, 1);
 	//  memcpy(TX_Buff + 20, &data->sentry_decision_data.sentry_decision_data_4, 1);
 	//  memcpy(TX_Buff + 21, &data->game_remain_time, 2);
 	//  memcpy(TX_Buff + 23, &data->game_state, 1);
-	IOIOL =(USBD_StatusTypeDef) CDC_Transmit_HS(Decisin_Tx_buff, decision_tx_len);
+	IOIOL =(USBD_StatusTypeDef) CDC_Transmit_HS(Decisin_Tx_buff, DECISION_TX_LEN);
 //
-}
-
-void Serial_Data_Handle()
-{
 }

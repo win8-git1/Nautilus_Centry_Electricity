@@ -188,7 +188,6 @@ void Chassis_RC_State_Choose(AGV_centery_system * Chassis_RC)
 					}
 					else
 					{
-						//折叠完后由导航发来的yaw做目标值控制底盘转向
 						Chassis_RC->AGV_Chassis.GYRO_MODE=RC_CONTROLRD_GRYO;
 					}
 				}

@@ -45,13 +45,14 @@ typedef struct
     float big_yaw_Measure;
 	float big_yaw_nav_measure;
 	float big_yaw_rc_measure;
-    float big_yaw_set_current;
+    float big_yaw_set_Torque;
     //BIG_YAW_STATE_T BIG_YAW_STATE;
     //大yaw控制模式
 	BIG_YAW_AGV_STATE_T BIG_YAW_AGV_STATE;
 	Back_Center_handle_t back_center;
     bool big_yaw_if_enable;
 	system_debug_test System_Debug;
+	bool If_DBUS_TOE_ERROR;
 } Big_Yaw_typedef_handle_t;
 extern void End_Follow(Big_Yaw_typedef_handle_t * follow_cal);
 extern void End_Follow(Big_Yaw_typedef_handle_t * follow_cal);
@@ -66,4 +67,6 @@ extern void Big_Yaw_Init(Big_Yaw_typedef_handle_t *init_big_yaw);
 extern Big_Yaw_typedef_handle_t big_yaw_typedef_handle;
 extern void Big_Yaw_Pid_Init(void);
 void Big_Yaw_Back_Center(Big_Yaw_typedef_handle_t * follow_cal);
+void Big_Yaw_Mesage_Push_To_Queue(Big_Yaw_typedef_handle_t *Big_Yaw_Handle);
+
 #endif

@@ -21,44 +21,44 @@
 #define PITCH_HORIZON_INS_VAL 0
 //typedef enum
 //{
-//    //ÕÛµşÔÆÌ¨Õ¹¿ª
+//    //æŠ˜å äº‘å°å±•å¼€
 //    SMALL_YAW_UNFOLDING=0,
 //    SMALL_YAW_UNFOLD_COMPLETELY=1,
-//    //ÕÛµşÔÆÌ¨ÊÕÆğ
+//    //æŠ˜å äº‘å°æ”¶èµ·
 //    SMALL_YAW_OFF_MID_POS=2,
 //    SMALL_YAW_IN_MID_POS=3,
 //    SMALL_YAW_FOLDING=4,
 //    SMALL_YAW_FOLD_COMPLETELY=5
 //}folding_unfolding_stste_t;
-//ÕÛµşÔÆÌ¨×´Ì¬ÇĞ»»
+//æŠ˜å äº‘å°çŠ¶æ€åˆ‡æ¢
 typedef enum 
 {
-    //µ±Ç°ÔÆÌ¨Õ¹¿ª
+    //å½“å‰äº‘å°å±•å¼€
     UNFOLD=0,
-    //µ±Ç°ÔÆÌ¨ÊÕÆğ
+    //å½“å‰äº‘å°æ”¶èµ·
     FOLD=1,
-    //µ±Ç°Ğ¡yawÖ´ĞĞÕÛµşÃüÁî
+    //å½“å‰å°yawæ‰§è¡ŒæŠ˜å å‘½ä»¤
     FOLDING=2,
-    //Ğ¡yawÖ´ĞĞÕ¹¿ªÈÎÎñ
+    //å°yawæ‰§è¡Œå±•å¼€ä»»åŠ¡
     UNFOLDING=3
 }fold_gimbal_state_t;
 typedef struct 
 {
-	//ÔÆÌ¨ÕÛµş×´Ì¬
+	//äº‘å°æŠ˜å çŠ¶æ€
 	fold_gimbal_state_t  FOLD_STATE;
     fold_gimbal_state_t  LAST_FOLD_STATE;
-    //¼ÇÂ¼Ö´ĞĞÕÛµşµÄÊ±¼ä´Á
+    //è®°å½•æ‰§è¡ŒæŠ˜å çš„æ—¶é—´æˆ³
     uint32_t folding_time;
-    //ÕÛµşÖ´ĞĞÊ±³¤
+    //æŠ˜å æ‰§è¡Œæ—¶é•¿
     uint32_t folding_cnt;
-    //¶Â×ªµÄÊ±¿Ì
+    //å µè½¬çš„æ—¶åˆ»
     uint32_t JAM_TIME;
-    //¶Â×ª¼ÆÊ±
+    //å µè½¬è®¡æ—¶
     uint32_t JAM_CNT;
-	//ÕÛµşÊ§°Ü£¬ÖØĞÂÕÛµş
+	//æŠ˜å å¤±è´¥ï¼Œé‡æ–°æŠ˜å 
 	bool if_reset_folding;
     bool if_reset_over;
-	//·ÀÖ¹¶à´ÎÕÛµşÊ§°Ü
+	//é˜²æ­¢å¤šæ¬¡æŠ˜å å¤±è´¥
 	uint8_t fold_time;
 	bool yaw_if_back_mid;
     bool pitch_if_horizon;
@@ -68,17 +68,17 @@ typedef struct
 typedef struct 
 {
 	/* data */
-	//´¦Àíyaw±àÂëÆ÷Öµ£¬±ÜÃâ¹ıÁãÏÖÏó·¢Éú
+	//å¤„ç†yawç¼–ç å™¨å€¼ï¼Œé¿å…è¿‡é›¶ç°è±¡å‘ç”Ÿ
 	int16_t temp_yaw_ecd;
-	//µÃµ½Ğ¡yawºÍ´óyawµÄÏà¶Ô½Ç¶È£¬ÒÔÕÛµşÊ±µÄecdÎªÕı·½Ïò
+	//å¾—åˆ°å°yawå’Œå¤§yawçš„ç›¸å¯¹è§’åº¦ï¼Œä»¥æŠ˜å æ—¶çš„ecdä¸ºæ­£æ–¹å‘
 	float small_yaw_diff_angle;
-    //Ğ¡yaw×ø±êÏµÏÂµÄ´óyaw
+    //å°yawåæ ‡ç³»ä¸‹çš„å¤§yaw
     float big_yaw_val_in_small_yaw_system;
     int16_t small_yaw_front_ecd;
 }Small_yaw_angle_t;
 typedef struct
 {
-	//ÊÇ·ñÔÊĞí·¢µ¯
+	//æ˜¯å¦å…è®¸å‘å¼¹
 	bool if_vision_allow_fire;
 	float now_diff_angle;
 }fire_control_t;
@@ -89,23 +89,23 @@ typedef struct
 }vision_reference_t;
 typedef struct
 {
-	//¼ÆËãËùĞèÒªµÄÊı¾İ
+	//è®¡ç®—æ‰€éœ€è¦çš„æ•°æ®
 	float last_yaw_gryo;
 	uint32_t time_record;
 	float  dt;
-	//¹Û²âÊı¾İ
+	//è§‚æµ‹æ•°æ®
 	float gryo_yaw;
 	float angel_yaw;
 	float accel_yaw;
 	float torque_yaw;
-	//Òª½øĞĞÄâºÏµÄ²ÎÊı
+	//è¦è¿›è¡Œæ‹Ÿåˆçš„å‚æ•°
 	float J_ma;
 	float B_damp;
 	float disturb;
 }fitting_data_t;
 typedef struct
 {
-	//ÈıÔ­É«
+	//ä¸‰åŸè‰²
 	uint8_t ws2812_red_number;
 	uint8_t ws2812_green_number;
 	uint8_t ws2812_blue_number;  
@@ -129,15 +129,15 @@ typedef struct
 	bool if_vision_off_line;
 	COMMUNICATION_STATE_t comm_unication_state;
 }Warning_data_t;
-//¿¨µ¯¼ì²â
+//å¡å¼¹æ£€æµ‹
 typedef struct
 {
 	uint32_t JAM_TIME;
     uint32_t JAM_CNT;
 	bool  if_need_back;
-	//¼ÇÂ¼Ö´ĞĞ¿¨µ¯Ê±¿Ì
+	//è®°å½•æ‰§è¡Œå¡å¼¹æ—¶åˆ»
 	uint32_t jaming_time;
-    //¼ÇÂ¼Ö´ĞĞ¿¨µ¯Ê±¼ä
+    //è®°å½•æ‰§è¡Œå¡å¼¹æ—¶é—´
 	uint32_t jaming_cnt;
 }trigger_detect_t;
 

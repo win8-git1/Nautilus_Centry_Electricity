@@ -17,7 +17,7 @@ void slope_cal(slope_t * slope_cal,float tar_val)
 	slope_cal->ultimate_tar=tar_val;
 	if(slope_cal->now_measure>0.0f)
 	{
-		//´óÓÚ²âÁ¿Öµ£¬ÕıÏò¼ÓËÙ
+		//å¤§äºæµ‹é‡å€¼ï¼Œæ­£å‘åŠ é€Ÿ
 		if(	slope_cal->ultimate_tar>slope_cal->now_measure)
 		{
 			if(fabs(slope_cal->ultimate_tar-slope_cal->now_measure) >slope_cal->max_speed_increase)
@@ -30,7 +30,7 @@ void slope_cal(slope_t * slope_cal,float tar_val)
 				slope_cal->real_time_tar=slope_cal->ultimate_tar;
 			}
 		}
-		//Ğ¡ÓÚ²âÁ¿Öµ£º ·´Ïò¼õËÙ
+		//å°äºæµ‹é‡å€¼ï¼š åå‘å‡é€Ÿ
 		else if(slope_cal->ultimate_tar < slope_cal->now_measure)
 		{
 			if(fabs(slope_cal->ultimate_tar-slope_cal->now_measure) >slope_cal->max_speed_decrease)
@@ -52,8 +52,8 @@ void slope_cal(slope_t * slope_cal,float tar_val)
 	}
 	else if(slope_cal->now_measure<0.0f)
 	{
-		//µ±Ç°ÖµÎª¸ºÊı
-		//Ä¿±êÖµ´óÓÚ·´À¡ÖµÊ±ÕıÏò¼õËÙ
+		//å½“å‰å€¼ä¸ºè´Ÿæ•°
+		//ç›®æ ‡å€¼å¤§äºåé¦ˆå€¼æ—¶æ­£å‘å‡é€Ÿ
 		if(	slope_cal->ultimate_tar>slope_cal->now_measure)
 		{
 			if(fabs(slope_cal->ultimate_tar-slope_cal->now_measure) >slope_cal->max_speed_decrease)
@@ -67,7 +67,7 @@ void slope_cal(slope_t * slope_cal,float tar_val)
 				slope_cal->real_time_tar=slope_cal->ultimate_tar;
 			}
 		}
-		//Ä¿±êÖµĞ¡ÓÚµ±Ç°Öµ£º ·´Ïò¼ÓËÙ
+		//ç›®æ ‡å€¼å°äºå½“å‰å€¼ï¼š åå‘åŠ é€Ÿ
 		else if(slope_cal->ultimate_tar < slope_cal->now_measure)
 		{
 			if(fabs(slope_cal->ultimate_tar-slope_cal->now_measure) >slope_cal->max_speed_increase)

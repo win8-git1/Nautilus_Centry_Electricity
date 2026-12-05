@@ -24,23 +24,23 @@
  * ________##_______####________####______________ 
  */
 /*
- *   ��Ի:  
- *        д��¥��д�ּ䣬д�ּ������Ա��  
- *        ������Աд�������ó��򻻾�Ǯ��  
- *        ����ֻ�����������������������ߣ�  
- *        ���������ո��գ����������긴�ꡣ  
- *        ��Ը�������Լ䣬��Ը�Ϲ��ϰ�ǰ��  
- *        ���۱�������Ȥ���������г���Ա��  
- *        ����Ц��߯��񲣬��Ц�Լ���̫����  
- *        ��������Ư���ã��ĸ���ó���Ա��
+ *   佛曰:  
+ *        写字楼里写字间，写字间里程序员；  
+ *        程序人员写程序，又拿程序换酒钱。  
+ *        酒醒只在网上坐，酒醉还来网下眠；  
+ *        酒醉酒醒日复日，网上网下年复年。  
+ *        但愿老死电脑间，不愿鞠躬老板前；  
+ *        奔驰宝马贵者趣，公交自行程序员。  
+ *        别人笑我忒疯癫，我笑自己命太贱；  
+ *        不见满街漂亮妹，哪个归得程序员？
  */
 
 
 /*
-ʹ�ã�ʹ����ֻ����ͷ�ļ����豸�б������Ӷ�Ӧ���豸���ں���detect_init�����Ӷ�Ӧ�����ݣ�����Ҫʹ�õ��豸��ʹ�ú���communication_frame_rate_update
-����ͨ��֡�ʼ���
+使用：使用者只需在头文件的设备列表中添加对应的设备，在函数detect_init中添加对应的数据，在需要使用的设备中使用函数communication_frame_rate_update
+更新通信帧率即可
 
-ע�⣺�˴��벻����while1��ѭ��������detect_init�е�max_offline_frame_rateΪ���ʧ��֡�ʣ���Ҫ�Լ�����
+注意：此代码不兼容while1死循环，函数detect_init中的max_offline_frame_rate为最大失联帧率，需要自己测试
 */
 //#include "chassis_ctrl.h"
 #include "detect.h"
@@ -116,10 +116,10 @@ static void detect_init(void)
   */
 void Start_Detect_Task(void const *argument)
 {
-//   // ��¼��ǰʱ��
+//   // 记录当前时间
 //   portTickType task_currentTime;
 
-//   // ת��ʱ��msΪϵͳ������
+//   // 转化时间ms为系统节拍数
 //   const portTickType detect_task_cycle = pdMS_TO_TICKS(5UL);
 
    detect_init();
@@ -178,8 +178,8 @@ bool toe_is_error(uint8_t toe)
   * @retval         none
   */
 /**
-  * @brief          ͨ��֡�ʸ���
-  * @param[in]      toe:�豸���
+  * @brief          通信帧率更新
+  * @param[in]      toe:设备序号
   * @retval         none
   */
 void communication_frame_rate_update(uint8_t toe)

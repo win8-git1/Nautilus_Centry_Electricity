@@ -19,7 +19,7 @@
 #define PITCH_MOTOR_MAX_OFFLINE_FRAME_RATE    100
 #define ROLL_MOTOR_MAX_OFFLINE_FRAME_RATE    100
 //#define CHASSIS_MOTOR_4_MAX_OFFLINE_FRAME_RATE    100
-//¶æÏò
+//èˆµå‘
 #define FRICTION_R_MOTOR_MAX_OFFLINE_FRAME_RATE    100
 #define FRICTION_L_MOTOR_MAX_OFFLINE_FRAME_RATE    100
 #define FRICTION_D_MOTO_MAX_OFFLINE_FRAME_RATE    100
@@ -34,7 +34,7 @@
 #define BOARD_TO_BOARD_MAX_OFFLINE_FRAME_RATE     100 
 
 #define  REFEREE_RADAR_MSG_MAX_OFFLINE_FRAME_RATE 300
-//Éè±¸ÁĞ±í
+//è®¾å¤‡åˆ—è¡¨
 enum TOEList
 {
     BOARD_TO_BOARD_TOE=0,
@@ -56,12 +56,12 @@ enum TOEList
 typedef struct 
 {
   /* data */
-  uint32_t offline_frame_rate;                  //Éè±¸Ê§ÁªÖ¡ÂÊ
-  uint32_t max_offline_frame_rate;              //Éè±¸×î´óÊ§ÁªÖ¡ÂÊ
-  uint8_t communication_state;                  //Í¨ĞÅ×´Ì¬
-  bool_t (*toe_offline_data_handle_f)(void);    //Éè±¸Ê§ÁªÊı¾İ´¦Àí
-  void (*toe_unable_f)(void);                      //Éè±¸Ê§ÁªºóÊ§ÄÜ
-  void (*toe_connect_soft_restart_f)(void);          //Éè±¸Ê§ÁªºóÖØĞÂÊ¹ÄÜ
+  uint32_t offline_frame_rate;                  //è®¾å¤‡å¤±è”å¸§ç‡
+  uint32_t max_offline_frame_rate;              //è®¾å¤‡æœ€å¤§å¤±è”å¸§ç‡
+  uint8_t communication_state;                  //é€šä¿¡çŠ¶æ€
+  bool_t (*toe_offline_data_handle_f)(void);    //è®¾å¤‡å¤±è”æ•°æ®å¤„ç†
+  void (*toe_unable_f)(void);                      //è®¾å¤‡å¤±è”åå¤±èƒ½
+  void (*toe_connect_soft_restart_f)(void);          //è®¾å¤‡å¤±è”åé‡æ–°ä½¿èƒ½
 	
 }toe_offline_t;
 
@@ -82,8 +82,8 @@ bool toe_is_error(uint8_t err);
   * @retval         none
   */
 /**
-  * @brief          Í¨ĞÅÖ¡ÂÊ¸üĞÂ
-  * @param[in]      toe:Éè±¸ĞòºÅ
+  * @brief          é€šä¿¡å¸§ç‡æ›´æ–°
+  * @param[in]      toe:è®¾å¤‡åºå·
   * @retval         none
   */
 void communication_frame_rate_update(uint8_t toe);

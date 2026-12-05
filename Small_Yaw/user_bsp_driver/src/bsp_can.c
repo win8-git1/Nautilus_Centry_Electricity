@@ -7,51 +7,51 @@ void Can_filter_init(void)
     //can1:fifo0:
 	FDCAN_FilterTypeDef FDCAN1_filiter_handle;
 	FDCAN_FilterTypeDef FDCAN1_extend_filter_handle;
-    FDCAN1_filiter_handle.IdType=FDCAN_STANDARD_ID;//   ±ê×¼id
-    FDCAN1_filiter_handle.FilterIndex=0; //¹ıÂËÆ÷±àºÅ£¬0~MAX MAXµÄÖµÔÚ³õÊ¼»¯ÀïÃæÉèÖÃ
-    FDCAN1_filiter_handle.FilterConfig=FDCAN_FILTER_TO_RXFIFO0; //½«Êı¾İ´æµ½fifo0
-	FDCAN1_filiter_handle.FilterType=FDCAN_FILTER_MASK;//ÉèÖÃ¹ıÂËÄ£Ê½£¬ÕâÀïsÑÚÂëÄ£Ê½£¬²»Í¬Ä£Ê½ÏÂID1£¬ID2µÄ¹¦ÄÜ²»Ò»Ñù
+    FDCAN1_filiter_handle.IdType=FDCAN_STANDARD_ID;//   æ ‡å‡†id
+    FDCAN1_filiter_handle.FilterIndex=0; //è¿‡æ»¤å™¨ç¼–å·ï¼Œ0~MAX MAXçš„å€¼åœ¨åˆå§‹åŒ–é‡Œé¢è®¾ç½®
+    FDCAN1_filiter_handle.FilterConfig=FDCAN_FILTER_TO_RXFIFO0; //å°†æ•°æ®å­˜åˆ°fifo0
+	FDCAN1_filiter_handle.FilterType=FDCAN_FILTER_MASK;//è®¾ç½®è¿‡æ»¤æ¨¡å¼ï¼Œè¿™é‡Œsæ©ç æ¨¡å¼ï¼Œä¸åŒæ¨¡å¼ä¸‹ID1ï¼ŒID2çš„åŠŸèƒ½ä¸ä¸€æ ·
    // HAL_FDCAN_ConfigInterruptLines
 	/*
-	ÑÚÂë¹æÔò£º£¨FilterID2 & rx_id£©==£¨FilterID2 & FilterID1)
-	FilterID2Ö»ÒªÅäÖÃÎª0£¬Ôò²»»áÓ²¼ş¹ıÂËÈÎºÎid£¬ÎÒÃÇ²ÉÓÃÈí¼şÊÖ¶¯¹ıÂË·½Ê½
+	æ©ç è§„åˆ™ï¼šï¼ˆFilterID2 & rx_idï¼‰==ï¼ˆFilterID2 & FilterID1)
+	FilterID2åªè¦é…ç½®ä¸º0ï¼Œåˆ™ä¸ä¼šç¡¬ä»¶è¿‡æ»¤ä»»ä½•idï¼Œæˆ‘ä»¬é‡‡ç”¨è½¯ä»¶æ‰‹åŠ¨è¿‡æ»¤æ–¹å¼
 	*/
     FDCAN1_filiter_handle.FilterID1=0x000000;
     FDCAN1_filiter_handle.FilterID2=0x000000;
 	
-	FDCAN1_extend_filter_handle.IdType=FDCAN_EXTENDED_ID;//   À©Õ¹ID
+	FDCAN1_extend_filter_handle.IdType=FDCAN_EXTENDED_ID;//   æ‰©å±•ID
     FDCAN1_extend_filter_handle.FilterIndex=0;
     FDCAN1_extend_filter_handle.FilterType=FDCAN_FILTER_MASK;
     FDCAN1_extend_filter_handle.FilterConfig=FDCAN_FILTER_TO_RXFIFO0;
     FDCAN1_extend_filter_handle.FilterID1=0x000000;
     FDCAN1_extend_filter_handle.FilterID2=0x000000;
-	//È«¾Ö¹ıÂËÆ÷ÅäÖÃ
+	//å…¨å±€è¿‡æ»¤å™¨é…ç½®
 	HAL_FDCAN_ConfigGlobalFilter(&hfdcan1,FDCAN_REJECT, FDCAN_REJECT, FDCAN_FILTER_REMOTE, FDCAN_FILTER_REMOTE);
-	//¹ıÂËÆ÷0 ¹ıÂË±ê×¼Ö¡ ¹ıÂËÆ÷1¹ıÂËÀ©Õ¹Ö¡
-	if(	HAL_FDCAN_ConfigFilter(&hfdcan1,&FDCAN1_filiter_handle) != HAL_OK)//¼¸ºõËùÓĞµÄHAL¿âº¯ÊıµÄ·µ»ØÖµ¶¼ÊÇHAL_StatusTypeDefµÄµİ¹éÀàĞÍ£¬¿ÉÒÔÓĞÑ¡ÔñµØ¸ù¾İÈ¥½øĞĞ´íÎó±£»¤»òÕßµ÷ÊÔ
+	//è¿‡æ»¤å™¨0 è¿‡æ»¤æ ‡å‡†å¸§ è¿‡æ»¤å™¨1è¿‡æ»¤æ‰©å±•å¸§
+	if(	HAL_FDCAN_ConfigFilter(&hfdcan1,&FDCAN1_filiter_handle) != HAL_OK)//å‡ ä¹æ‰€æœ‰çš„HALåº“å‡½æ•°çš„è¿”å›å€¼éƒ½æ˜¯HAL_StatusTypeDefçš„é€’å½’ç±»å‹ï¼Œå¯ä»¥æœ‰é€‰æ‹©åœ°æ ¹æ®å»è¿›è¡Œé”™è¯¯ä¿æŠ¤æˆ–è€…è°ƒè¯•
 	{
 		Error_Handler();
 	}
-	if(	HAL_FDCAN_ConfigFilter(&hfdcan1,&FDCAN1_extend_filter_handle) != HAL_OK)//¼¸ºõËùÓĞµÄHAL¿âº¯ÊıµÄ·µ»ØÖµ¶¼ÊÇHAL_StatusTypeDefµÄµİ¹éÀàĞÍ£¬¿ÉÒÔÓĞÑ¡ÔñµØ¸ù¾İÈ¥½øĞĞ´íÎó±£»¤»òÕßµ÷ÊÔ
+	if(	HAL_FDCAN_ConfigFilter(&hfdcan1,&FDCAN1_extend_filter_handle) != HAL_OK)//å‡ ä¹æ‰€æœ‰çš„HALåº“å‡½æ•°çš„è¿”å›å€¼éƒ½æ˜¯HAL_StatusTypeDefçš„é€’å½’ç±»å‹ï¼Œå¯ä»¥æœ‰é€‰æ‹©åœ°æ ¹æ®å»è¿›è¡Œé”™è¯¯ä¿æŠ¤æˆ–è€…è°ƒè¯•
 	{
 		Error_Handler();
 	}
     HAL_FDCAN_Start(&hfdcan1);
    // HAL_FDCAN_ConfigInterruptLines(&hfdcan1,FDCAN_IT_RX_FIFO0_NEW_MESSAGE,FDCAN_INTERRUPT_LINE0);
     HAL_FDCAN_ActivateNotification(&hfdcan1,FDCAN_IT_RX_FIFO0_NEW_MESSAGE,0);
-    //ÕâÀïµÄÖĞ¶ÏÀàĞÍÊÇfifo½ÓÊÜµ½ĞÂÊı¾İÊ±´¥·¢£¬fifoÂúÁËÖ®ºóµ«ÄãÃ»ÓĞÈ¡×ßÊı¾İ£¬Ôò²»»á½ÓÊÜĞÂÊı¾İ£¬Ôò²»»á´¥·¢ÖĞ¶Ï£¬
+    //è¿™é‡Œçš„ä¸­æ–­ç±»å‹æ˜¯fifoæ¥å—åˆ°æ–°æ•°æ®æ—¶è§¦å‘ï¼Œfifoæ»¡äº†ä¹‹åä½†ä½ æ²¡æœ‰å–èµ°æ•°æ®ï¼Œåˆ™ä¸ä¼šæ¥å—æ–°æ•°æ®ï¼Œåˆ™ä¸ä¼šè§¦å‘ä¸­æ–­ï¼Œ
     //can2:fifo1
     FDCAN_FilterTypeDef FDCAN2_filiter_handle;
 	FDCAN_FilterTypeDef FDCAN2_extend_filter_handle;
-	//¹ıÂË±ê×¼Ö¡
-    FDCAN2_filiter_handle.IdType=FDCAN_STANDARD_ID;//   ±ê×¼id
+	//è¿‡æ»¤æ ‡å‡†å¸§
+    FDCAN2_filiter_handle.IdType=FDCAN_STANDARD_ID;//   æ ‡å‡†id
     FDCAN2_filiter_handle.FilterIndex=0;
     FDCAN2_filiter_handle.FilterType=FDCAN_FILTER_MASK;
     FDCAN2_filiter_handle.FilterConfig=FDCAN_FILTER_TO_RXFIFO1;
     FDCAN2_filiter_handle.FilterID1=0x000000;
     FDCAN2_filiter_handle.FilterID2=0x000000;
-	//¹ıÂËÀ©Õ¹Ö¡
-	FDCAN2_extend_filter_handle.IdType=FDCAN_EXTENDED_ID;//   ±ê×¼id
+	//è¿‡æ»¤æ‰©å±•å¸§
+	FDCAN2_extend_filter_handle.IdType=FDCAN_EXTENDED_ID;//   æ ‡å‡†id
     FDCAN2_extend_filter_handle.FilterIndex=0;
     FDCAN2_extend_filter_handle.FilterType=FDCAN_FILTER_MASK;
     FDCAN2_extend_filter_handle.FilterConfig=FDCAN_FILTER_TO_RXFIFO1;
@@ -71,17 +71,17 @@ void Can_filter_init(void)
    //	HAL_FDCAN_ConfigInterruptLines(&hfdcan2,FDCAN_IT_RX_FIFO0_NEW_MESSAGE,FDCAN_INTERRUPT_LINE1);
     HAL_FDCAN_ActivateNotification(&hfdcan2,FDCAN_IT_RX_FIFO1_NEW_MESSAGE,0);
     //can3:fifo0
-	//¸ø·ÖÁËÁ½¸ö¹ıÂËÆ÷£¬Ò»¸ö0 Ò»¸ö1
+	//ç»™åˆ†äº†ä¸¤ä¸ªè¿‡æ»¤å™¨ï¼Œä¸€ä¸ª0 ä¸€ä¸ª1
     FDCAN_FilterTypeDef FDCAN3_filiter_handle;
 	FDCAN_FilterTypeDef FDCAN3_extend_filter_handle;
-    FDCAN3_filiter_handle.IdType=FDCAN_STANDARD_ID;//   ±ê×¼id
+    FDCAN3_filiter_handle.IdType=FDCAN_STANDARD_ID;//   æ ‡å‡†id
     FDCAN3_filiter_handle.FilterIndex=0;
     FDCAN3_filiter_handle.FilterType=FDCAN_FILTER_MASK;
     FDCAN3_filiter_handle.FilterConfig=FDCAN_FILTER_TO_RXFIFO0;
     FDCAN3_filiter_handle.FilterID1=0x000000;
     FDCAN3_filiter_handle.FilterID2=0x000000;
 	
-	FDCAN3_extend_filter_handle.IdType=FDCAN_EXTENDED_ID;//   À©Õ¹ID
+	FDCAN3_extend_filter_handle.IdType=FDCAN_EXTENDED_ID;//   æ‰©å±•ID
     FDCAN3_extend_filter_handle.FilterIndex=0;
     FDCAN3_extend_filter_handle.FilterType=FDCAN_FILTER_MASK;
     FDCAN3_extend_filter_handle.FilterConfig=FDCAN_FILTER_TO_RXFIFO0;

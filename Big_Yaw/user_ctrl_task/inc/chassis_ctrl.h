@@ -8,6 +8,7 @@
 #include "string.h"
 #include "slope_plan.h"
 #include "arm_math.h"
+#define USE_STEER_WHEEL 1
 #define  QUENUE_SEND 1
 #define USE_CHASSIS_SLIP_JUDGE 1
 //y轴
@@ -136,7 +137,7 @@ extern void steer_angle_calculate(chassis_t *AGV_chassis);
 extern void get_chassis_message(chassis_t *Chassis_handle);
 extern void chassis_set_motor_current(chassis_t *Chassis_handle);
 extern void chassis_motor_init(chassis_t *AGV_chassis);
-extern void chassis_clalulate(chassis_t *AGV_chassis);
+extern void chassis_vel_solve(chassis_t * Chassis_handle);
 extern void chassis_motor_disable(void);
 float LowPass_SetSteer(float old,float In);
 #endif

@@ -15,9 +15,9 @@ float gimbal_lqr_ctrl_cal
 	system_in->vel_circle_torque=lqr_cfg->k_vel_gain*lqr_ctrl->vel_err;
 	//
 	system_in->lqr_set_torque=system_in->angle_circle_torque+system_in->vel_circle_torque;
-	//加速度前馈
+	//鍔犻�熷害鍓嶉
 	system_in->accel_feed_forward=lqr_cfg->J_kg_m2*ref->accel_ref;
-	//速度前馈
+	//閫熷害鍓嶉
 	system_in->vel_feed_forward=lqr_cfg->B*ref->vel_ref;
 	system_in->total_feed_forward=system_in->vel_feed_forward+system_in->accel_feed_forward;
 	system_in->torque_set_i+=lqr_cfg->k_i*lqr_ctrl->angle_err;

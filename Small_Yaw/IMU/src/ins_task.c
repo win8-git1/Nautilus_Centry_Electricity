@@ -122,6 +122,8 @@ void INS_Task(void)
     #else
     BMI088_Read(&BMI088);
     #endif
+    #if USE_DM_IMU
+    #else
     INS.Accel[X] = BMI088.Accel[X];
     INS.Accel[Y] = BMI088.Accel[Y];
     INS.Accel[Z] = BMI088.Accel[Z];
@@ -145,7 +147,7 @@ void INS_Task(void)
     BodyFrameToEarthFrame(xb, INS.xn, INS.q);
     BodyFrameToEarthFrame(yb, INS.yn, INS.q);
     BodyFrameToEarthFrame(zb, INS.zn, INS.q);
-    
+
     // 将重力从导航坐标系n转换到机体系b,随后根据加速度计数据计算运动加速度
     EarthFrameToBodyFrame(gravity_abs_sys, INS.gravite_in_gimbal_sys, INS.q);
     for (uint8_t i = 0; i < 3; i++) // 同样过一个低通滤波
@@ -166,6 +168,7 @@ void INS_Task(void)
         INS.ins_if_enable=1;
         xEventGroupSetBits(system_event,IMU_TASK_READY);
     }
+    #endif
     count++;
 }
 /**

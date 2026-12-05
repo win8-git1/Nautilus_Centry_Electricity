@@ -10,15 +10,15 @@
 //#include "small_yaw_ctrl.h"
 
 #define SINGAL_MAX_TIME 3000
-/******²¦µ¯ÅÌÏà¹ØµÄ²ÎÊı******/
-#define trig_1rps_speed 2160.0f  //Ò»Ãë×ªÒ»È¦µÄËÙ¶È
+/******æ‹¨å¼¹ç›˜ç›¸å…³çš„å‚æ•°******/
+#define trig_1rps_speed 2160.0f  //ä¸€ç§’è½¬ä¸€åœˆçš„é€Ÿåº¦
 
-#define trig_num 8.0f  // ²¦ÅÌ¸ñÊı
+#define trig_num 8.0f  // æ‹¨ç›˜æ ¼æ•°
 #define trig_1fps_speed (trig_1rps_speed/trig_num)
 //#define trig_motor_power_limit 35
 #define VISIONN_SHOOT_BY_ELECTRICITY 1
 
-//Ò»Ãë×ª   ·¢
+//ä¸€ç§’è½¬   å‘
 #define con_freq_22 22
 #define con_freq_20 20
 #define con_freq_18 18
@@ -35,7 +35,7 @@
 //bool friction_wheel_enable=false;
 #define trig_max_power         400
 #define trig_outpost_power_limit 80
-//Ô¤ÁôÈÈÁ¿
+//é¢„ç•™çƒ­é‡
 #define trig_10_power_limit 60
 #define trig_30_power_limit 50
 #define trig_60_power_limit 50
@@ -54,9 +54,9 @@ typedef enum
 }trigger_mode_t;
 typedef enum
 {
-	//¿¨µ¯
+	//å¡å¼¹
 	TRIGGER_JAM=0,
-	//Õı³£
+	//æ­£å¸¸
 	TRIGGER_FREE=1
 }TRIG_ERR_STATE_T;
 typedef enum
@@ -102,11 +102,11 @@ typedef struct
 	Rapid_Mode_t rapid_mode; 
 	idle_mode_t idle_mode;
 	int32_t back_ecd;
-	int32_t  back_record_ecd;//·´²¦¼ÇÂ¼µÄecd
+	int32_t  back_record_ecd;//åæ‹¨è®°å½•çš„ecd
 	//
 	float current_send; 
 	uint32_t trigger_total_cnt;
-	//ÈÈÁ¿ÓàÁ¿£¬¸ù¾İ²»Í¬ÀäÈ´¸ø²»Í¬ÓàÁ¿
+	//çƒ­é‡ä½™é‡ï¼Œæ ¹æ®ä¸åŒå†·å´ç»™ä¸åŒä½™é‡
 	uint16_t shoot_remain_limit;
 }trigger_t;
 typedef struct 

@@ -64,6 +64,7 @@ void Transmit_Data_Init(fdcan_tx_message_handel * what_can,big_yaw_tx_message_t 
 //大yaw发送函数
 void Push_Big_Yaw_Data_To_Queue(void)
 {
+	FD_can_frame_t board_to_board_data;
 	Big_Yaw_tx_run(&can3_tx_handle,&Big_Yaw_Tx_Message);
 	board_to_board_data.fd_can_head=can3_tx_handle.fd_can_head;
 	memcpy(board_to_board_data.tx_buf_can_fd,can3_tx_handle.tx_buf_can_fd,sizeof(can3_tx_handle.tx_buf_can_fd));

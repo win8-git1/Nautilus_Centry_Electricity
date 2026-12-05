@@ -200,16 +200,16 @@ void Start_Decision_Task(void const * argument)
         //裁判系统通信
         Sentry_cmd_decision(&decision);
         /*导航通信*/
-      //  Navigation_Tx_Send(&navigation_tx);
-      //  osDelay(1);
-      //  decision_tx_counter++;
-      //  if(decision_tx_counter==20)
-      //  {
-      //      decision_tx_counter=0;
-      //      Decision_Tx_Send(&Decision_tx);
-      //      centry_communication_with_radar(&rada_tx_data);
-      //      osDelay(1);
-      //  }
+        Navigation_Tx_Send(&navigation_tx);
+        osDelay(1);
+        decision_tx_counter++;
+        if(decision_tx_counter==20)
+        {
+            decision_tx_counter=0;
+            Decision_Tx_Send(&Decision_tx);
+            centry_communication_with_radar(&rada_tx_data);
+            osDelay(1);
+        }
     }
 }
 void AGV_auto_mode(decision_t *mode)

@@ -1,18 +1,18 @@
 /**
  ******************************************************************************
  * @file    yaw_auto_lqr_eso_controller.h
- * @school  ÄÏ¾©Àí¹¤´óÑ§£¨NJUST£©
- * @author  ´÷×ÓĞù
+ * @school  å—äº¬ç†å·¥å¤§å­¦ï¼ˆNJUSTï¼‰
+ * @author  æˆ´å­è½©
  * @email   daizeming24@gmail.com
  * @date    2026/5/16
  * @brief   Standalone yaw auto-aim LQR-ESO controller matching the math summary.
  * //
- * @LastEditors: ÕÔÁ¢Ïé
- * @school  Îäºº¹¤³Ì´óÑ§£¨Nautilus£©
+ * @LastEditors: èµµç«‹ç¥¥
+ * @school  æ­¦æ±‰å·¥ç¨‹å¤§å­¦ï¼ˆNautilusï¼‰
  * @LastEditTime: 2026-10-17 
  * @Telephone: 13356347292
  * @QQ: 1637938206
- * @Description: »ùÓÚÄÏÀí¹¤À´Ô´µÄÔÆÌ¨µ¥yawlqr×ÔÃéËã·¨½øĞĞÊÊÅäºÍĞŞ¸Ä
+ * @Description: åŸºäºå—ç†å·¥æ¥æºçš„äº‘å°å•yawlqrè‡ªç„ç®—æ³•è¿›è¡Œé€‚é…å’Œä¿®æ”¹
  * 
  * Copyright (c) 2023 by ${git_name_email}, All Rights Reserved. 
  */
@@ -32,19 +32,19 @@
 extern "C" {
 #endif
 ///
-//»ùÓÚÎïÀíÄ£ĞÍµÄÅ¤¾ØÇ°À¡
+//åŸºäºç‰©ç†æ¨¡å‹çš„æ‰­çŸ©å‰é¦ˆ
 #define MODE_FEED_FORWARD 1
-//À©ÕÅ×´Ì¬¿ØÖÆÆ÷
+//æ‰©å¼ çŠ¶æ€æ§åˆ¶å™¨
 #define ESO_COPMENSATER_ENABLE 0
-//Æ«ÖÃ×ÔÑ§Ï°Ğ£×¼Å¤¾ØÊä³ö
+//åç½®è‡ªå­¦ä¹ æ ¡å‡†æ‰­çŸ©è¾“å‡º
 #define BIAS_TORQUE_CALIBRATION_ENABLE 0
-//½Ç¶ÈÎó²î»ı·Ö
+//è§’åº¦è¯¯å·®ç§¯åˆ†
 #define ANDLE_DIFF_INTEGRAL 0
 typedef struct
 {
-	//Ç°À¡ÏµÊı
+	//å‰é¦ˆç³»æ•°
 	float S_K[3];
-	//Ò»½×µÍÍ¨ÂË²¨ÏµÊı
+	//ä¸€é˜¶ä½é€šæ»¤æ³¢ç³»æ•°
 	float lpf_number;
 	float ff_accel_limit;
     uint8_t dot_stample_number;
@@ -52,13 +52,13 @@ typedef struct
 }lqr_feed_forward_t;
 typedef struct
 {
-    float j_kg_m2;//×ª¶¯¹ßÁ¿
-    float b_nms_rad;   //Õ³ĞÔ×èÄáÏµÊı
+    float j_kg_m2;//è½¬åŠ¨æƒ¯é‡
+    float b_nms_rad;   //ç²˜æ€§é˜»å°¼ç³»æ•°
 
-    float k_theta;      //½Ç¶ÈÎó²îÔöÒæ
-    float k_omega;      //½ÇËÙ¶ÈÎó²îÔöÒæ
-    float k_i;  //»ı·ÖÔöÒæ
-    //»ı·Ö¿¹±¥ºÍ ->»ı·ÖÏŞ·ù
+    float k_theta;      //è§’åº¦è¯¯å·®å¢ç›Š
+    float k_omega;      //è§’é€Ÿåº¦è¯¯å·®å¢ç›Š
+    float k_i;  //ç§¯åˆ†å¢ç›Š
+    //ç§¯åˆ†æŠ—é¥±å’Œ ->ç§¯åˆ†é™å¹…
     float theta_integral_limit_rad_s;
     //
     float tau_coulomb_nm;
@@ -67,7 +67,7 @@ typedef struct
     float eso_bandwidth_rad_s;
     float eso_comp_gain;
     float eso_comp_limit_nm;
-    //ÊÇ·ñÔÊĞíÒıÈëESO z3ÈÅ¶¯²¹³¥µÄÏŞ·ù
+    //æ˜¯å¦å…è®¸å¼•å…¥ESO z3æ‰°åŠ¨è¡¥å¿çš„é™å¹…
     float eso_omega_gate_rad_s;
     float eso_alpha_gate_rad_s2;
     //
@@ -86,23 +86,23 @@ typedef struct
 	
 	lqr_feed_forward_t  lqr_ff;
 } YawAutoLqrEsoConfig_t;
-//ÏµÍ³×´Ì¬·½³Ì
+//ç³»ç»ŸçŠ¶æ€æ–¹ç¨‹
 typedef struct
 {
     float theta_rad;
     float omega_rad_s;
 } YawAutoLqrEsoState_t;
-//Ä¿±ê
+//ç›®æ ‡
 typedef struct
 {
-    //½Ç¶È
+    //è§’åº¦
     float theta_rad;
-    //½ÇËÙ¶È
+    //è§’é€Ÿåº¦
     float omega_rad_s;
-    //½Ç¼ÓËÙ¶È
+    //è§’åŠ é€Ÿåº¦
     float alpha_rad_s2;
 } YawAutoLqrEsoReference_t;
-//·´À¡
+//åé¦ˆ
 typedef struct
 {
     float theta_rad;
@@ -114,18 +114,18 @@ typedef struct
 
 typedef struct
 {
-    float z1; //¹À¼Æ½Ç¶È £¨ÂË²¨ºó£©
-    float z2;  //½ÇËÙ¶È
-    float z3;   //Î´ÖªÈÅ¶¯×÷Îª×´Ì¬¹Û²â ->¼ÓÔÚ½Ç¼ÓËÙ¶ÈÉÏ
+    float z1; //ä¼°è®¡è§’åº¦ ï¼ˆæ»¤æ³¢åï¼‰
+    float z2;  //è§’é€Ÿåº¦
+    float z3;   //æœªçŸ¥æ‰°åŠ¨ä½œä¸ºçŠ¶æ€è§‚æµ‹ ->åŠ åœ¨è§’åŠ é€Ÿåº¦ä¸Š
     //
-    float b0;  //1/j Å¤¾Ø³ıÒÔ×ª¶¯¹ßÁ¿µÈÓÚ½Ç¼ÓËÙ¶È 
+    float b0;  //1/j æ‰­çŸ©é™¤ä»¥è½¬åŠ¨æƒ¯é‡ç­‰äºè§’åŠ é€Ÿåº¦ 
     //
     float w0;
-    //½Ç¶ÈĞŞÕı
+    //è§’åº¦ä¿®æ­£
     float beta1;
-    //½ÇËÙ¶ÈĞŞÕı
+    //è§’é€Ÿåº¦ä¿®æ­£
     float beta2;
-    //ÈÅ¶¯ĞŞÕı
+    //æ‰°åŠ¨ä¿®æ­£
     float beta3;
     //
 } YawAutoLqrEsoObserver_t;
@@ -133,13 +133,13 @@ typedef struct
 typedef struct
 {
     YawAutoLqrEsoObserver_t eso;
-	//½Ç¶ÈÎó²î»ı·Ö
+	//è§’åº¦è¯¯å·®ç§¯åˆ†
     float theta_integral_rad_s;
-	//½ÇËÙ¶ÈÎó²î»ı·Ö
+	//è§’é€Ÿåº¦è¯¯å·®ç§¯åˆ†
 	float omega_integral_rad_s2;
     float tau_bias_nm;
     float tau_meas_filt_nm;
-    //ÉÏÒ»´ÎÊµ¼Ê·¢µÄÅ¤¾Ø
+    //ä¸Šä¸€æ¬¡å®é™…å‘çš„æ‰­çŸ©
     float tau_cmd_last_nm;
     uint8_t feedback_ready;
 		Feedforward_t ff_handle;
@@ -148,32 +148,32 @@ typedef struct
 
 typedef struct
 {
-    //×´Ì¬¾ØÕó
+    //çŠ¶æ€çŸ©é˜µ
     float a[2][2];
-    //ÊäÈë¾ØÕó
+    //è¾“å…¥çŸ©é˜µ
     float b[2][2];   /* input vector is [tau, d] */
-    //Êä³ö¾ØÕó£¬ÊäÈëÊÇ¸øÅ¤¾Ø Êä³öÊÇµÃµ½µ±Ç°½Ç¶È
+    //è¾“å‡ºçŸ©é˜µï¼Œè¾“å…¥æ˜¯ç»™æ‰­çŸ© è¾“å‡ºæ˜¯å¾—åˆ°å½“å‰è§’åº¦
     float c[2];
 } YawAutoLqrEsoStateSpace_t;
 
 typedef struct
 {
-    //Ä¿±ê½Ç¶È£¬ÊÓ¾õ·¢ËÍ¹ıÀ´
+    //ç›®æ ‡è§’åº¦ï¼Œè§†è§‰å‘é€è¿‡æ¥
     float theta_ref_rad;
     float omega_ref_rad_s;
     float alpha_ref_rad_s2;
-    //Îó²î
+    //è¯¯å·®
     float e_theta_rad;
     float e_omega_rad_s;
-    //¼ÓËÙ¶ÈÇ°À¡
+    //åŠ é€Ÿåº¦å‰é¦ˆ
     float tau_ff_accel_nm;
-    //Õ³ĞÔÇ°À¡
+    //ç²˜æ€§å‰é¦ˆ
     float tau_ff_vel_nm;
-    //Ä¦²ÁÁ¦Ç°À¡
+    //æ‘©æ“¦åŠ›å‰é¦ˆ
     float tau_ff_friction_nm;
-    //Å¤¾ØÖ®ºÍ
+    //æ‰­çŸ©ä¹‹å’Œ
     float tau_ff_nm;
-    //»ı·Ö
+    //ç§¯åˆ†
     float tau_i_nm;
     //
     float tau_lqr_nm;
@@ -188,13 +188,13 @@ typedef struct
     uint8_t hard_limit_active;
     uint8_t slew_limit_active;
 } YawAutoLqrEsoOutput_t;
-//Å¤¾Ø¼ÆËã½á¹¹Ìå
+//æ‰­çŸ©è®¡ç®—ç»“æ„ä½“
 extern  YawAutoLqrEsoOutput_t lqr_output;
-//ÊÓ¾õÄ¿±êÏòÁ¿
+//è§†è§‰ç›®æ ‡å‘é‡
 extern YawAutoLqrEsoReference_t  vision_reference_val;
-//×´Ì¬¿Õ¼ä·½³ÌµÄÔöÒæ¾ØÕó
+//çŠ¶æ€ç©ºé—´æ–¹ç¨‹çš„å¢ç›ŠçŸ©é˜µ
 extern YawAutoLqrEsoStateSpace_t   state_space_gain;
-//²ÎÊıÅäÖÃ
+//å‚æ•°é…ç½®
 extern YawAutoLqrEsoConfig_t  parameter_config;
 extern YawAutoLqrEsoFeedback_t  measure_state;
 extern  YawAutoLqrEsoState_t state_tar;

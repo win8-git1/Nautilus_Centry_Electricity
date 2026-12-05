@@ -9,12 +9,12 @@
 //
 #define FOLD_MOTOR_FOLD_POS
 #define FOLD_MOTOR_UNFOLD_POS
-//pitch»úĞµÏŞÎ»
+//pitchæœºæ¢°é™ä½
 #define PITCH_POS_LIMIT_MAX 23
 #define PITCH_POS_LIMIT_MIN -34.5
-//pitchË®Æ½Ê±µÄÍÓÂİÒÇÖµ
+//pitchæ°´å¹³æ—¶çš„é™€èºä»ªå€¼
 #define PITCH_HORIZON_INS_VAL 0
-//2Ãë
+//2ç§’
 #define VISION_LOST_MAX_TIME (1000*2)
 #define LEFT_MAX_DIFF_ANGLE 33.0f
 #define RIGHT_MAX_DIFF_ANGLE -33.0f
@@ -30,10 +30,10 @@
 //
 #define YAW_CRUISE_INC 0.06
 #define PITCH_CRUISE_INC 0.06
-//Á½¸ö¸ĞÖªÏà»úµÄ½Ç¶È
+//ä¸¤ä¸ªæ„ŸçŸ¥ç›¸æœºçš„è§’åº¦
 #define LEFT_CAMERA_ANGLE 110.0f
 #define RIGHT_CANERA_ANGLE 130.0f
-//6020×ª¾Ø³£Êı
+//6020è½¬çŸ©å¸¸æ•°
 #define TORQUE_CONST_6020   0.741f
 #define	USE_VISION_TAR 1
 
@@ -87,27 +87,27 @@ typedef struct
 {
 	float yaw_cruise_tar_INS;
 	float pitch_cruise_tar_INS;
-	//Ğ¡yawÏà¶ÔÓÚ´óyawÔöÁ¿ÀÛ¼Ó
+	//å°yawç›¸å¯¹äºå¤§yawå¢é‡ç´¯åŠ 
 	float yaw_plus_ins;
 
 	float pitch_increase_ins;
-	//Ğ¡yawÏà¶ÔÓÚ´óyawµÄÔöÁ¿
+	//å°yawç›¸å¯¹äºå¤§yawçš„å¢é‡
 	float yaw_increase_ins;
 
 	float big_yaw_base_speed;
-	//Ñ²º½·½Ïò 1£¬0£¬-1
+	//å·¡èˆªæ–¹å‘ 1ï¼Œ0ï¼Œ-1
 	int8_t  YAW_CRUISE_DIRECTION; 
 	int8_t PITCH_CRUISE_DIRECTION; 
 }gimbal_cruise_t;
 typedef enum 
 {
-	//µô×ÔÃé
+	//æ‰è‡ªç„
 	VISION_LOST=0,
-	//Î´Ë÷µĞ
+	//æœªç´¢æ•Œ
 	ENEMY_LOST=1,
-	//Ö÷Ïà»úË÷µĞ
+	//ä¸»ç›¸æœºç´¢æ•Œ
 	ENEMY_FRONT=2,
-	//Á½¸ö¸ĞÖªÏà»úË÷µĞ
+	//ä¸¤ä¸ªæ„ŸçŸ¥ç›¸æœºç´¢æ•Œ
 	ENEMY_BACK=3,
 	// ENEMY_LEFT=3,
 	// ENEMY_RIGHT=4,
@@ -130,7 +130,7 @@ typedef struct
 	float back_record_ins;
 	//
 	uint32_t front_camera_lost_cnt;
-	//¼ÇÂ¼¶ªÊ§Ä¿±êµÄÊ±¿Ì
+	//è®°å½•ä¸¢å¤±ç›®æ ‡çš„æ—¶åˆ»
 	uint32_t front_camera_lost_enemy_time;
 	back_dir_t 	BACK_DIR;
 	//
@@ -145,7 +145,7 @@ typedef struct
 }gimbal_vision_t;
 typedef struct
 {
-	//Ğ¡yawÊÇ·ñÊ¹ÄÜ
+	//å°yawæ˜¯å¦ä½¿èƒ½
 	bool small_yaw_if_enable;
 	small_yaw_state_t small_yaw_state;
 	//
@@ -198,7 +198,7 @@ extern Small_Yaw_t small_yaw;
 extern void Small_Yaw_State_Updata(Small_Yaw_t * small_yaw);
 void Vision_Get_Measure(get_measure_data_t * measure_data);
 void Vision_tar_updata(yaw_get_reference_t *get_ref);
-//µç»úÊ¹ÄÜÊ§ÄÜº¯Êı
+//ç”µæœºä½¿èƒ½å¤±èƒ½å‡½æ•°
 extern void Auto_Aim_Init(void);
 void Vision_Data_Reset(gimbal_vision_t *vision_data);
 extern void Small_Yaw_Disable(Small_Yaw_t * small_yaw_disable);

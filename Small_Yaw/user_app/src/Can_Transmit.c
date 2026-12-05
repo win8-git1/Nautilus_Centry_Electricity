@@ -13,19 +13,19 @@
 #define PITCH_CAN &hcan1
 #define FOLD_MOTOR_CAN  &hcan2
 #define FRICTION_CAN &hcan2
-/*Èç¹ûÁ½¸ö·¢µçÁ÷º¯ÊıµÄcan²»ÊÇÍ¬Ò»¸öÄÇÃ´¾Í²»ÓÃ¼Ódelay£¬ÕâÑù¿ÉÒÔ¿´×÷Á½¸öcanÍ¬Ê±·¢Êı¾İ£¬²»»á¶ª°ücan·¢ËÍº¯Êı²»ÊÇ¶ÂÈû·¢ËÍ*/
+/*å¦‚æœä¸¤ä¸ªå‘ç”µæµå‡½æ•°çš„canä¸æ˜¯åŒä¸€ä¸ªé‚£ä¹ˆå°±ä¸ç”¨åŠ delayï¼Œè¿™æ ·å¯ä»¥çœ‹ä½œä¸¤ä¸ªcanåŒæ—¶å‘æ•°æ®ï¼Œä¸ä¼šä¸¢åŒ…canå‘é€å‡½æ•°ä¸æ˜¯å µå¡å‘é€*/
 //#define FRICTION
 void Small_Yaw_Motor_Current_DisTribute(void)
 {
-	/*yaw·¢µçÁ÷*/
+	/*yawå‘ç”µæµ*/
 //		#ifdef YAW_EN
 //		Small_Yaw_Normal_Send();
 //		//Small_Yaw_Error_Send();
 //		#else
 //		Small_Yaw_Error_Send();
 //		#endif
-//		//Ò»¸öcan1,Ò»¸öcan2,ÖĞ¼ä²»ÓÃ¼ÓÑÓÊ±
-//		/*ÕÛµşµç»ú·¢µçÁ÷*/
+//		//ä¸€ä¸ªcan1,ä¸€ä¸ªcan2,ä¸­é—´ä¸ç”¨åŠ å»¶æ—¶
+//		/*æŠ˜å ç”µæœºå‘ç”µæµ*/
 //		#ifdef FOLD_MOTOR_EN
 //		Fold_Motor_Normal_Send();
 //		osDelay(1);
@@ -33,7 +33,7 @@ void Small_Yaw_Motor_Current_DisTribute(void)
 //		fold_motor_disable();
 //		osDelay(1);
 //		#endif
-//		/*PITCH·¢µçÁ÷*/
+//		/*PITCHå‘ç”µæµ*/
 //		#ifdef PITCH_EN
 //		Pitch_Normal_Send();
 //		//osDelay(1);
@@ -41,7 +41,7 @@ void Small_Yaw_Motor_Current_DisTribute(void)
 //		pitch_motor_disable();
 //		//osDelay(1);
 //		#endif
-//		/*Ä¦²ÁÂÖ·¢µçÁ÷*/	
+//		/*æ‘©æ“¦è½®å‘ç”µæµ*/	
 //		#ifdef SHOOT_EN
 //		Shoot_Normal_Send();
 //		#else
@@ -101,14 +101,14 @@ void Shoot_Normal_Send(void)
 {
 	if(toe_is_error(BOARD_TO_BOARD_TOE)==true || small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.if_small_yaw_enable==true)
 	{
-		//Í¨ĞÅÕı³£Ê±×ª·¢Ëã³öÀ´µÄµçÁ÷
+		//é€šä¿¡æ­£å¸¸æ—¶è½¬å‘ç®—å‡ºæ¥çš„ç”µæµ
      	jd_set_motor_current(&can2_tx_handle,0x200,shoot_handle.friction_left_set_current,shoot_handle.friction_right_set_current,shoot_handle.friction_down_set_current,0);
 
 		//jd_set_motor_current(&can1_tx_handle,0x200,shoot_handle.friction_left_set_current,shoot_handle.friction_right_set_current,0,0);
 	}
 	else
 	{
-		//Í¨ĞÅÒì³£
+		//é€šä¿¡å¼‚å¸¸
 		Shoot_Error_Send();
 	}
 }

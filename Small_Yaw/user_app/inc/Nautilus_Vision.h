@@ -1,8 +1,8 @@
 /*******************************************************************
   * File Name   : Nautilus_Vision
-  * Description : ÊÓ¾õÏà¹Ø´úÂë
-  * Author      : ËïÓğ
-  * QQ          £º984464809
+  * Description : è§†è§‰ç›¸å…³ä»£ç 
+  * Author      : å­™ç¾½
+  * QQ          ï¼š984464809
   * Telephone   : 15235320302  
 ********************************************************************
   *
@@ -10,7 +10,7 @@
   * All rights reserved.
   *
 
-ps: ¼û.c
+ps: è§.c
 *******************************************************************/
 
 #ifndef __NAUTILUS_Vision_H
@@ -22,9 +22,9 @@ ps: ¼û.c
 #include "pid_my.h"
 //#include "remote_control.h"
 //#include "Auto.h"
-//ÈÎÎñ¿ªÊ¼¿ÕÏĞÒ»¶ÎÊ±¼ä
+//ä»»åŠ¡å¼€å§‹ç©ºé—²ä¸€æ®µæ—¶é—´
 #define Algorithm_TASK_INIT_TIME    5
-//×Ô¶¯»¯ÈÎÎñ¿ØÖÆ¼ä¸ô 1ms
+//è‡ªåŠ¨åŒ–ä»»åŠ¡æ§åˆ¶é—´éš” 1ms
 #define Algorithm_CONTROL_TIME_MS   1
 
 #define SEND_DATA_COUNT 29
@@ -37,14 +37,14 @@ ps: ¼û.c
 #define VISION_RX_HEAD    0XA5 
 #define VISION_RX_TAIL    0XAA 
 
-#define CONST_HEAD0             0XA5     // Ö¡Í·
-#define CONST_END0              0XAA     // Ö¡Î²
+#define CONST_HEAD0             0XA5     // å¸§å¤´
+#define CONST_END0              0XAA     // å¸§å°¾
 
-#define CONST_HEAD1             0XB0     // Ö¡Í·
-#define CONST_END1              0XBB    // Ö¡Î²
+#define CONST_HEAD1             0XB0     // å¸§å¤´
+#define CONST_END1              0XBB    // å¸§å°¾
 
-#define CONST_HEAD2             0XB1    // Ö¡Í·
-#define CONST_END2              0XBB    // Ö¡Î²
+#define CONST_HEAD2             0XB1    // å¸§å¤´
+#define CONST_END2              0XBB    // å¸§å°¾
 
 #define PC_DATA_COUNT 48
 
@@ -53,17 +53,17 @@ ps: ¼û.c
 #define WUST
 typedef struct
 {
-	uint8_t  Vision_mode;              // ÊÓ¾õÄ£Ê½
-	uint32_t target_sight_count;       // ÅÜ´òÅÜÊ±Á¬ĞøÉä»÷µÄÊ±¼ä
-	uint32_t target_lostsight_count;   // Ä¿±ê¶ªÊ§´ÎÊı
-	uint32_t target_found_count;       // ÊÓ¾õ·¢ÏÖ´ÎÊı
-	uint8_t target_lost_flag;          // Ä¿±êÊÇ·ñ¶ªÊ§±êÖ¾
-	uint8_t vision_Error_Flag;         // ´íÎó±êÖ¾
+	uint8_t  Vision_mode;              // è§†è§‰æ¨¡å¼
+	uint32_t target_sight_count;       // è·‘æ‰“è·‘æ—¶è¿ç»­å°„å‡»çš„æ—¶é—´
+	uint32_t target_lostsight_count;   // ç›®æ ‡ä¸¢å¤±æ¬¡æ•°
+	uint32_t target_found_count;       // è§†è§‰å‘ç°æ¬¡æ•°
+	uint8_t target_lost_flag;          // ç›®æ ‡æ˜¯å¦ä¸¢å¤±æ ‡å¿—
+	uint8_t vision_Error_Flag;         // é”™è¯¯æ ‡å¿—
 } Vision_state_t;
 
 typedef __packed struct 
 {  
-	uint8_t detect_color : 1;      // µ±Ç°³µµÄÑÕÉ«
+	uint8_t detect_color : 1;      // å½“å‰è½¦çš„é¢œè‰²
 	bool reset_tracker : 1;             
 	uint8_t reserved : 6; 
 }VisionBits_t;
@@ -93,7 +93,7 @@ enum ARMOR_ID
 #define diff_pitch 3
 typedef struct
 {
-	uint8_t head;                    // Ö¡Í·
+	uint8_t head;                    // å¸§å¤´
 
 	float pitch_obj;
 	float yaw_obj;
@@ -114,7 +114,7 @@ typedef struct
   
   uint8_t Back_Found;
   
-  uint8_t armor_dist;//Ä¿±ê×°¼×°å¾àÀë
+  uint8_t armor_dist;//ç›®æ ‡è£…ç”²æ¿è·ç¦»
 	uint8_t tail;
 	
   
@@ -126,7 +126,7 @@ typedef struct
 
 
 
-/********************Í¬¼ÃÊÓ¾õÍ¨ĞÅ************************/
+/********************åŒæµè§†è§‰é€šä¿¡************************/
 #define Tj_Tx_count 43
 #define Tj_Rx_count 29
 
@@ -140,7 +140,7 @@ typedef enum
 typedef struct
 {
   uint8_t head[2];
-  Vision_gimbal_mode_t Vision_gimbal_mode; //0 ²»¿ØÖÆ  1¿ØÖÆµ«²»¿ª»ğ  2¿ØÖÆÇÒ¿ª»ğ
+  Vision_gimbal_mode_t Vision_gimbal_mode; //0 ä¸æ§åˆ¶  1æ§åˆ¶ä½†ä¸å¼€ç«  2æ§åˆ¶ä¸”å¼€ç«
   float yaw;
   float yaw_vel;
   float yaw_acc;
@@ -167,7 +167,7 @@ typedef enum
 typedef struct
 {
   uint8_t head[2];
-  Vision_Tx_gimbal_mode_t Vision_Tx_gimbal_mode;    //0£º¿ÕÏĞ  1: ×ÔÃé  2:Ğ¡·û  3:´ó·û
+  Vision_Tx_gimbal_mode_t Vision_Tx_gimbal_mode;    //0ï¼šç©ºé—²  1: è‡ªç„  2:å°ç¬¦  3:å¤§ç¬¦
   float q[4];
   float yaw;
   float yaw_vel; 
@@ -185,13 +185,13 @@ extern TJ_Vision_Tx_t TJ_Vision_Tx;
 
 
 
-/*wustÊÓ¾õÍ¨ĞÅ*/
+/*wustè§†è§‰é€šä¿¡*/
 
 #define wust_Tx_count 67
 #define wust_Rx_count 47
 typedef struct
 {
- //Ô­ÉúĞ­Òé
+ //åŸç”Ÿåè®®
   uint8_t cmd_id;
   uint32_t time_stamp;
   uint8_t appear;
@@ -212,15 +212,15 @@ typedef struct
   uint8_t detect_color; //0 r 1 b
 	uint8_t target_id;
 	uint8_t source_camera;
-  //×ª»»Ğ­Òé
+  //è½¬æ¢åè®®
   float yaw_total_target;
   float yaw_add;
   float last_yaw;
   bool if_shoot_outpost;
-  //»¡¶ÈÖÆ
+  //å¼§åº¦åˆ¶
   float yaw_vel_rad_s;
   float yaw_accel_rad_s2;
-  //µ÷ÊÔÖµ
+  //è°ƒè¯•å€¼
   float last_total_yaw;
   float last_pitch;
   bool fire_advice;
