@@ -167,8 +167,7 @@ int main(void)
         Error_Handler();
     }
     MX_USART10_UART_Init();
-    MX_UART5_Init();
-    dm_02_remote_control_init();
+    Creat_can_tx_queue();
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -337,17 +336,17 @@ void MPU_Config(void)
   */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
-    /* USER CODE BEGIN Callback 0 */
-    User_Vofa_Transmit_callback(htim);
+  /* USER CODE BEGIN Callback 0 */
+    User_Transmit_callback(htim);
     Can_Timer_Callback(htim);
-    /* USER CODE END Callback 0 */
-    if (htim->Instance == TIM8)
-    {
+  /* USER CODE END Callback 0 */
+  if (htim->Instance == TIM8)
+  {
     HAL_IncTick();
-    }
-    /* USER CODE BEGIN Callback 1 */
+  }
+  /* USER CODE BEGIN Callback 1 */
 
-    /* USER CODE END Callback 1 */
+  /* USER CODE END Callback 1 */
 }
 
 /**

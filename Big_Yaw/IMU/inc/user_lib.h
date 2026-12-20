@@ -110,7 +110,7 @@ typedef __packed struct
     float StandardDeviation;
 
     float t[4];
-} Ordinary_Least_Squares_t;
+}Ordinary_Least_Squares_t;
 
 //快速开方
 float Sqrt(float x);

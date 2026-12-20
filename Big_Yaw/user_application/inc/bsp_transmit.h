@@ -97,22 +97,36 @@ typedef enum
 	// ENEMY_LEFT=3,
 	// ENEMY_RIGHT=4,
 }VISION_STATE_T;
+typedef enum
+{
+	NOW_FOLD=0,
+	NOW_TEMP_STATE=1,
+	NOW_UNFOLD=2
+}REAL_TIME_FOLD_STATE_T;
+typedef enum
+{
+	TARGET_FOLD_ANGLE=0,
+	TARGET_UNFOLD_ANGLE=1
+}REAL_TIME_FOLD_TARGET_T;
 typedef union
 {
-	uint8_t rx_buf;
-
+	uint16_t rx_buf;
 	struct
 	{
 		//折叠云台状态
-		uint8_t GIMBAL_ROLL_STATE :2;
-		uint8_t GIMBAL_VISION_STATE :3;
-		uint8_t reserve_bit :3;
+		uint16_t GIMBAL_FOLD_STATE :2; //小yaw当前执行状态
+		uint16_t GIMBAL_VISION_STATE :3; //视觉状态
+		uint16_t NOW_FOLD_TARGET:2;     //当前实际折叠电机目标角度
+		uint16_t REAL_TIME_FOLD_STATE :2;  //实时折叠电机真实状态
+		uint16_t reserve_bit:7;
 	}rx_mode;
 }State_rx_package_t;
 typedef struct
 {
 	State_rx_package_t stste_rx_package;
 	fold_gimbal_state_t FOLD_GIMBAL_STATE;
+	REAL_TIME_FOLD_TARGET_T NOW_FOLD_TARGET;
+	REAL_TIME_FOLD_STATE_T REAL_TIME_FOLD_STATE;
 	uint16_t Small_Yaw_ecd;
 	uint16_t small_yaw_front_ecd;
 	VISION_STATE_T VISION_STATE;
@@ -174,13 +188,12 @@ typedef struct
 }big_yaw_tx_message_t;
 extern void Can_Transmit(void);
 extern void Transmit_Data_Init(fdcan_tx_message_handel * whate_can,big_yaw_tx_message_t * tx_message);
-extern void Big_Yaw_tx_run(fdcan_tx_message_handel * whate_can,big_yaw_tx_message_t * tx_message);
+extern void Big_Yaw_tx_run(big_yaw_tx_message_t * tx_message,uint8_t * tx_buf);
 extern void Get_Big_Yaw_Tx_Message(big_yaw_tx_message_t * tx_message);
-extern void FDcan_Tx_data_run(fdcan_tx_message_handel * whate_can,uint32_t tx_id);
+extern void FDcan_Tx_data_run(uint32_t tx_id,uint8_t * tx_buf_fdcan);
 extern big_yaw_rx_message_t Big_Yaw_Rx_Message;
 extern uint8_t board_to_board_rx_buf[BIG_YAW_RX_LENTH];
 extern void Big_Yaw_Com_Error(big_yaw_rx_message_t * Error_Handler);
 extern void Big_Yaw_tx_handle(big_yaw_tx_message_t * tx_data_encode,uint8_t *tx_buf);
 extern void Big_Yaw_Rx_Buf_Decode(big_yaw_rx_message_t * rx_message,uint8_t * rx_buf,uint32_t rx_lenth);
-void Push_Big_Yaw_Data_To_Queue(void);
 #endif

@@ -10,8 +10,8 @@
 #define GYRO_BUF_LENTH  9
 #define TEMPER_BUF_LENTH  4
 
+#define SPI_DMA_ACCEL_LENGHT      8
 #define SPI_DMA_GYRO_LENGHT       9
-#define SPI_DMA_ACCEL_LENGHT      9
 #define SPI_DMA_ACCEL_TEMP_LENGHT 4
 
 
@@ -44,6 +44,7 @@ typedef struct
     bool if_gyro_ready;
     /* data */
 }BMI088_Drive_DMA_t;
+void bmi088_DMA_Errr_Handle(SPI_HandleTypeDef *hspi);
 void Spi_Dma_Init(SPI_HandleTypeDef *what_spi,uint8_t  *tx_buf ,uint8_t *rx_buf,uint16_t lenth);
 void imu_cmd_spi_dma(SPI_HandleTypeDef *what_spi);
 void Bmi088_Data_Init();
@@ -53,4 +54,6 @@ void Bmi088_Accel_Decode(BMI088_Drive_DMA_t * the_BMI088);
 void Bmi088_Gyro_Decode(BMI088_Drive_DMA_t * the_BMI088);
 void Bmi088_Data_Read(BMI088_Drive_DMA_t * the_BMI088);
 void BMI088_Data_Up_Data (IMU_Data_t *bmi088);
+void IMU_Offline_Hnedle(void);
+void bmi088_DMA_Errr_Handle(SPI_HandleTypeDef *hspi);
 #endif

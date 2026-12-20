@@ -4,7 +4,7 @@
 #include "stdbool.h"
 #include "Can_Receive.h"
 #include "dm_02_rc_control.h"
-
+#define TX_FRAME_LENTH 10
 
 //#include "remote_control.h"
 #define SMALL_YAW_UART_RX_FRAME_HEAD  'S'
@@ -47,29 +47,17 @@ typedef struct
 {
 	float temp;
 }uart_error_handle_t;
-//typedef enum
-//{
-//	//掉自瞄
-//	VISION_LOST=0,
-//	//未索敌
-//	ENEMY_LOST=1,
-//	//主相机索敌
-//	ENEMY_FRONT=2,
-//	//两个感知相机索敌
-//	ENEMY_BACK=3,
-//	// ENEMY_LEFT=3,
-//	// ENEMY_RIGHT=4,
-//}VISION_STATE_T;
 typedef union
 {
-	uint8_t tx_buf;
-
+	uint16_t tx_buf;
 	struct
 	{
 		//折叠云台状态
-		uint8_t GIMBAL_ROLL_STATE :2;
-		uint8_t GIMBAL_VISION_STATE :3;
-		uint8_t reserve_bit :3;
+		uint16_t GIMBAL_FOLD_STATE :2; //小yaw当前执行状态
+		uint16_t GIMBAL_VISION_STATE :3; //视觉状态
+		uint16_t NOW_FOLD_TARGET:2;     //当前实际折叠电机目标角度
+		uint16_t REAL_TIME_FOLD_STATE :2;  //实时折叠电机真实状态
+		uint16_t reserve_bit:7;
 	}tx_mode;
 }State_tx_package_t;
 typedef struct
@@ -128,7 +116,8 @@ typedef enum
     TRIGGER_RC=0,
     TRIGGER_DISABLE=1,
     TRIGGER_VISION=2
-}TRIGGER_STATE_T;typedef enum
+}TRIGGER_STATE_T;
+typedef enum
 {
     BIG_YAW_DISABLE=0,
 	BIG_YAW_CRUISE=1,

@@ -31,7 +31,7 @@
 #define trig_max_power         400
 #define trig_outpost_power_limit 80
 #define trig_normol_power_limit 80
-//typedef 
+//typedef
 //bool friction_wheel_enable=false;
 #define trig_max_power         400
 #define trig_outpost_power_limit 80
@@ -40,7 +40,13 @@
 #define trig_30_power_limit 50
 #define trig_60_power_limit 50
 #define trig_90_power_limit 50
-typedef enum 
+typedef struct
+{
+	//是否允许发弹
+	bool if_vision_allow_fire;
+	float now_diff_angle;
+}fire_control_t;
+typedef enum
 {
 	TRIGGER_RC_CTRL=0,
 	TRIGGER_PC_CTRL=1
@@ -65,20 +71,20 @@ typedef enum
 	SHOOT_ARMER=0
 }vision_mode_t;
 
-typedef struct 
-{ 
+typedef struct
+{
 	TRIG_ERR_STATE_T TRIG_ERR_STATE;
 	bool if_jam;
 	bool if_back_over;
 }trigger_back_t;
 //
-typedef struct 
+typedef struct
 {
 	float rapid_tar_speed;
 	uint8_t shoot_freq;
 	uint32_t trigger_rapid_cnt;
 }Rapid_Mode_t;
-typedef struct 
+typedef struct
 {
 	/* data */
 	int32_t singal_tar_ecd;
@@ -91,7 +97,7 @@ typedef struct
     int32_t  idle_record_ecd;
 	int32_t idle_tar_ecd;
 }idle_mode_t;
-typedef struct 
+typedef struct
 {
 	vision_mode_t VISION_MODE;
 	trigger_mode_t PREVIOUS_TRIGGER_MODE;
@@ -99,17 +105,18 @@ typedef struct
 	trigger_mode_t TRIGGER_STATE;
 	trigger_mode_t LAST_TRIGGER_STATE;
 	Singal_mode_t singal_mode;
-	Rapid_Mode_t rapid_mode; 
+	Rapid_Mode_t rapid_mode;
 	idle_mode_t idle_mode;
 	int32_t back_ecd;
 	int32_t  back_record_ecd;//反拨记录的ecd
+	fire_control_t fire_ctrl;
 	//
-	float current_send; 
+	float current_send;
 	uint32_t trigger_total_cnt;
 	//热量余量，根据不同冷却给不同余量
 	uint16_t shoot_remain_limit;
 }trigger_t;
-typedef struct 
+typedef struct
 {
 	/* data */
 	float fff;
@@ -124,15 +131,11 @@ void trigger_calculate(trigger_t *Trigger_S);
 //
 void singal_to_idle(trigger_t *Trigger_S);
 void triggr_init(trigger_t *Trigger_S);
-void judge_jam(trigger_t *Trigger_S);
-void end_back_mode(trigger_t *Trigger_S);
-
+void Vision_Fire_Control(fire_control_t * fire_control);
 void rapid_calculate(trigger_t *Trigger_S);
-
 void singal_calculate(trigger_t *Trigger_S);
 void Heat_Control(trigger_t *Trigger_S);
 void back_calculate(trigger_t *Trigger_S);
-extern void WUST_judge_if_fire(void);
 void Heat_Control(trigger_t *Trigger_S);
 void Trigger_RC_State_Choose(trigger_t *RC_Choose);
 extern void Trigger_Vision_State_Choose(trigger_t *Vision_Choose);

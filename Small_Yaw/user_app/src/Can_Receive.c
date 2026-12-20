@@ -2,7 +2,7 @@
  * @Author: 赵立祥
  * @Date: 2026-11-16 14:20:31
  * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
- * @LastEditTime: 2026-12-04 04:32:46
+ * @LastEditTime: 2026-12-17 03:38:45
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: H7can总线收发封装库，支持freertos队列入队和战队统一的can信号收发形式
@@ -248,7 +248,7 @@ void Push_DM_Motor_MIT_To_queue(uint8_t CAN_NUMBER,uint16_t ID_range,float _pos,
 
 	Push_StandCan_Frame_To_Queue(&the_can_handle,CAN_NUMBER);
 }
-void Push_DM_Motor_Enable_To_queue(stand_can_frame_t *object_motor ,uint8_t CAN_NUMBER,uint8_t ID_range)
+void Push_DM_Motor_Enable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range)
 {
 	stand_can_frame_t the_can_handle;
 	the_can_handle.basic_can_head.Identifier=ID_range;
@@ -323,18 +323,16 @@ dj_motor_measure_t friction_down_motor;
 dj_motor_measure_t trigger_motor_2006;
 //
 Dm_Motor_measure_t pitch_motor_4310;
-Dm_Motor_measure_t roll_motor_4310;
+Dm_Motor_measure_t fold_motor_4310;
 dj_motor_measure_t yaw_motor_6020;
 /*以下为电机接收数据中断回调函数*/
 //
-uint8_t tx_data[64];
 int iii=0;
 void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 {
-					llllp++;
-
+	llllp++;
 	static uint8_t can1_rx_buf[8];
-	static uint8_t can3_rx_buf[8];
+	static uint8_t can3_rx_buf[64];
 	FDCAN_RxHeaderTypeDef  fdcan1_fifo_Rxhead;
 	FDCAN_RxHeaderTypeDef  fdcan3_fifo_Rxhead;
 	//FDCAN_IT_RX_FIFO0_NEW_MESSAGE 中断使能寄存器的某一位
@@ -352,14 +350,9 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 					Get_Dj_Motor_Measure(&yaw_motor_6020,can1_rx_buf);
 					break;
 				}
-				case PITCH_MOTOR_RX_ID :
-				{
-					get_DM4310_moto_measure(&pitch_motor_4310,can1_rx_buf);
-					break;
-				}
 				case ROLL_MOTOR_RX_ID :
 				{
-					get_DM4310_moto_measure(&roll_motor_4310,can1_rx_buf);
+					get_DM4310_moto_measure(&fold_motor_4310,can1_rx_buf);
 					break;
 				}
 				default:
@@ -390,7 +383,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 }
 void HAL_FDCAN_RxFifo1Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo1ITs)
 {
-    static uint8_t FDcan2_Rx_Buf[64];
+    static uint8_t FD_can2_Rx_Buf[64];
     static uint8_t stand_can2_Rx_Buf[8];
 	if((RxFifo1ITs&FDCAN_IT_RX_FIFO1_NEW_MESSAGE) != RESET) //检测接受标志位是否被置1
     {
@@ -399,11 +392,6 @@ void HAL_FDCAN_RxFifo1Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo1ITs)
 			HAL_FDCAN_GetRxMessage(hfdcan,FDCAN_RX_FIFO1,&temp_rx_head,stand_can2_Rx_Buf);//进行数据接受
 			switch(temp_rx_head.Identifier)
 			{
-				case 0X200 :
-				{
-					Get_Dj_Motor_Measure(&friction_right_motor,stand_can2_Rx_Buf);
-					break;
-				}
 				case FRICTION_L_RX_ID :
 				{
 					Get_Dj_Motor_Measure(&friction_left_motor,stand_can2_Rx_Buf);
@@ -417,6 +405,11 @@ void HAL_FDCAN_RxFifo1Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo1ITs)
 				case TRIGGER_MOTOR_RX_ID :
 				{
 					Get_Dj_Motor_Measure(&trigger_motor_2006,stand_can2_Rx_Buf);
+					break;
+				}
+				case PITCH_MOTOR_RX_ID :
+				{
+					get_DM4310_moto_measure(&pitch_motor_4310,stand_can2_Rx_Buf);
 					break;
 				}
 				default:

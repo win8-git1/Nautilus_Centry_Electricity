@@ -81,14 +81,14 @@ osThreadId_t Big_yaw_TaskHandle;
 const osThreadAttr_t Big_yaw_Task_attributes = {
   .name = "Big_yaw_Task",
   .stack_size = 256 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityAboveNormal,
 };
 /* Definitions for Chassis_Task */
 osThreadId_t Chassis_TaskHandle;
 const osThreadAttr_t Chassis_Task_attributes = {
   .name = "Chassis_Task",
   .stack_size = 256 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityAboveNormal,
 };
 /* Definitions for System_Task */
 osThreadId_t System_TaskHandle;

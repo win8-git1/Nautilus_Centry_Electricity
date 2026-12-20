@@ -21,7 +21,7 @@
 #define UNITTREE_FRAME_HEAD_TWO  0xEE
 
 //电机结构体数组序号
-#define CAN1_TX_QUEUE_LENTH 1
+#define CAN1_TX_QUEUE_LENTH 2
 #define CAN2_TX_QUEUE_LENTH 2
 #define CAN3_TX_QUEUE_LENTH 1
 typedef enum
@@ -31,36 +31,31 @@ typedef enum
 	CAN3_NUMBER=3,
 }Queue_Number;
 //
-typedef enum
-{
-	FRICTION_L_RX_ID=0X201,
-	FRICTION_R_RX_ID=0X206,
-	FRICTION_D_RX_ID=0X207,
-	TRIGGER_MOTOR_RX_ID=0X204,
+#define	FRICTION_L_RX_ID 0X201
+#define	FRICTION_R_RX_ID 0X206
+#define	FRICTION_D_RX_ID 0X207
+#define	TRIGGER_MOTOR_RX_ID 0X204
 	//
-	YAW_MOTOR_RX_ID,
-	ROLL_MOTOR_RX_ID,
-	PITCH_MOTOR_RX_ID,
+#define	YAW_MOTOR_RX_ID 0X44
+#define	ROLL_MOTOR_RX_ID 0X55
+#define	PITCH_MOTOR_RX_ID 0X88
 	//版间通信大yaw接收id
-	YAW_BOARD_RX_ID
-}CAN_RX_ID;
-typedef enum
-{
-	//大yaw发送id
-FRICTION_TX_ID=0,
+#define	YAW_BOARD_RX_ID 0x301
 
-	YAW_MOTOR_TX_ID,
-	PITCH_MOTOR_TX_ID,
-	ROLL_MOTOR_TX_ID,
-	YAW_BOARD_TX_ID
-}CAN_TX_ID;
+	//大yaw发送id
+#define	LAUNCH_MECHINE_TX_ID 0x200
+#define	YAW_MOTOR_TX_ID 0X12
+#define	PITCH_MOTOR_TX_ID 0X21
+#define	FOLD_MOTOR_TX_ID 0X34
+#define	YAW_BOARD_TX_ID 0x300
+
 //
 typedef struct
 {
     FDCAN_TxHeaderTypeDef basic_can_head;
    uint8_t tx_buf_can_stand[8];
 }stand_can_frame_t;
-typedef struct 
+typedef struct
 {
 	FDCAN_TxHeaderTypeDef fd_can_head;
    uint8_t tx_buf_can_fd[64];
@@ -135,7 +130,7 @@ extern dj_motor_measure_t friction_right_motor;
 extern dj_motor_measure_t friction_down_motor;
 //
 extern Dm_Motor_measure_t pitch_motor_4310;
-extern Dm_Motor_measure_t roll_motor_4310;
+extern Dm_Motor_measure_t fold_motor_4310;
 extern dj_motor_measure_t yaw_motor_6020;
 //
 extern fdcan_tx_message_handel can3_tx_handle;
@@ -162,14 +157,13 @@ void CAN2_Timer_Callback(void);
 void CAN3_Timer_Callback(void);
 void Can_Timer_Callback(TIM_HandleTypeDef *htim);
 void Can_Tx_Init(fdcan_tx_message_handel *the_can_handle,FDCAN_HandleTypeDef * the_can);
+void Creat_can_tx_queue(void);
 //
 void Push_DM_Motor_MIT_To_queue(uint8_t CAN_NUMBER,uint16_t ID_range,float _pos, float _vel, float _KP, float _KD, float _torq);
 void  Push_FD_Can_Frame_To_Queue(FD_can_frame_t *object_motor ,uint8_t CAN_NUMBER);
 void Push_DM_Motor_MIT_To_queue(uint8_t CAN_NUMBER,uint16_t ID_range,float _pos, float _vel, float _KP, float _KD, float _torq);
-void Push_DM_Motor_Enable_To_queue(stand_can_frame_t *object_motor ,uint8_t CAN_NUMBER,uint8_t ID_range);
+void Push_DM_Motor_Enable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range);
 void Push_DM_Motor_Disable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range);
 void Push_DM_Pos_ctrl_To_queue(uint8_t CAN_NUMBER,uint16_t id_range, float _pos, float _vel);
-
-extern uint8_t tx_data[64];
-
+void Push_Dji_Motor_current_to_queue(uint8_t CAN_NUMBER,uint16_t ID_range,int16_t v1,int16_t v2,int16_t v3,int16_t v4);
 #endif

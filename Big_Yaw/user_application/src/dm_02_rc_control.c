@@ -1,7 +1,7 @@
 #include "dm_02_rc_control.h"
 #include "main.h"
 #include "detect.h"
-// #include "system.h"
+ #include "system.h"
 //#undef HAL_RC
 /*
 H7内存分区的首地址 我记不住，也没必要记住，这里写下来，使用时方便对照
@@ -171,7 +171,7 @@ void WHEEL_STATE_Ctrl(void)
 		0：遥控器
 		1：AGV
 		*/
-	//	mode_switch_flag= !mode_switch_flag;
+		mode_switch_flag= !mode_switch_flag;
 		rc_ctrl.rc.WHEEL_STATE = UP_SHORT;
 	}
 	else if( rc_ctrl.rc.wheel_vel<-600 && WHEEL_UP_TIME>=50 )
@@ -187,10 +187,6 @@ void WHEEL_STATE_Ctrl(void)
 	{
 		rc_ctrl.rc.WHEEL_STATE = DOWN_LONG;
     }
-//	if(!(rc_ctrl.rc.s[1]==1))
-//	{
-//		BIG_YAW.big_yaw_mode_switch=RC_CTRL;
-//	}
 	rc_ctrl.rc.last_wheel_vel = rc_ctrl.rc.wheel_vel;
 	rc_ctrl.rc.LAST_WHEEL=rc_ctrl.rc.WHEEL_STATE;
 }

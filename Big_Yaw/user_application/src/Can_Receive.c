@@ -2,7 +2,7 @@
  * @Author: 赵立祥
  * @Date: 2026-11-16 14:20:31
  * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
- * @LastEditTime: 2026-12-04 11:20:20
+ * @LastEditTime: 2026-12-13 21:34:38
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: H7can总线收发封装库，支持freertos队列入队和战队统一的can信号收发形式
@@ -15,6 +15,7 @@
 #include "SuperCAP.h"
 #include "FreeRTOS.h"
 #include "tim.h"
+#include "detect.h"
 uint8_t can1_rx_buf_stand[8];
 uint8_t can3_rx_buf_stand[8];
 uint8_t can2_rx_buf_stand[8];
@@ -77,10 +78,12 @@ void Creat_can_tx_queue(void)
 		xEventGroupSetBits(system_event,CAN_QUEUE_IF_CREATED);
 	}
 }
+int if_tx=0;
 void Can_Timer_Callback(TIM_HandleTypeDef *htim)
 {
 	if(htim->Instance==TIM16)
 	{
+		if_tx++;
 		CAN1_Timer_Callback();
 		CAN2_Timer_Callback();
 		CAN3_Timer_Callback();
@@ -339,26 +342,31 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 				{
 					case SPEED_MOTOR_FR :
 					{
+						communication_frame_rate_update(CHASSIS_MOTOR1_TOE);
 						Get_Dj_Motor_Measure(&speed_motor_3508[SPEED_FR],can1_rx_buf_stand);
 						break;
 					}
 					case SPEED_MOTOR_FL :
 					{
+					    communication_frame_rate_update(CHASSIS_MOTOR2_TOE);
 						Get_Dj_Motor_Measure(&speed_motor_3508[SPEED_FL],can1_rx_buf_stand);
 						break;
 					}
 					case SPEED_MOTOR_RR :
 					{
+						communication_frame_rate_update(CHASSIS_MOTOR3_TOE);
 						Get_Dj_Motor_Measure(&speed_motor_3508[SPEED_RR],can1_rx_buf_stand);
 						break;
 					}
 					case SPEED_MOTOR_RL :
 					{
+						communication_frame_rate_update(CHASSIS_MOTOR4_TOE);
 						Get_Dj_Motor_Measure(&speed_motor_3508[SPEED_RL],can1_rx_buf_stand);
 						break;
 					}
-					case YAW_MOTOR_RX_ID :
+					case BIG_YAW_RX_ID :
 					{
+						communication_frame_rate_update(BIG_YAW_GIMBAL_MOTOR_TOE);
 						get_DM4310_moto_measure(&yaw_motor_4310,can1_rx_buf_stand);
 						break;
 					}
@@ -384,7 +392,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
             {
 				switch(fdcan3_fifo_Rxhead.Identifier)
 				{
-					case BIG_YAW_YAW_RX_ID :
+					case YAW_BOARD_RX_ID :
 					{
 						Big_Yaw_Rx_Buf_Decode(&Big_Yaw_Rx_Message,can3_rx_buf_fd,fdcan3_fifo_Rxhead.DataLength);
 						break;
@@ -419,26 +427,31 @@ void HAL_FDCAN_RxFifo1Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo1ITs)
 				{
 					case STEER_MOTOR_FR :
 					{
+						communication_frame_rate_update(STEER_MOTOR1_TOE);
 						Get_Dj_Motor_Measure(&steer_motor_6020[STEER_FR],can2_rx_buf_stand);
 						break;
 					}
 					case STEER_MOTOR_FL :
 					{
+						communication_frame_rate_update(STEER_MOTOR2_TOE);
 						Get_Dj_Motor_Measure(&steer_motor_6020[STEER_FL],can2_rx_buf_stand);
 						break;
 					}
 					case STEER_MOTOR_RR :
 					{
+						communication_frame_rate_update(STEER_MOTOR3_TOE);
 						Get_Dj_Motor_Measure(&steer_motor_6020[STEER_RR],can2_rx_buf_stand);
 						break;
 					}
 					case STEER_MOTOR_RL :
 					{
+						communication_frame_rate_update(STEER_MOTOR4_TOE);
 						Get_Dj_Motor_Measure(&steer_motor_6020[STEER_RL],can2_rx_buf_stand);
 						break;
 					}
 					case 0x211:
 					{
+
 						SuperCAP.cap_v = (float)(can2_rx_buf_stand[0]<<8|can2_rx_buf_stand[1])/10.0f;
 						SuperCAP.If_wireless_wrong = can2_rx_buf_stand[2];
 						SuperCAP.wireless_state = can2_rx_buf_stand[3];

@@ -5,6 +5,9 @@
 #include "detect.h"
 #include "bsp_transmit.h"
 #include "dm_02_rc_control.h"
+#include "trigger.h"
+#define SHOOT_MECHINE_EN 1
+#define THREE_FRICTION 1
 //两个摩擦轮
 shoot_handle_typedef shoot_handle;
 pid_alg friction_left_pid;
@@ -20,7 +23,8 @@ void Start_Shoot_Task(void const * argument)
     {
         Shooot_State_up_Data(&shoot_handle);
         Shoot_Cal(&shoot_handle);
-        osDelay(1);
+		Shoot_Mechine_Send_Current();
+        osDelay(3);
     }
     /* USER CODE END Start_Shoot_Task */
 }
@@ -30,10 +34,6 @@ int now_speed=0,last_speed=0;
 //1:采用裁判系统的数据
 uint32_t Report_Shoot_NUM(void)
 {
-//    if(rc_ctrl.keyboard.key_B == 1)
-//    {
-//        SHOOT_NUM_1 = 0;
-//    }
 	now_speed=small_Yaw_Rx_Message.bullet_speed;
 	if(now_speed!=last_speed)
 		SHOOT_NUM_1++;
@@ -59,15 +59,7 @@ void Shooot_State_up_Data(shoot_handle_typedef *shoot_state)
 	shoot_state->shoot_number=Report_Shoot_NUM();
     if(toe_is_error(BOARD_TO_BOARD_TOE)==false  && small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.if_small_yaw_enable==false)
     {
-		if(rc_ctrl.rc.s_l==1 ||rc_ctrl.rc.s_l==3 )
-		{
-			//shoot_state->SHOOT_STATE=small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.SHOOT_STATE_TX;
-			shoot_state->SHOOT_STATE=SHOOT_ENABLE;
-		}
-		else
-		{
-			shoot_state->SHOOT_STATE=SHOOT_DISABLE;
-		}
+		shoot_state->SHOOT_STATE=small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.SHOOT_STATE_TX;
     }
     else
     {
@@ -190,4 +182,21 @@ void Temp_Cal_Init(speed_temp_cal_t *temp_cal)
 {
 	temp_cal->cooling_temper=35;
 	temp_cal->max_temp=70;
+}
+void Shoot_Mechine_Send_Current(void)
+{
+	#if SHOOT_MECHINE_EN
+	if(toe_is_error(BOARD_TO_BOARD_TOE)==false && small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.if_small_yaw_enable==false)
+	{
+		Push_Dji_Motor_current_to_queue(CAN2_NUMBER,LAUNCH_MECHINE_TX_ID,0,0,0,0);
+	}
+	else
+	{
+		Push_Dji_Motor_current_to_queue(CAN2_NUMBER,LAUNCH_MECHINE_TX_ID,shoot_handle.friction_left_set_current,
+			                                                             shoot_handle.friction_right_set_current,
+																		 Trigger_s.current_send,0);
+	}
+	#else
+	Push_Dji_Motor_current_to_queue(CAN2_NUMBER,LAUNCH_MECHINE_TX_ID,0,0,0,0);
+	#endif
 }

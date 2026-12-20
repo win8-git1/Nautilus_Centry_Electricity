@@ -22,10 +22,10 @@
 #define CHASSIS_STEER_MOTOR_2_MAX_OFFLINE_FRAME_RATE    100
 #define CHASSIS_STEER_MOTOR_3_MAX_OFFLINE_FRAME_RATE    100
 #define CHASSIS_STEER_MOTOR_4_MAX_OFFLINE_FRAME_RATE    100
-
+#define IMU_MAX_OFFLINE_FRAME_RATE 1000
 //
 
-#define BIG_YAW_MAX_OFFLINE_FRAME_RATE            50
+#define BIG_YAW_MAX_OFFLINE_FRAME_RATE            500
 #define PITCH_MAX_OFFLINE_FRAME_RATE              50
 #define NAVIGATION_MAX_OFFLINE_FRAME_RATE         300
 #define BOARD_TO_BOARD_MAX_OFFLINE_FRAME_RATE     100
@@ -49,7 +49,8 @@ enum TOEList
 
     BIG_YAW_GIMBAL_MOTOR_TOE,
     NAVIGATION_TOE,
-	MAP_MESSAGE_TOE,
+    IMU_TOE,
+    MAP_MESSAGE_TOE,
     ERROR_LIST_LENGHT,
 };
 typedef enum
@@ -81,7 +82,7 @@ typedef struct
   uint32_t offline_frame_rate;                  //设备失联帧率
   uint32_t max_offline_frame_rate;              //设备最大失联帧率
   uint8_t communication_state;                  //通信状态
-  bool_t (*toe_offline_data_handle_f)(void);    //设备失联数据处理
+  void (*toe_offline_data_handle_f)(void);    //设备失联数据处理
   void (*toe_unable_f)(void);                      //设备失联后失能
   void (*toe_connect_soft_restart_f)(void);          //设备失联后重新使能
 

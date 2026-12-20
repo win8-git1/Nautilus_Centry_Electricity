@@ -23,6 +23,7 @@
 #include "bsp_dwt.h"
 #include "BMI088driver.h"
 #include "BMI088_Drive_DMA.h"
+#include "detect.h"
 INS_t INS;
 IMU_Param_t IMU_Param;
 PID_t TempCtrl = {0};
@@ -67,9 +68,13 @@ void Start_INS_Task(void)
 	for(;;)
 	{
 		INS_Task();
+        #if USE_DMA_READ
+        #else
 		osDelay(1);
-	}
+        #endif
+    }
 }
+
 void INS_Init(void)
 {
     IMU_Param.scale[X] = 1;
@@ -115,7 +120,7 @@ void INS_Task(void)
     {
 
     }
-    BMI088_Data_Up_Data (&BMI088);
+    BMI088_Data_Up_Data(&BMI088);
     #else
     BMI088_Read(&BMI088);
     #endif

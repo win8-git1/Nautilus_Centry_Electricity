@@ -31,7 +31,7 @@
 #define BIG_YAW_MAX_OFFLINE_FRAME_RATE            50
 #define IMU_MAX_OFFLINE_FRAME_RATE              500
 #define VISION_MAX_OFFLINE_FRAME_RATE         300
-#define BOARD_TO_BOARD_MAX_OFFLINE_FRAME_RATE     100 
+#define BOARD_TO_BOARD_MAX_OFFLINE_FRAME_RATE     100
 
 #define  REFEREE_RADAR_MSG_MAX_OFFLINE_FRAME_RATE 300
 //设备列表
@@ -41,11 +41,11 @@ enum TOEList
 	//
     YAW_MOTOR_TOE,
 	ROLL_MOTOR,
-	PITCH_MOTOR,
+	PITCH_MOTOR_TOE,
 	FRICTION_L,
 	FRICTION_R,
 	TRIGGER_TOE,
-	
+
 	IMU_TOE,
     VISION_TOE,
     ERROR_LIST_LENGHT,
@@ -53,7 +53,7 @@ enum TOEList
 
 
 
-typedef struct 
+typedef struct
 {
   /* data */
   uint32_t offline_frame_rate;                  //设备失联帧率
@@ -62,7 +62,7 @@ typedef struct
   bool_t (*toe_offline_data_handle_f)(void);    //设备失联数据处理
   void (*toe_unable_f)(void);                      //设备失联后失能
   void (*toe_connect_soft_restart_f)(void);          //设备失联后重新使能
-	
+
 }toe_offline_t;
 
 

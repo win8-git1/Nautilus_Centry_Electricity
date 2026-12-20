@@ -1,7 +1,7 @@
 
 
 /*导航信息处理*/
-#define DECISION_TEST 1
+#define DECISION_TEST 0
 // #include "Odometer.h"
 #include "ins_task.h"
 #include "navigation.h"
@@ -178,7 +178,7 @@ void Navigation_Tx_Send(navigation_tx_t *data)
 	data->enemy_pose.enemy_pos_x = dist_x;
 	data->enemy_pose.enemy_pos_y = dist_y;
 	Navigate_Tx_buff[0] = NAUTILUS_NAV_HEAD;
-    memcmp(Navigate_Tx_buff + 1, &data->nav_cmd_id,1);
+    memcpy(Navigate_Tx_buff + 1, &data->nav_cmd_id,1);
 	memcpy(Navigate_Tx_buff + 2, &data->navi_set_x_pos, 4);
 	memcpy(Navigate_Tx_buff + 6, &data->navi_set_y_pos, 4);
 	memcpy(Navigate_Tx_buff + 10, &data->current_yaw, 4);

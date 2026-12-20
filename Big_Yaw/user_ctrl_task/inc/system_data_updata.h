@@ -1,8 +1,8 @@
 /*
  * @Author: 赵立祥
  * @Date: 2026-11-10 17:54:51
- * @LastEditors: 赵立祥
- * @LastEditTime: 2026-11-25 20:33:09
+ * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
+ * @LastEditTime: 2026-12-06 11:31:14
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: Do not edit
@@ -106,6 +106,12 @@ typedef struct
     float small_yaw_val_in_big_yaw_system;
     float small_yaw_total_val_in_big_yaw_system;
     int16_t small_yaw_front_ecd;
+	//
+	float big_yaw_fold_pos;
+	//
+	float big_yaw_pos;
+	float big_yaw_diff_rad;
+	float big_yaw_diff_angle;
 }small_yaw_angle_t;
 //视觉/导航目标yaw参考（目标角、角速度、角加速度）
 typedef struct
@@ -153,10 +159,14 @@ typedef struct
 	bool if_nav_off_line;
 	COMMUNICATION_STATE_t comm_unication_state;
 }warn_data_t;
+
 typedef struct
 {
 	float diff_angle;
 	bool if_chassis_back;
+	bool if_chassis_still;//判断底盘是否静止
+	uint32_t back_time;
+	uint32_t back_cnt;
 }chassis_angle_judge;
 void User_Key_Call_Bcak();
 void Update_Can_Queue_Debug(void);

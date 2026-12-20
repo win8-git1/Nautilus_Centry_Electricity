@@ -32,5 +32,7 @@
     "emberprobe.openocdPath": "E:/CLionToolchains/openocd_new/bin/openocd.exe",
     "emberprobe.cmsisDapQuirk": "enable",
     "emberprobe.adapterSpeedKhz": 4000,
-    "emberprobe.samplingAdapterSpeedKhz": 1000
+    "emberprobe.samplingAdapterSpeedKhz": 1000,
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
 }

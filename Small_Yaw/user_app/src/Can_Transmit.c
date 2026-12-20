@@ -41,15 +41,49 @@ void Small_Yaw_Motor_Current_DisTribute(void)
 //		pitch_motor_disable();
 //		//osDelay(1);
 //		#endif
-//		/*摩擦轮发电流*/	
+//		/*摩擦轮发电流*/
 //		#ifdef SHOOT_EN
 //		Shoot_Normal_Send();
 //		#else
 //		Shoot_Error_Send();
 //		#endif
 		osDelay(1);
-		
+
 }
+//
+void Ritch_Motor_Disable(void)
+{
+	Disable_DM4310_motor(&can2_tx_handle,PITCH_MOTOR_TX_ID);
+}
+void Pitch_Motor_Enable(void)
+{
+	if(fold_motor_4310.ERR==0)
+	{
+		Enable_DM4310_motor(&can2_tx_handle,PITCH_MOTOR_TX_ID);
+	}
+}
+//折叠电机使能失能
+void Roll_motor_disable(void)
+{
+	Disable_DM4310_motor(&can2_tx_handle,FOLD_MOTOR_TX_ID);
+}
+void Roll_motor_enable(void)
+{
+	if(fold_motor_4310.ERR==0)
+	{
+		Enable_DM4310_motor(&can2_tx_handle,FOLD_MOTOR_TX_ID);
+	}
+}
+void Pitch_Set_Torque()
+{
+	MIT_ctrl_motor(&can2_tx_handle,PITCH_MOTOR_TX_ID,0,0,0,0,small_yaw.Pitch_motor.Torque_Set);
+}
+//
+void ROLL_Motor_Set_Pos()
+{
+	//Pos_ctrl_motor(&hcan2,0x05,0,0);
+}
+//
 void Small_Yaw_Normal_Send(void)
 {
 	if(small_yaw.small_yaw_state !=SMALL_YAW_DISABLE&& small_yaw.small_yaw_if_enable==true )

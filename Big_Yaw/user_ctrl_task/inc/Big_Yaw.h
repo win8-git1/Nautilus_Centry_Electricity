@@ -2,6 +2,7 @@
 #define BIG_YAW_H
 #include "main.h"
 #include "stdbool.h"
+#define BIG_YAW_FOLD_POS  -1.2193f //折叠对槽时的编码
 #define BIG_YAW_FRONT_POS -1.2193f
 #include "system.h"
 #include "CAN_receive.h"
@@ -13,6 +14,10 @@
 #define BIG_YAW_RIGHT_LIMIT -30
 #define BIG_YAW_DEAD_ANGLE 35
 #define BIG_YAW_ENABLE_DIFF 5
+//本来想用MIT模式给定位置来实现大yaw的锁死，
+//但由于大yaw不能有限位，mit位置控制没有最短路径，这里用pid控制
+#define BIG_YAW_K_V 0.0f
+#define BIG_YAW_K_P 0.0f
 typedef struct
 {
 	bool if_need_back;
@@ -26,7 +31,16 @@ typedef struct
 	uint8_t if_enter;
 	uint32_t task_run_seq;
 }system_debug_test;
-
+typedef struct
+{
+	//
+	float p_set;
+	float v_set;
+	//
+	float K_P;
+	float K_V;
+	float Torque_Set;
+}DM_Motor_Tx_Data_t;
 typedef struct
 {
     float big_yaw_tar_ins;
@@ -45,7 +59,8 @@ typedef struct
     float big_yaw_Measure;
 	float big_yaw_nav_measure;
 	float big_yaw_rc_measure;
-    float big_yaw_set_Torque;
+	//
+	DM_Motor_Tx_Data_t Yaw_Motor_Tx_Message;
     //BIG_YAW_STATE_T BIG_YAW_STATE;
     //大yaw控制模式
 	BIG_YAW_AGV_STATE_T BIG_YAW_AGV_STATE;
@@ -54,7 +69,6 @@ typedef struct
 	system_debug_test System_Debug;
 	bool If_DBUS_TOE_ERROR;
 } Big_Yaw_typedef_handle_t;
-extern void End_Follow(Big_Yaw_typedef_handle_t * follow_cal);
 extern void End_Follow(Big_Yaw_typedef_handle_t * follow_cal);
 extern void Big_Yaw_run(Big_Yaw_typedef_handle_t *Big_Yaw_Task);
 extern void Big_Yaw_Disable_Cal(Big_Yaw_typedef_handle_t *Big_Yaw_AGV);
@@ -68,5 +82,6 @@ extern Big_Yaw_typedef_handle_t big_yaw_typedef_handle;
 extern void Big_Yaw_Pid_Init(void);
 void Big_Yaw_Back_Center(Big_Yaw_typedef_handle_t * follow_cal);
 void Big_Yaw_Mesage_Push_To_Queue(Big_Yaw_typedef_handle_t *Big_Yaw_Handle);
-
+void Big_Yaw_Lock_Pos(Big_Yaw_typedef_handle_t *Big_Yaw_AGV);
+extern void Motor_Tx_Message_Reset(DM_Motor_Tx_Data_t *Motor_Tx_Disable);
 #endif

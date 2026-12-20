@@ -115,12 +115,17 @@ float feed_forward_calculate(feed_forward * feed,float expect_tar)
 	feed->expect_derivative[1]= feed->expect_derivative[0];
 	return (feed->feed_forward_output);
 }
-//力矩等于力叉乘力方向上的位移
-float gravity_compensate(float dif_angle)
+float Gravity_compensation(float pitch_angle)
 {
-	float compansate_data;
-//	compansate_data=(M*G*LENTH)*sin(dif_angle);
-return compansate_data;
+  float compensation_output;
+//  if(pitch_angle>0)
+//  {
+    compensation_output=-0.8f*cos((pitch_angle)/57.3f);
+//  }
+//  else compensation_output=0;
+//  compensation_output=gimbal_gravity*Lever_arm*cos(pitch_angle/57.3);
+//  compensation_output=Gravity_torque*cos(pitch_angle/57.3);
+  return compensation_output;
 }
 void first_order_filter_init(first_order_filter_type_t *first_order_filter_type, float frame_period, const float num)
 {

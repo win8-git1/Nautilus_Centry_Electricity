@@ -9,12 +9,12 @@
  * //
  * @LastEditors: 赵立祥
  * @school  武汉工程大学（Nautilus）
- * @LastEditTime: 2026-10-17 
+ * @LastEditTime: 2026-10-17
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: 基于南理工来源的云台单yawlqr自瞄算法进行适配和修改
- * 
- * Copyright (c) 2023 by ${git_name_email}, All Rights Reserved. 
+ *
+ * Copyright (c) 2023 by ${git_name_email}, All Rights Reserved.
  */
  /*
  * This pair is a documentation companion for yaw-auto-lqreso-math-summary.docx.
@@ -57,6 +57,10 @@ typedef struct
 
     float k_theta;      //角度误差增益
     float k_omega;      //角速度误差增益
+    //
+    float k_acc_ff;
+    float k_vel_ff;
+    //
     float k_i;  //积分增益
     //积分抗饱和 ->积分限幅
     float theta_integral_limit_rad_s;
@@ -76,15 +80,9 @@ typedef struct
     float tau_meas_lpf_alpha;
     float theta_deadband_rad;
     //
-    float torque_soft_limit_nm;
-    float torque_min_nm;
-    float torque_max_nm;
-    float torque_slew_rate_nm_s;
     uint8_t eso_enable;
     uint8_t eso_comp_enable;
-    uint8_t torque_slew_enable;
-	
-	lqr_feed_forward_t  lqr_ff;
+
 } YawAutoLqrEsoConfig_t;
 //系统状态方程
 typedef struct
@@ -107,9 +105,8 @@ typedef struct
 {
     float theta_rad;
     float omega_rad_s;
-    
+
     float tau_meas_nm;
-    uint8_t feedback_ok;
 } YawAutoLqrEsoFeedback_t;
 
 typedef struct
@@ -118,7 +115,7 @@ typedef struct
     float z2;  //角速度
     float z3;   //未知扰动作为状态观测 ->加在角加速度上
     //
-    float b0;  //1/j 扭矩除以转动惯量等于角加速度 
+    float b0;  //1/j 扭矩除以转动惯量等于角加速度
     //
     float w0;
     //角度修正
@@ -180,12 +177,8 @@ typedef struct
     float tau_eso_raw_nm;
     float tau_eso_active_nm;
     float tau_bias_nm;
-    float tau_pre_limit_nm;
-    float tau_cmd_before_slew_nm;
     float tau_cmd_nm;
     uint8_t eso_comp_active;
-    uint8_t soft_limit_active;
-    uint8_t hard_limit_active;
     uint8_t slew_limit_active;
 } YawAutoLqrEsoOutput_t;
 //扭矩计算结构体
@@ -202,12 +195,12 @@ extern YawAutoLqrEso_t lqr_control;
 //
 void YawAutoLqrEso_Init(YawAutoLqrEso_t *ctrl);
 void YawAutoLqrEso_Reset(YawAutoLqrEso_t *ctrl, float theta_rad, float omega_rad_s);
-uint8_t YawAutoLqrEso_GetStateSpace(const YawAutoLqrEsoConfig_t *cfg,
+uint8_t YawAutoLqrEso_GetStateSpace( YawAutoLqrEsoConfig_t *cfg,
                                     YawAutoLqrEsoStateSpace_t *model);
 void YawAutoLqrEso_Calc(YawAutoLqrEso_t *ctrl,
-                        const YawAutoLqrEsoConfig_t *cfg,
-                        const YawAutoLqrEsoFeedback_t *feedback,
-                        const YawAutoLqrEsoReference_t *ref,
+                         YawAutoLqrEsoConfig_t *cfg,
+                         YawAutoLqrEsoFeedback_t *feedback,
+                         YawAutoLqrEsoReference_t *ref,
                         float dt_s,
                         YawAutoLqrEsoOutput_t *output);
 

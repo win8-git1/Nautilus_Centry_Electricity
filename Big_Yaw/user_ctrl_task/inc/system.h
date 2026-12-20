@@ -1,18 +1,10 @@
-/*
- * @Author: 赵立祥
- * @Date: 2026-11-10 17:54:51
- * @LastEditors: 赵立祥
- * @LastEditTime: 2026-11-17 10:33:30
- * @Telephone: 13356347292
- * @QQ: 1637938206
- * @Description: Do not edit
- */
 #ifndef SYSTEM_H
 #define SYSTEM_H
 
 #include "main.h"
 #include "stdbool.h"
-
+#define CHASSIS_ENABLE  1
+#define BIG_YAW_EN 1
 #define BMI_MINIUM_PATH(measure,reference) \
 {\
 	if((reference-measure)>180.0f)\
@@ -42,6 +34,13 @@
 /*以下为遥控器和AGV模式切换相关变量*/
 //控制方式切换标志位
 extern bool mode_switch_flag;
+typedef enum
+{
+	CHASSIS_DISABLE=0,
+	CHASSIS_LOCK=1,
+	CHASSIS_ALLOW_SPEED_IN=2,
+	CHASSIS_FIT_GIMBAL=3
+}CHASSIS_AUTO_JUDGE_T;
 //两种控制模式
 typedef enum
 {
@@ -58,7 +57,6 @@ typedef enum
     MID_SPEED_GYRO=3,
     HEIGH_SPEED_GYRO=4,
     CHANGE_SPEED_GYRO=5,
-	//由于机械图的问题，折叠时大yaw和底盘之间之间无法相对运动
 	NAV_CONTROLED_GRYO=6,
 	RC_CONTROLRD_GRYO=7
 }GYRO_SPEED_MODE;
@@ -74,9 +72,13 @@ typedef struct
     //大yaw系下的速度
     float AGV_set_v_x;
     float AGV_set_v_y;
+    //小陀螺模式切换
     GYRO_SPEED_MODE GYRO_MODE;
 	bool if_need_follow;
+    //底盘移动模式切换
     CHASSIS_MOVE_MODE_T chassis_move_mode;
+    //底盘自动化
+    CHASSIS_AUTO_JUDGE_T CHASSIS_AUTO_STATE;
 }AGV_Chassis_t;
 /*********以下为折叠云台的相关状态***********/
 //执行切换命令时
@@ -120,7 +122,7 @@ typedef enum
 	BIG_YAW_RC=3,//折叠模式遥控器控制
     BIG_YAW_NAVIGATE=4,//导航大yaw赋值
 	BIG_YAW_BACK_CENTER=5,
-	BIG_YAW_LOCK=6
+    BIG_YAW_LOCK_POS  //折叠
 }BIG_YAW_AGV_STATE_T;
 typedef struct
 {
@@ -176,5 +178,6 @@ extern void Small_Yaw_PC_State_Choose(AGV_centery_system *Small_Yaw_State_Choose
 extern void Chassis_PC_State_Choose(AGV_centery_system * Chassis_speed);
 extern void Big_Yaw_PC_State_Choose(AGV_centery_system * Big_Yaw_State_Choose);
 extern void AGV_PC_Shoot_mode_Choose(AGV_centery_system * Shoot_State_Choose);
+extern void Chassis_Auto_Judge(CHASSIS_AUTO_JUDGE_T *CHASSIS_AUTO_STATE);
 extern AGV_centery_system AGV_system;
 #endif

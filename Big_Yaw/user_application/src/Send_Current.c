@@ -52,18 +52,18 @@ void Big_Yaw_Disable(void)
 {
 	if(yaw_motor_4310.ERR==MOTOR_ENABLED_4310)
     {
-		Disable_DM4310_motor(&can1_tx_handle,YAW_MOTOR_TX_ID);
+		Disable_DM4310_motor(&can1_tx_handle,BIG_YAW_TX_ID);
     }
 }
 void Big_Yaw_Enable(void)
 {
     if(yaw_motor_4310.ERR==MOTOR_DISABLED_4310)
     {
-		Enable_DM4310_motor(&can1_tx_handle,YAW_MOTOR_TX_ID);
+		Enable_DM4310_motor(&can1_tx_handle,BIG_YAW_TX_ID);
     }
 }
 void Big_Yaw_Set_Motor_Current(void)
 {
-	MIT_ctrl_motor(&can1_tx_handle,YAW_MOTOR_TX_ID,0,0,0,0,0);
+	MIT_ctrl_motor(&can1_tx_handle,BIG_YAW_TX_ID,0,0,0,0,0);
   //  MIT_ctrl_motor(BIG_YAW_CAN_ADDRESS,BIG_YAW_TX_ID,0,0,0,0,0);
 }

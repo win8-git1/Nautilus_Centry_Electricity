@@ -71,7 +71,23 @@
 #define GzOFFSET 0.0004346f
 #define gNORM 9.876785f
 #endif
+//重力加速度
+//济南
+#define GRAVITE_VAL_IN_JINAN 9.7988f
+//武汉
+#define GRAVITE_VAL_IN_WUHAN 9.79361f
+//长沙
+#define GRAVITE_VAL_IN_CHANGSHA 9.7915f
+//深圳
+#define GRAVITE_VAL_IN_SHENZRN 9.7875f
+//校准时重力加速度的极差限幅
+#define BMI088_GRAVITE_DIFF_LIMIT 1.0f
+//和当地实际重力加速度相比差值限幅
+#define LOCAL_GRAVITE_CMP_DIFF_LIMIT 0.5
+//当地重力·加速度值
+#define LOCAL_POS_GRAVITE_VAL GRAVITE_VAL_IN_WUHAN
 
+#define GTAVITE_OFFSET_LIMIT 0.01f
 typedef struct
 {
     float Accel[3];

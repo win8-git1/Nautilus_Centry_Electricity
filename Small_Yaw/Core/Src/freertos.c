@@ -61,7 +61,7 @@ osThreadId_t Transmit_TaskHandle;
 const osThreadAttr_t Transmit_Task_attributes = {
   .name = "Transmit_Task",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityBelowNormal,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for system_Task */
 osThreadId_t system_TaskHandle;
@@ -75,7 +75,7 @@ osThreadId_t Detect_TaskHandle;
 const osThreadAttr_t Detect_Task_attributes = {
   .name = "Detect_Task",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityBelowNormal,
 };
 /* Definitions for INS_Task */
 osThreadId_t INS_TaskHandle;
@@ -89,21 +89,21 @@ osThreadId_t Small_Yaw_TaskHandle;
 const osThreadAttr_t Small_Yaw_Task_attributes = {
   .name = "Small_Yaw_Task",
   .stack_size = 256 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityAboveNormal,
 };
 /* Definitions for Shoot_Task */
 osThreadId_t Shoot_TaskHandle;
 const osThreadAttr_t Shoot_Task_attributes = {
   .name = "Shoot_Task",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityAboveNormal,
 };
 /* Definitions for Trigger_Task */
 osThreadId_t Trigger_TaskHandle;
 const osThreadAttr_t Trigger_Task_attributes = {
   .name = "Trigger_Task",
   .stack_size = 256 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityAboveNormal,
 };
 /* Definitions for Imu_Updata_Task */
 osThreadId_t Imu_Updata_TaskHandle;

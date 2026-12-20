@@ -2,7 +2,7 @@
  * @Author: 赵立祥
  * @Date: 2026-11-20 17:45:38
  * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
- * @LastEditTime: 2026-12-04 04:31:21
+ * @LastEditTime: 2026-12-20 00:52:28
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: DMA读取BMI088数据，借鉴华东理工大学的哨兵C板开源
@@ -13,12 +13,14 @@
 #include  "cmsis_os2.h"
 #include "string.h"
 #include <math.h>
+#include "detect.h"
 volatile uint8_t gyro_update_flag = 0;
 volatile uint8_t accel_update_flag = 0;
 volatile uint8_t accel_temp_update_flag = 0;
 volatile uint8_t imu_start_dma_flag = 0;
 
 volatile uint8_t imu_read_flag = 0;
+//内存分区，DTCM区DTCMdma无法搬运数据，这里分配到D1区，保证正常搬运
 __attribute__ ((section(".RAM_D1"), aligned(32))) uint8_t gyro_dma_rx_buf[GYRO_BUF_LENTH];
 __attribute__ ((section(".RAM_D1"), aligned(32))) uint8_t gyro_dma_tx_buf[GYRO_BUF_LENTH] = {BMI088_GYRO_X_L|READ_FLAG, Padding_Bit, Padding_Bit, Padding_Bit, Padding_Bit, Padding_Bit, Padding_Bit, Padding_Bit};
 
@@ -68,10 +70,10 @@ void Bmi088_Temper_Decode(BMI088_Drive_DMA_t * the_BMI088)
 
 void Bmi088_Data_Read(BMI088_Drive_DMA_t * the_BMI088)
 {
-
      if (gyro_update_flag & (1 << IMU_UPDATE_SHFITS))
     {
         gyro_update_flag &= ~(1 <<  IMU_UPDATE_SHFITS);
+        //不开DCACHE可忽略
         SCB_InvalidateDCache_by_Addr((uint8_t*)gyro_dma_rx_buf, SPI_DMA_GYRO_LENGHT);
         Bmi088_Gyro_Decode(the_BMI088);
     }
@@ -144,10 +146,9 @@ void BMI088_Zero_Drift_Track(IMU_Data_t *bmi088)
     {
         /* 1 kHz 下时间常数约 5 s，足够慢，不会把真实慢速转动学成零偏 */
         const float k = 0.0002f;
-        /* 注意 Y/Z 在 BMI088_Data_Up_Data 中会被取反，故目标值取负 */
         bmi088->GyroOffset[0] += k * (gx - bmi088->GyroOffset[0]);
-        bmi088->GyroOffset[1] += k * (-gy - bmi088->GyroOffset[1]);
-        bmi088->GyroOffset[2] += k * (-gz - bmi088->GyroOffset[2]);
+        bmi088->GyroOffset[1] += k * (gy - bmi088->GyroOffset[1]);
+        bmi088->GyroOffset[2] += k * (gz - bmi088->GyroOffset[2]);
     }
 }
 void Bmi088_Data_Init()
@@ -203,39 +204,33 @@ void SPI_DMA_enable(SPI_HandleTypeDef *what_spi,uint8_t *tx_buf, uint8_t *rx_buf
 //全双工收发完成回调
 void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-    if (hspi->Instance != SPI2)
+    if (hspi->Instance == SPI2)
     {
-        return;
-    }
-
-    if (gyro_update_flag & (1 << IMU_SPI_SHFITS))
-    {
-        gyro_update_flag &= ~(1 << IMU_SPI_SHFITS);
-        gyro_update_flag |= (1 << IMU_UPDATE_SHFITS);
-        BMI088_GYRO_NS_H();
-    }
-
-    if (accel_update_flag & (1 << IMU_SPI_SHFITS))
-    {
-        accel_update_flag &= ~(1 << IMU_SPI_SHFITS);
-        accel_update_flag |= (1 << IMU_UPDATE_SHFITS);
-        BMI088_ACCEL_NS_H();
-    }
-
-    if (accel_temp_update_flag & (1 << IMU_SPI_SHFITS))
-    {
-        accel_temp_update_flag &= ~(1 << IMU_SPI_SHFITS);
-        accel_temp_update_flag |= (1 << IMU_UPDATE_SHFITS);
-        BMI088_ACCEL_NS_H();
-    }
-
-    imu_cmd_spi_dma(hspi);
-
-    if(
-        (gyro_update_flag & (1 << IMU_UPDATE_SHFITS))
-        )
-    {
-        __HAL_GPIO_EXTI_GENERATE_SWIT(Awake_Task_Pin);
+        if (gyro_update_flag & (1 << IMU_SPI_SHFITS))
+        {
+            gyro_update_flag &= ~(1 << IMU_SPI_SHFITS);
+            gyro_update_flag |= (1 << IMU_UPDATE_SHFITS);
+            BMI088_GYRO_NS_H();
+        }
+        if (accel_update_flag & (1 << IMU_SPI_SHFITS))
+        {
+            accel_update_flag &= ~(1 << IMU_SPI_SHFITS);
+            accel_update_flag |= (1 << IMU_UPDATE_SHFITS);
+            BMI088_ACCEL_NS_H();
+        }
+        if (accel_temp_update_flag & (1 << IMU_SPI_SHFITS))
+        {
+            accel_temp_update_flag &= ~(1 << IMU_SPI_SHFITS);
+            accel_temp_update_flag |= (1 << IMU_UPDATE_SHFITS);
+            BMI088_ACCEL_NS_H();
+        }
+        imu_cmd_spi_dma(hspi);
+        if(
+            (gyro_update_flag & (1 << IMU_UPDATE_SHFITS))
+            )
+        {
+            __HAL_GPIO_EXTI_GENERATE_SWIT(Awake_Task_Pin);
+        }
     }
 }
 //  (accel_update_flag & (1 << IMU_UPDATE_SHFITS)) ||
@@ -279,6 +274,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
             // 唤醒任务
             if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
             {
+                communication_frame_rate_update(IMU_TOE);
                 static BaseType_t xHigherPriorityTaskWoken;
                 vTaskNotifyGiveFromISR(INS_Task_local_handler, &xHigherPriorityTaskWoken);
                 portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
@@ -295,7 +291,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
  */
  void imu_cmd_spi_dma(SPI_HandleTypeDef *what_spi)
 {
-
     // 开启陀螺仪的DMA传输
     if (
         (gyro_update_flag & (1 << IMU_DR_SHFITS)) &&
@@ -307,7 +302,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
     {
         gyro_update_flag &= ~(1 << IMU_DR_SHFITS);
         gyro_update_flag |= (1 << IMU_SPI_SHFITS);
-
         BMI088_GYRO_NS_L();
 		SCB_CleanDCache_by_Addr((uint8_t*)gyro_dma_tx_buf, SPI_DMA_GYRO_LENGHT);
         SPI_DMA_enable(what_spi,gyro_dma_tx_buf,gyro_dma_rx_buf, SPI_DMA_GYRO_LENGHT);
@@ -327,6 +321,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         SPI_DMA_enable(what_spi,accel_dma_tx_buf,accel_dma_rx_buf, SPI_DMA_ACCEL_LENGHT);
         return;
     }
+    //温度
     if ((accel_temp_update_flag & (1 << IMU_DR_SHFITS)) && !(((DMA_Stream_TypeDef *)what_spi->hdmarx->Instance)->CR & DMA_SxCR_EN) && !(((DMA_Stream_TypeDef *)what_spi->hdmarx->Instance)->CR & DMA_SxCR_EN) && !(gyro_update_flag & (1 << IMU_SPI_SHFITS)) && !(accel_update_flag & (1 << IMU_SPI_SHFITS)))
     {
         accel_temp_update_flag &= ~(1 << IMU_DR_SHFITS);
@@ -340,7 +335,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 }
 void User_Spi_Dma_IRQ(SPI_HandleTypeDef *what_spi)
 {
-
     if (__HAL_DMA_GET_FLAG(what_spi->hdmarx, __HAL_DMA_GET_TC_FLAG_INDEX(what_spi->hdmarx)) != RESET)
     {
         __HAL_DMA_CLEAR_FLAG(what_spi->hdmarx, __HAL_DMA_GET_TC_FLAG_INDEX(what_spi->hdmarx));
@@ -379,4 +373,23 @@ void User_Spi_Dma_IRQ(SPI_HandleTypeDef *what_spi)
             __HAL_GPIO_EXTI_GENERATE_SWIT(Awake_Task_Pin);
         }
     }
+}
+void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi)
+{
+    if (hspi->Instance==SPI2)
+    {
+        bmi088_DMA_Errr_Handle(hspi);
+    }
+}
+//
+void bmi088_DMA_Errr_Handle(SPI_HandleTypeDef *hspi)
+{
+
+}
+void IMU_Offline_Hnedle(void)
+{
+    BMI088_GYRO_NS_L();
+    SCB_CleanDCache_by_Addr((uint8_t*)gyro_dma_tx_buf, SPI_DMA_GYRO_LENGHT);
+    SPI_DMA_enable(&hspi2,gyro_dma_tx_buf,gyro_dma_rx_buf, SPI_DMA_GYRO_LENGHT);
+    imu_start_dma_flag=1;
 }

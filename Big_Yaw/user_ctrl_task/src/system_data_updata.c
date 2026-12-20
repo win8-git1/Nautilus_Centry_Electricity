@@ -36,7 +36,6 @@ void Start_System_Up_Data_Task(void const * argument)
 		test1++;
 		Update_Can_Queue_Debug();
 		Chassis_Speed_Up_Data(&chassis_speed_get);
-        Get_Small_Yaw_Base_Angle(&small_yaw_angle);
 		chassis_Detect(&angle_judge);
 		Big_Yaw_LED_Waring(&warning);
 		Power_Enable();
@@ -84,10 +83,6 @@ void Chassis_Speed_Init(chassis_speed_get_t *ord_init)
 void Chassis_Speed_Up_Data(chassis_speed_get_t *chassis_speed)
 {
 	Get_Chassis_Measure_data(&chassis_speed->mea_raw_data);
-	/* IMU 姿态有效时做重力补偿：a_body = a_meas - R^T * g
-	 * 注意：IMU_DM02 的 INS.MotionAccel_b 未扣除重力，不能直接用
-	 */
-		/* 轮速里程计 + IMU 卡尔曼融合 + 打滑检测 */
 	Chassis_Odom_Update(
 		               &chassis_speed->odom,
 						chassis_speed->mea_raw_data.chassis_wheel_liner_speed_in_rad,
@@ -99,7 +94,6 @@ void Chassis_Speed_Up_Data(chassis_speed_get_t *chassis_speed)
 						chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad,
 						chassis_speed->mea_raw_data.run_period
 					);
-
 	//底盘原始速度（底盘自身坐标系）
 	chassis_speed->ultimate_date.raw_chassis_v_x=chassis_speed->odom.wheel_v[0];
 	chassis_speed->ultimate_date.raw_chassis_v_y=chassis_speed->odom.wheel_v[1];
@@ -126,31 +120,30 @@ void Chassis_Speed_Up_Data(chassis_speed_get_t *chassis_speed)
 		chassis_speed->ultimate_date.wheel_slip[i]=chassis_speed->odom.wheel_slip[i];
 	}
 
-	/*
-	 * 坐标系转换
-	 *      底盘坐标系
-	 *  ->  大yaw坐标系
-	 */
+
 	chassis_speed->ultimate_date.raw_gimbal_v_x =
-	     chassis_speed->ultimate_date.raw_chassis_v_x * cosf(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad)
-	    -chassis_speed->ultimate_date.raw_chassis_v_y * sinf(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad);
+	     chassis_speed->ultimate_date.raw_chassis_v_x * arm_cos_f32(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad)
+	    -chassis_speed->ultimate_date.raw_chassis_v_y * arm_sin_f32(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad);
 
 	chassis_speed->ultimate_date.raw_gimbal_v_y =
-	     chassis_speed->ultimate_date.raw_chassis_v_x * sinf(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad)
-	    +chassis_speed->ultimate_date.raw_chassis_v_y * cosf(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad);
+	     chassis_speed->ultimate_date.raw_chassis_v_x * arm_sin_f32(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad)
+	    +chassis_speed->ultimate_date.raw_chassis_v_y * arm_cos_f32(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad);
 
 	chassis_speed->ultimate_date.fused_gimbal_v_x =
-	     chassis_speed->ultimate_date.fused_chassis_v_x * cosf(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad)
-	    -chassis_speed->ultimate_date.fused_chassis_v_y * sinf(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad);
+	     chassis_speed->ultimate_date.fused_chassis_v_x * arm_cos_f32(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad)
+	    -chassis_speed->ultimate_date.fused_chassis_v_y * arm_sin_f32(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad);
 
 	chassis_speed->ultimate_date.fused_gimbal_v_y =
-	     chassis_speed->ultimate_date.fused_chassis_v_x * sinf(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad)
-	    +chassis_speed->ultimate_date.fused_chassis_v_y * cosf(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad);
+	     chassis_speed->ultimate_date.fused_chassis_v_x * arm_sin_f32(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad)
+	    +chassis_speed->ultimate_date.fused_chassis_v_y * arm_cos_f32(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad);
 }
 void Get_Small_Yaw_Base_Angle(small_yaw_angle_t *Small_Yaw_Base_Angle)
 {
 	Small_Yaw_Base_Angle->temp_yaw_ecd=Big_Yaw_Rx_Message.Small_Yaw_ecd;// > 4096 ?Big_Yaw_Rx_Message.Small_Yaw_ecd-8192 : Big_Yaw_Rx_Message.Small_Yaw_ecd;
 	Small_Yaw_Base_Angle->small_yaw_front_ecd=Big_Yaw_Rx_Message.small_yaw_front_ecd;
+	//获取大yaw数据
+	Small_Yaw_Base_Angle->big_yaw_pos=yaw_motor_4310.POS;
+	Small_Yaw_Base_Angle->big_yaw_fold_pos=BIG_YAW_FOLD_POS;
 	//得到小yaw相对大yaw的差角，单位为度
 	Small_Yaw_Base_Angle->small_yaw_diff_angle=(Small_Yaw_Base_Angle->small_yaw_front_ecd-Small_Yaw_Base_Angle->temp_yaw_ecd)/8192.0f*360.0f;
 	if(Small_Yaw_Base_Angle->small_yaw_diff_angle>180.0f)
@@ -163,11 +156,21 @@ void Get_Small_Yaw_Base_Angle(small_yaw_angle_t *Small_Yaw_Base_Angle)
 	}
 	//得到小yaw在大yaw坐标系下的值
 	Small_Yaw_Base_Angle->small_yaw_total_val_in_big_yaw_system=INS.YawTotalAngle-Small_Yaw_Base_Angle->small_yaw_diff_angle;
-
+	//
+	Small_Yaw_Base_Angle->big_yaw_diff_rad=(Small_Yaw_Base_Angle->big_yaw_pos-Small_Yaw_Base_Angle->big_yaw_fold_pos);
+	if(Small_Yaw_Base_Angle->big_yaw_diff_rad>PI)
+	{
+		Small_Yaw_Base_Angle->big_yaw_diff_rad-= 2*PI;
+	}
+	else if(Small_Yaw_Base_Angle->big_yaw_diff_rad < -PI)
+	{
+		Small_Yaw_Base_Angle->big_yaw_diff_rad+=2*PI;
+	}
+	Small_Yaw_Base_Angle->big_yaw_diff_angle=(Small_Yaw_Base_Angle->big_yaw_diff_rad/PI*180.0f);
 }
 void chassis_Detect(chassis_angle_judge * angle_judge)
 {
-	angle_judge->diff_angle=-(yaw_motor_4310.POS-CHASSIS_FRONT_ANGLE);
+	angle_judge->diff_angle=-(yaw_motor_4310.POS-BIG_YAW_FOLD_POS);
 	if(angle_judge->diff_angle>PI)
 	{
 		angle_judge->diff_angle-=2*PI;
@@ -177,9 +180,18 @@ void chassis_Detect(chassis_angle_judge * angle_judge)
 		angle_judge->diff_angle+=2*PI;
 	}
 	//底盘回正判断：折叠完成且大yaw回到车头方向
-	if(Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==FOLDING && (toe_is_error(BOARD_TO_BOARD_TOE)==false))
+	if(((Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==FOLDING) || (Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==FOLD))&&(toe_is_error(BOARD_TO_BOARD_TOE)==false))
 	{
 		if(fabs(angle_judge->diff_angle)<0.1)
+		{
+			angle_judge->back_cnt=HAL_GetTick()-angle_judge->back_time;
+		}
+		else
+		{
+			angle_judge->back_time=HAL_GetTick();
+		}
+		//防止小陀螺没有停的时候误检测
+		if(angle_judge->back_cnt>1000)
 		{
 			angle_judge->if_chassis_back=true;
 		}
@@ -191,6 +203,16 @@ void chassis_Detect(chassis_angle_judge * angle_judge)
 	else
 	{
 		angle_judge->if_chassis_back=false;
+		angle_judge->back_time=HAL_GetTick();
+	}
+	//
+	if(chassis_real_move_get()==moving)
+	{
+		angle_judge->if_chassis_still=true;
+	}
+	else
+	{
+		angle_judge->if_chassis_still=false;
 	}
 }
 void Big_Yaw_LED_Waring(warn_data_t *warninng)
@@ -211,7 +233,6 @@ void Big_Yaw_LED_Waring(warn_data_t *warninng)
 	{
 		warninng->if_board_to_board_off_line=true;
 	}
-
     if(toe_is_error(NAVIGATION_TOE)==false)
 	{
 		warninng->if_nav_off_line=false;
@@ -262,7 +283,6 @@ void Big_Yaw_LED_Waring(warn_data_t *warninng)
 		}
 		else if(warninng->if_nav_off_line==true)
 		{
-
 			warninng->led_color.ws2812_blue_number=0;
 			warninng->led_color.ws2812_red_number+=warninng->led_color.red_dir;
 			warninng->led_color.ws2812_green_number=warninng->led_color.ws2812_red_number;

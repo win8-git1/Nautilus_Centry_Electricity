@@ -7,8 +7,8 @@
 #include "Nautilus_UI.h"
 //实际发的包的长度
 #define CENTRY_RADA_DATA_TX_BUF 25
-//数据区的包的长度
-#define DATA_LENTH_TX 24
+//数据区的包的长度 = 总长 - 5(帧头) - 2(命令码) - 6(操作帧) - 2(CRC16) = 10
+#define DATA_LENTH_TX (CENTRY_RADA_DATA_TX_BUF - 15)
 //DECISION_POSITION_NUM
 #define CENTRY_RADA_SUB_MESSAGE_ID 0X0201
 typedef enum
@@ -93,7 +93,7 @@ typedef enum
 }robot_color_t ;
 
 
-typedef __packed struct
+typedef struct __attribute__((packed))
 {
 	uint8_t shoot_all      : 1;
 	uint8_t shoot_Hero     : 1;
@@ -238,7 +238,7 @@ typedef struct
 
 
 }decision_t;
-typedef __packed struct
+typedef  struct __attribute__((packed))
 {
   uint8_t frame_head;
 

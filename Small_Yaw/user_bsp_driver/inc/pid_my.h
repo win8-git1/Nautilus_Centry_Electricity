@@ -7,12 +7,12 @@
 #define GRAVITY_COMP 1  //重力补偿
 #define FUZZY_CAL 2     //模糊自适应pid
 
-#define USE_DWT_CNT 0
+#define USE_DWT_CNT 1
 //
 #define PITCH_INIT_ANGLE 5
 #define KT 1
 #define MASS 0.4
-#define G 9.8 
+#define G 9.8
 #define LENTH 0.2
 
 //
@@ -43,30 +43,30 @@
 	{OUT=-OUT_MAX;                \
 	}                             \
 }
-#define DM_over_zero(FED,SET)\
+#define MIN_PATH_IN_RAD(FED,SET)\
 {\
-	if(SET-FED>3.14)       	 \
+	if((SET-FED)>3.14)       	 \
 	{                            \
 		SET-=6.28;  	  \
 	}					\
-	else if(SET-FED< -3.14 )      	   \
+	else if((SET-FED)< -3.14 )      	   \
 	{\
 		SET+=6.28;         \
 	}  \
 }
-#define DM_FOLLOW_over_zero(FED,SET)\
+#define MIN_PATH_IN_ANGLE(FED,SET)\
 {\
-	if(SET-FED>180)       	 \
+	if((SET-FED)>180)       	 \
 	{                            \
 		SET-=360;  	  \
 	}					\
-	else if(SET-FED< -180 )      	   \
+	else if((SET-FED)< -180 )      	   \
 	{\
 		SET+=360;         \
 	}  \
 }
 //大疆过0处理
-#define dj_over_zero(ACTUAL,SET) \
+#define MIN_PATH_IN_DJI_ECD(ACTUAL,SET) \
 {                                   \
 	if(SET-ACTUAL>4096)       	 \
 	{                            \
@@ -77,16 +77,15 @@
 		ACTUAL-=8191;         \
 	}                                        \
 }
-//陀螺仪过0处理
-#define bmi_over_zero(FED,TAR) \
-{                                  \
-	if((TAR-FED)>180)					\
-	{                          \
-		FED+=360;                \
-	}                           \
-	else if((TAR-FED)<-180)     \
-	{                            \
-		FED-=360;               \
+#define OVER_ZERO_IN_ANGLE(TAR_INS)\
+{\
+	if(TAR_INS>180.0f)\
+	{\
+		TAR_INS-=360.0f;\
+	}\
+	else if(TAR_INS<-180)\
+	{\
+		TAR_INS+=360;\
 	}\
 }
 typedef  struct
@@ -156,7 +155,5 @@ void first_order_filter_cali(first_order_filter_type_t *first_order_filter_type,
 void my_pid_init(pid_alg *pid,float kp,float ki,float kd ,float iout_max,float tot_out_max);
 float my_pid_alg(pid_alg *pid,fp32 fed,fp32 set);
 float pid_increase (pid_alg *pid , fp32 get,fp32 set );
-//fp32 over_zero(fp32 actual,fp32 set);
-void p_stay(fp32 *tar,fp32 *rc);
-float gravity_compensate(float dif_angle);
+float Gravity_compensation(float pitch_angle);
 #endif

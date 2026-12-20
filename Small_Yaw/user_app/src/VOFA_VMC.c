@@ -1,8 +1,8 @@
 /*
  * @Author: 赵立祥
  * @Date: 2026-11-10 17:54:51
- * @LastEditors: 赵立祥
- * @LastEditTime: 2026-11-21 21:40:07
+ * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
+ * @LastEditTime: 2026-12-15 11:35:22
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: VOFA,USB和串口打印
@@ -44,7 +44,6 @@ extern int key_flag;
 float val=0;
 void Start_VOFA_Task(void *argument)
 {
-	Vofa_Init();
 	for(;;)
 	{
 
@@ -54,7 +53,7 @@ void Start_VOFA_Task(void *argument)
 }
 int aaa=0;
 //1ms为周期发
-void User_Vofa_Transmit_callback(TIM_HandleTypeDef *htim)
+void User_Transmit_callback(TIM_HandleTypeDef *htim)
 {
 	if(htim->Instance==TIM17)
 	{

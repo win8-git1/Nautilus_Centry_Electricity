@@ -12,11 +12,9 @@
 #include "arm_math.h"
 #include "user_lib.h"
 #include "system_data_updata.h"
+#include "Big_Yaw.h"
 #define STEER_LPF 0.05
 //哨兵作为全自动兵种需要完美执行上位机的指令，导航给电控发的速度的车体速度，因此，需要对车体xy速度进行精确的映射，不能像之前那样随便乘以一个系数
-#define CHASSIS_ENABLE  1
-
-#undef CHASSIS_ENABLE
 //
 #define SPEED_MOTOR_INC_MAX 10
 #define SPEED_MOTOR_DEC_MAX 10
@@ -61,20 +59,9 @@ void Start_Chassis_Task(void const * argument)
 		chassis_vel_solve(&Chassis);
 		#endif
 		Chassis_Power_Limit(&Chassis_power_limit);
-		//my_pid_alg(&);
-		if(toe_is_error(DBUS_TOE)==false)
-		{
-			#if CHASSIS_ENABLE
-			chassis_set_motor_current(&Chassis);
-			#else
-			chassis_motor_disable();
-			#endif
-		}
-		else
-		{
-			chassis_motor_disable();
-		}
-		osDelay(1);
+		Push_Dji_Motor_current_to_queue(CAN2_NUMBER,0x1FE,Chassis.steer_current[0],Chassis.steer_current[1],Chassis.steer_current[2],Chassis.steer_current[3]);
+		//Chassis_Sent_Motor_Message();
+		osDelay(2);
 	}
 	 /* USER CODE END Start_Chassis_Task */
 }
@@ -88,10 +75,10 @@ void chassis_motor_init(chassis_t *AGV_chassis)
 		my_pid_init(&speed_v_a[i],10,0,0,0,16000);
 		//6020
 		my_pid_init(&steer_x_v[i],0.5,0,0,0,4000);
-		my_pid_init(&steer_v_a[i],50,0,0,0,16000);
+		my_pid_init(&steer_v_a[i],7,0,0,0,16000);
 	}
 	memset(AGV_chassis,0,sizeof(*AGV_chassis));
-	AGV_chassis->CHASSIS_STATE=false;
+	AGV_chassis->chassis_if_enable=false;
 	//底盘斜坡规划初始化
 	for(int i=0;i<4;i++)
 	{
@@ -109,6 +96,7 @@ void chassis_motor_init(chassis_t *AGV_chassis)
 }
 void get_chassis_message(chassis_t *Chassis_handle)
 {
+	Chassis_set_speed(&AGV_system);
 	//任务周期
 	Chassis_handle->period=DWT_GetDeltaT(&Chassis_handle->last_cnt);
 	if(Chassis_handle->period>0.02 || Chassis_handle->period< 0.00002)
@@ -118,7 +106,7 @@ void get_chassis_message(chassis_t *Chassis_handle)
 	//当前yaw
 	Chassis_handle->measure_yaw_in_rad=(INS.Yaw/180.f*PI);
 	//差角
-	Chassis_handle->big_yaw_diff_angle=yaw_motor_4310.POS-CHASSIS_FRONT_ANGLE;
+	Chassis_handle->big_yaw_diff_angle=yaw_motor_4310.POS-BIG_YAW_FRONT_POS;
 	if (Chassis_handle->big_yaw_diff_angle>PI)
 	{
 		Chassis_handle->big_yaw_diff_angle-=2*PI;
@@ -134,7 +122,7 @@ void get_chassis_message(chassis_t *Chassis_handle)
 		                           -AGV_system.AGV_Chassis.AGV_set_v_y*arm_sin_f32(Chassis_handle->big_yaw_diff_angle);
 		Chassis_handle->chassis_v_y=AGV_system.AGV_Chassis.AGV_set_v_y*arm_cos_f32(Chassis_handle->big_yaw_diff_angle)
 		                           +AGV_system.AGV_Chassis.AGV_set_v_x*arm_sin_f32(Chassis_handle->big_yaw_diff_angle);
-		switch (AGV_system.AGV_Chassis.GYRO_MODE)
+		switch(AGV_system.AGV_Chassis.GYRO_MODE)
 		{
 			case  NO_GYRO:
 			{
@@ -248,22 +236,7 @@ void get_chassis_message(chassis_t *Chassis_handle)
 		Chassis_handle->chassis_v_x=0;
 		Chassis_handle->chassis_v_y=0;
 	}
-	if(Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==UNFOLDING && toe_is_error(BOARD_TO_BOARD_TOE)==false)
-	{
-		Chassis_handle->chassis_v_x=0;
-		Chassis_handle->chassis_v_y=0;
-		Chassis_handle->chassis_z_w=0;
-	}
 	//
-	if(AGV_system.AGV_mode_switch==PC_AGV)
-	{
-		if(game_state.game_progress!=4)
-		{
-			Chassis_handle->chassis_z_w=0;
-			Chassis_handle->chassis_v_x=0;
-			Chassis_handle->chassis_v_y=0;
-		}
-	}
 	//三轴速度斜坡规划
 	slope_cal(&chassis_speed_slope_x,Chassis_handle->chassis_v_x);
 	slope_cal(&chassis_speed_slope_y,Chassis_handle->chassis_v_y);
@@ -295,7 +268,6 @@ void get_chassis_message(chassis_t *Chassis_handle)
 //65
 void Get_Steer_Angle(chassis_t *Chassis_handle)
 {
-
 	for(int8_t k=0;k<4;k++)
 	{
 		Chassis_handle->steer_directionn[k]=(steer_motor_6020[k].ecd-Chassis_handle->steer_front_ecd[k])/8191*2*PI;
@@ -406,7 +378,7 @@ void Get_Move_Speed(chassis_t *Chassis_speed)
 			&Chassis_speed->speed_liner_vel[STEER_RL]
 		);
 	}
-//	Chassis_speed->speed_liner_vel[STEER_FL] *=-1.0f;
+//	Chassis_speed->speed_liner_vel[STEER_F  L] *=-1.0f;
 //    Chassis_speed->speed_liner_vel[STEER_RR] *=-1.0f;
 }
 void Chassis_Cal(chassis_t *Chassis_speed)
@@ -452,7 +424,7 @@ void Chassis_Cal(chassis_t *Chassis_speed)
 	// 		Chassis_speed->steer_tar_ecd[j]=Chassis_speed->steer_tar_ecd[j];
 	// 	}
 	// }
-	Chassis_speed->speed_liner_vel[SPEED_RL]=1.0f*Chassis_speed->speed_liner_vel[STEER_RL] * Chassis_speed->direction[STEER_RL];
+	Chassis_speed->speed_liner_vel[SPEED_RL]=1.0f*Chassis_speed->speed_liner_vel[SPEED_RL] * Chassis_speed->direction[SPEED_RL];
 	Chassis_speed->speed_liner_vel[SPEED_RR]=-1.0f*Chassis_speed->speed_liner_vel[SPEED_RR] * Chassis_speed->direction[SPEED_RR];
 	Chassis_speed->speed_liner_vel[SPEED_FL]=1.0f*Chassis_speed->speed_liner_vel[SPEED_FL] * Chassis_speed->direction[SPEED_FL];
 	Chassis_speed->speed_liner_vel[SPEED_FR]=-1.0f*Chassis_speed->speed_liner_vel[SPEED_FR] * Chassis_speed->direction[SPEED_FR];
@@ -513,15 +485,15 @@ void Chassis_Cal(chassis_t *Chassis_speed)
 										my_pid_alg(&steer_x_v[STEER_RL],Chassis_speed->steer_measure_ecd[STEER_RL],Chassis_speed->steer_tar_ecd[STEER_RL]);
 										my_pid_alg(&steer_x_v[STEER_RR],Chassis_speed->steer_measure_ecd[STEER_RR],Chassis_speed->steer_tar_ecd[STEER_RR]);
 	//
-	Chassis_speed->steer_current[STEER_FR]=my_pid_alg(&steer_v_a[STEER_FR],steer_motor_6020[STEER_FR].speed_rpm,steer_x_v[STEER_FR].tot_out);
-	Chassis_speed->steer_current[STEER_FL]=my_pid_alg(&steer_v_a[STEER_FL],steer_motor_6020[STEER_FL].speed_rpm,steer_x_v[STEER_FL].tot_out);
-	Chassis_speed->steer_current[STEER_RL]=my_pid_alg(&steer_v_a[STEER_RL],steer_motor_6020[STEER_RL].speed_rpm,steer_x_v[STEER_RL].tot_out);
-	Chassis_speed->steer_current[STEER_RR]=my_pid_alg(&steer_v_a[STEER_RR],steer_motor_6020[STEER_RR].speed_rpm,steer_x_v[STEER_RR].tot_out);
+	Chassis_speed->steer_current[STEER_FR]=my_pid_alg(&steer_v_a[STEER_FR],steer_motor_6020[STEER_FR].speed_rpm,200);
+	Chassis_speed->steer_current[STEER_FL]=my_pid_alg(&steer_v_a[STEER_FL],steer_motor_6020[STEER_FL].speed_rpm,200);
+	Chassis_speed->steer_current[STEER_RL]=my_pid_alg(&steer_v_a[STEER_RL],steer_motor_6020[STEER_RL].speed_rpm,200);
+	Chassis_speed->steer_current[STEER_RR]=my_pid_alg(&steer_v_a[STEER_RR],steer_motor_6020[STEER_RR].speed_rpm,200);
 
 	for(int i=0;i<4;i++)
 	{
 		Chassis_speed->steer_last_tar_ecd[i]=Chassis_speed->steer_tar_ecd[i];
-	{
+	}
 }
 
 void chassis_set_motor_current(chassis_t *Chassis_handle)
@@ -626,4 +598,19 @@ void chassis_vel_solve(chassis_t * Chassis_handle)
 	Chassis_handle->speed_current[SPEED_FL]=my_pid_alg(&speed_v_a[SPEED_FL],speed_motor_3508[SPEED_FL].speed_rpm,Chassis_handle->tar_speed[SPEED_FL]);
 	Chassis_handle->speed_current[STEER_RR]=my_pid_alg(&speed_v_a[STEER_RR],speed_motor_3508[STEER_RR].speed_rpm,Chassis_handle->tar_speed[STEER_RR]);
 	Chassis_handle->speed_current[STEER_RL]=my_pid_alg(&speed_v_a[STEER_RL],speed_motor_3508[STEER_RL].speed_rpm,Chassis_handle->tar_speed[STEER_RL]);
+}
+void Chassis_Sent_Motor_Message(void)
+{
+	#if CHASSIS_ENABLE
+	if(toe_is_error(DBUS_TOE)==false)
+	{
+		chassis_set_motor_current(&Chassis);
+	}
+	else
+	{
+		chassis_motor_disable();
+	}
+	#else
+	chassis_motor_disable();
+	#endif
 }

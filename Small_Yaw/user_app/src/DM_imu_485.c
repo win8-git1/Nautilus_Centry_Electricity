@@ -209,13 +209,16 @@ void DM_imu_Init(void)
 void Start_Imu_Task(void *argument)
 {
     DM_Imu_Quenue_Create();
+    #if USE_DM_IMU
+    #else
+    vTaskDelete(NULL);
+    #endif
     while (dm_imu_config_once(&DM_IMU_Task_Handle) != CGF_SUCCESS)
     {
         osDelay(DM_IMU_RESTART_MS);
     }
     for (;;)
     {
-        /* 上电首次配置 / 掉线重配，全部由 detect 判断 */
         DM_IMU_Task_Handle.imu_flag_handle_typedef.if_reset_cfg=DM_Decice_Detect(&DM_IMU_Task_Handle);
         if ( DM_IMU_Task_Handle.imu_flag_handle_typedef.if_reset_cfg==true)
         {
@@ -223,9 +226,7 @@ void Start_Imu_Task(void *argument)
             {
                 osDelay(DM_IMU_RESTART_MS);
             }
-
         }
-
         //从队列里取接收到的数据
         dm_imu_copy_data();
         #if USE_DM_IMU

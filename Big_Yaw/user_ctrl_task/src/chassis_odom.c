@@ -302,11 +302,7 @@ void Chassis_Odom_Update(chassis_odom_t *odom,
     {
         return;
     }
-
-    if (!odom->init)
-    {
-        Chassis_Odom_Init(odom);
-    }
+            
 
     /* ---------------- 1. 轮速里程计：单轮速度矢量 ---------------- */
 #if USE_STEER_WHEEL

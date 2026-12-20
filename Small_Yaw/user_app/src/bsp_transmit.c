@@ -17,9 +17,11 @@ HAL_StatusTypeDef can_board_to_board_state;
 void Start_Transmit_Task(void const * argument)
 {
 	/* USER CODE BEGIN Start_Transmit_Task */
+	Vofa_Init();
 	/* Infinite loop */
 	for(;;)
 	{
+		wust_send_data(&wust_vision_tx);
     	Small_Yaw_Tx_Message(board_to_board_tx_buf,&small_Yaw_Tx_Message);
 		osDelay(1);
 	}
@@ -83,13 +85,15 @@ void Small_Yaw_Tx_Message(uint8_t *can_tx_buf,small_yaw_tx_message_t *tx_message
 	}
 	tx_message->Small_Yaw_ecd=yaw_motor_6020.ecd;
 	tx_message->small_yaw_front_ecd=SMALL_YAW_FRONT_POS;
-	tx_message->TX_STATE.tx_mode.GIMBAL_ROLL_STATE=(uint8_t)FOLD_GIMBAL_STATE.FOLD_STATE;
+	tx_message->TX_STATE.tx_mode.GIMBAL_FOLD_STATE=(uint8_t)FOLD_GIMBAL_STATE.FOLD_STATE;
 	tx_message->TX_STATE.tx_mode.GIMBAL_VISION_STATE=(uint8_t)small_yaw.gimbal_vision.VISION_STATE;
+	tx_message->TX_STATE.tx_mode.NOW_FOLD_TARGET=FOLD_GIMBAL_STATE.REAL_TIME_TARGET;
+	tx_message->TX_STATE.tx_mode.REAL_TIME_FOLD_STATE=FOLD_GIMBAL_STATE.REAL_TIME_STATE;
 	tx_message->enemy_distance=wust_vision_rx.armor_dist;
 	memcpy(can_tx_buf,&tx_message->Small_Yaw_ecd,2);
 	memcpy(can_tx_buf+2,&tx_message->small_yaw_front_ecd,2);
 	memcpy(can_tx_buf+4,&tx_message->enemy_distance,4);
-	memcpy(can_tx_buf+8,&tx_message->TX_STATE.tx_buf,1);
+	memcpy(can_tx_buf+8,&tx_message->TX_STATE.tx_buf,2);
 	FDcan_Tx_data_run(YAW_BOARD_TX_ID,can_tx_buf);
 }
 void FDcan_Tx_data_run(uint32_t tx_id,uint8_t *tx_buf_fdcan)
@@ -104,6 +108,6 @@ void FDcan_Tx_data_run(uint32_t tx_id,uint8_t *tx_buf_fdcan)
     the_can_handle.fd_can_head.TxEventFifoControl=FDCAN_NO_TX_EVENTS;   //是否记录发送信息
     the_can_handle.fd_can_head.MessageMarker=0; //跟上面的连锁，上面关闭则该项无意义
 	the_can_handle.fd_can_head.Identifier=tx_id;
-	memcpy(the_can_handle.tx_buf_can_fd,tx_buf_fdcan,sizeof(tx_buf_fdcan));
+	memcpy(the_can_handle.tx_buf_can_fd,tx_buf_fdcan,TX_FRAME_LENTH);
 	Push_FD_Can_Frame_To_Queue(&the_can_handle,CAN3_NUMBER);
 }

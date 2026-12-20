@@ -56,13 +56,13 @@
 }
 #define DM_FOLLOW_over_zero(FED,SET)\
 {\
-	if(SET-FED>180)       	 \
+	if(SET-FED>180.0f)       	 \
 	{                            \
-		SET-=360;  	  \
+		SET-=360.0f;  	  \
 	}					\
-	else if(SET-FED< -180 )      	   \
+	else if(SET-FED< -180.0f )      	   \
 	{\
-		SET+=360;         \
+		SET+=360.0f;         \
 	}  \
 }
 //大疆杩?0处理

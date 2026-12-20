@@ -920,7 +920,8 @@ bool judge_if_shoot_base(int16_t outpost_hp)
 }
 void  centry_communication_with_radar(rada_tx_info_t *data)
 {
-    uint8_t data_tx_buf[DATA_LENTH_TX];
+    /* 清零：当前 if/else 分支尚未填充数据，避免把栈上残留当成雷达数据发出去 */
+    uint8_t data_tx_buf[DATA_LENTH_TX] = {0};
     if(game_state.game_progress==4)
     {
 
@@ -936,6 +937,10 @@ HAL_StatusTypeDef referee_state;
 void Centry_Rada_Com_Run(uint8_t  *centry_com_buf)
 {
    UI_Datahead_t UI_Datahead;
+   if(centry_com_buf==NULL)
+   {
+       return;
+   }
 //   cmd->attitude_mode=1;
 //	   cmd->if_revive=1;
 
@@ -970,7 +975,7 @@ void Centry_Rada_Com_Run(uint8_t  *centry_com_buf)
 
    memcpy(centry_rada_tx_buf + 7, &UI_Datahead.UI_Data_Operate, 6);
 
-   memcpy(centry_rada_tx_buf + 13, &centry_com_buf, DATA_LENTH_TX);
+   memcpy(centry_rada_tx_buf + 13, centry_com_buf, DATA_LENTH_TX);
    //CRC加两个字节
     append_CRC16_check_sum(centry_rada_tx_buf, CENTRY_RADA_DATA_TX_BUF);
 	SCB_CleanDCache_by_Addr((uint8_t *)&centry_rada_tx_buf,CENTRY_RADA_DATA_TX_BUF);

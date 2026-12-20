@@ -163,7 +163,7 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 					}
 				}
 				else
-				{
+				{ 
 					float temp_current = (-Power->b - sqrtf(Power->delta_speed))/(2 * Power->a);
 					if(temp_current < -16000)
 					{

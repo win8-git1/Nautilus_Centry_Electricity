@@ -23,17 +23,8 @@
 #define Z 2
 
 #define INS_TASK_PERIOD 1
-#define USE_DMA_READ 0
+#define USE_DMA_READ 1
 
-//重力加速度
-//济南
-#define GRAVITE_VAL_IN_JINAN 9.7988f
-//武汉
-#define GRAVITE_VAL_IN_WUHAN 9.79361f
-//长沙
-#define GRAVITE_VAL_IN_CHANGSHA 9.7915f
-//深圳
-#define GRAVITE_VAL_IN_SHENZRN 9.7875f
 typedef struct
 {
     float q[4]; // 四元数估计??

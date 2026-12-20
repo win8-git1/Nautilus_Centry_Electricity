@@ -66,12 +66,9 @@ void ws2812_show_number_DMA(uint8_t red,uint8_t green,uint8_t blue)
     }
     //超时
     tickstart = HAL_GetTick();
-    while (hspi6.State != HAL_SPI_STATE_READY)
+    if(hspi6.State != HAL_SPI_STATE_READY)
     {
-        if ((HAL_GetTick() - tickstart) > 10)
-        {
-            return;
-        }
+        return;
     }
     SCB_CleanDCache_by_Addr((uint8_t *)&ws2813_tx_buf,sizeof(ws2813_tx_buf));
     (void)HAL_SPI_Transmit_DMA(&hspi6, ws2813_tx_buf, (uint16_t)sizeof(ws2813_tx_buf));

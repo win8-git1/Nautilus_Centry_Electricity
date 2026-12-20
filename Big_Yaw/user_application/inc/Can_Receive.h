@@ -1,8 +1,8 @@
 /*
  * @Author: 赵立祥
  * @Date: 2026-11-10 17:54:51
- * @LastEditors: 赵立祥
- * @LastEditTime: 2026-12-03 02:25:43
+ * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
+ * @LastEditTime: 2026-12-19 02:26:32
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: Do not edit
@@ -33,8 +33,8 @@
 //电机结构体数组序号
 #define SPEED_FR 0
 #define SPEED_FL 1
-#define SPEED_RR 3
-#define SPEED_RL 2
+#define SPEED_RR 2
+#define SPEED_RL 3
 
 
 #define STEER_FR 0
@@ -48,43 +48,34 @@ typedef enum
 	CAN3_NUMBER=3,
 }Queue_Number;
 //
-#define CAN1_TX_QUEUE_LENTH 1
-#define CAN2_TX_QUEUE_LENTH 2
-#define CAN3_TX_QUEUE_LENTH 1
+#define CAN1_TX_QUEUE_LENTH 4
+#define CAN2_TX_QUEUE_LENTH 4
+#define CAN3_TX_QUEUE_LENTH 2
 
 typedef enum
 {
 	//
 	SPEED_MOTOR_FR=0X201,
 	SPEED_MOTOR_FL=0x202,
-	SPEED_MOTOR_RL=0x203,
-	SPEED_MOTOR_RR=0x204,
-
-
+	SPEED_MOTOR_RR=0x203,
+	SPEED_MOTOR_RL=0x204,
 }SPEED_MOTOR_RX_ID;
 typedef enum
 {
-    STEER_MOTOR_FR=0X201,
-	STEER_MOTOR_FL=0X202,
-	STEER_MOTOR_RL,
-    STEER_MOTOR_RR,
+    STEER_MOTOR_FR=0X205,
+	STEER_MOTOR_FL=0X206,
+	STEER_MOTOR_RR,
+    STEER_MOTOR_RL,
 }STEER_MOTOR_RX_ID;
-typedef enum
-{
-	YAW_MOTOR_RX_ID=0x05,
-	//版间通信大yaw接收id
-	BIG_YAW_YAW_RX_ID=0X08,
-}YAW_RX_ID;
-typedef enum
-{
-	//大yaw发送id
-	BIG_YAW_TX_ID=0X01,
-	SPEED_MOTOR_TX_ID,
-	STEER_MOTOR_TX_ID,
-	YAW_MOTOR_TX_ID,
-}CAN_TX_ID;
-typedef struct
+//大yaw发送id
+#define YAW_BOARD_TX_ID 0X301
+#define YAW_BOARD_RX_ID 0X300
 
+#define	BIG_YAW_TX_ID 0X02
+#define	BIG_YAW_RX_ID 0X01
+#define	SPEED_MOTOR_TX_ID
+#define	STEER_MOTOR_TX_ID
+typedef struct
 {
     FDCAN_TxHeaderTypeDef basic_can_head;
    uint8_t tx_buf_can_stand[8];
@@ -196,6 +187,8 @@ void Push_DM_Motor_MIT_To_queue(uint8_t CAN_NUMBER,uint16_t ID_range,float _pos,
 void Push_DM_Motor_Enable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range);
 void Push_DM_Motor_Disable_To_queue(uint8_t CAN_NUMBER,uint8_t ID_range);
 void Push_DM_Pos_ctrl_To_queue(uint8_t CAN_NUMBER,uint16_t id_range, float _pos, float _vel);
+void Push_StandCan_Frame_To_Queue(stand_can_frame_t *object_motor ,uint8_t CAN_NUMBER);
+void Push_FD_Can_Frame_To_Queue(FD_can_frame_t *object_motor ,uint8_t CAN_NUMBER);
 extern uint8_t tx_data[64];
 
 #endif

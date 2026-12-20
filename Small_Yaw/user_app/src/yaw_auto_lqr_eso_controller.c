@@ -9,46 +9,46 @@
  ******************************************************************************
  */
 /*
- * @LastEditors: 赵立祥
+ * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
  * @school  武汉工程大学（Nautilus）
- * @LastEditTime: 2026-10-17 
+ * @LastEditTime: 2026-12-09 00:02:03
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: 基于南理工开源的云台单yawlqr自瞄算法进行适配和修改
- * 
- *  
+ *
+ *
  */
 /*
  公式推导 ：
-    各变量定义 ： 
-	B : 粘性阻尼系数 
+    各变量定义 ：
+	B : 粘性阻尼系数
 	J :  转动惯量
 	T_Dist ：  总体扰动
-	T_m : 电机扭矩  
+	T_m : 电机扭矩
 	A 状态矩阵
 	B 控制矩阵
 	w_m ：角速度测量
 	theat_m  角度测量
 	X[theat_m,w_m]
 	U:[T_m，T_Dist]
-	
+
 	状态空间方程公式通式：
 	X_d= A*X+ B*U
 	Y=C*X;
 	物理建模：
 	 J * w_m_d =  T_m +  b* theat_m + T_Dist
 	 theat_m_D=   w_m
-	 
-	A 矩阵：   
-	[ 
+
+	A 矩阵：
+	[
 	   0  1
-	   
+
 	   0  -B/J
 	]
 	B 矩阵：
 	[
 	   0    0
-	   
+
 	   1/J  1/J
 	]
 	增益矩阵：
@@ -59,9 +59,9 @@
 	]
 	离线MATLAB求增益矩阵k
 	lqr闭环控制律
-	TORQUE_SET=K_theat*err_vel+k_w*err_vel; 
+	TORQUE_SET=K_theat*err_vel+k_w*err_vel;
 */
- 
+
 #include "yaw_auto_lqr_eso_controller.h"
 
 #include <math.h>
@@ -82,7 +82,7 @@ YawAutoLqrEsoStateSpace_t   state_space_gain;
 YawAutoLqrEsoConfig_t  parameter_config;
 /* ---- LQR-ESO 参数初始化（示例，数值需实车整定）---- */
 
-YawAutoLqrEsoFeedback_t  measure_state={.feedback_ok=1};
+YawAutoLqrEsoFeedback_t  measure_state={};
 YawAutoLqrEsoState_t state_tar;
 YawAutoLqrEso_t lqr_control;
 //
@@ -135,9 +135,9 @@ static float YawAutoSanitizeDt(float dt_s)
     return dt_s;
 }
 /// @brief 限幅门控
-/// @param value 
-/// @param limit 
-/// @return 
+/// @param value
+/// @param limit
+/// @return
 static uint8_t YawAutoGatePass(float value, float limit)
 {
     if (limit <= 0.0f) {
@@ -152,9 +152,9 @@ static void YawAutoUpdateEsoGains(YawAutoLqrEso_t *ctrl,
     float w0;
 
     if (ctrl == NULL || cfg == NULL || cfg->j_kg_m2 <= YAW_AUTO_LQR_ESO_MIN_J ||
-        cfg->eso_enable == 0U) 
+        cfg->eso_enable == 0U)
     {
-        if (ctrl != NULL) 
+        if (ctrl != NULL)
         {
             ctrl->eso.b0 = 0.0f;
             ctrl->eso.w0 = 0.0f;
@@ -185,9 +185,9 @@ static void YawAutoUpdateEso(YawAutoLqrEso_t *ctrl,
     float damping;
 
     if (ctrl == NULL || cfg == NULL || cfg->eso_enable == 0U ||
-        cfg->j_kg_m2 <= YAW_AUTO_LQR_ESO_MIN_J || ctrl->eso.w0 <= 0.0f) 
+        cfg->j_kg_m2 <= YAW_AUTO_LQR_ESO_MIN_J || ctrl->eso.w0 <= 0.0f)
     {
-        return;   
+        return;
     }
 
     damping = cfg->b_nms_rad / cfg->j_kg_m2;
@@ -195,7 +195,7 @@ static void YawAutoUpdateEso(YawAutoLqrEso_t *ctrl,
     e = theta_meas_rad - ctrl->eso.z1;
     //预测角度的导数 等于预测角速度加上 角度修正增益乘以err
     z1_dot = ctrl->eso.z2 + ctrl->eso.beta1 * e;
-    //预测的角速度的导数 ->角加速度 第一项：f=-kx  a=f/m  
+    //预测的角速度的导数 ->角加速度 第一项：f=-kx  a=f/m
     //  第二项 ： 控制输入扭矩/转动惯量
     //第三项 ： 实际输入扭矩
     z2_dot = -damping * ctrl->eso.z2 + ctrl->eso.b0 * u_nm +
@@ -238,13 +238,12 @@ void YawAutoLqrEso_Init(YawAutoLqrEso_t *ctrl)
     if (ctrl == NULL) {
         return;
     }
-
     memset(ctrl, 0, sizeof(*ctrl));
 }
 //其他模式下重置输出
 void YawAutoLqrEso_Reset(YawAutoLqrEso_t *ctrl, float theta_rad, float omega_rad_s)
 {
-    if (ctrl == NULL) 
+    if (ctrl == NULL)
     {
         return;
     }
@@ -258,11 +257,11 @@ void YawAutoLqrEso_Reset(YawAutoLqrEso_t *ctrl, float theta_rad, float omega_rad
     ctrl->feedback_ready = 0U;
 }
 //获取状态方程
-uint8_t YawAutoLqrEso_GetStateSpace(const YawAutoLqrEsoConfig_t *cfg,
+uint8_t YawAutoLqrEso_GetStateSpace(YawAutoLqrEsoConfig_t *cfg,
                                     YawAutoLqrEsoStateSpace_t *model)
 {
     float inv_j;
-    if (cfg == NULL || model == NULL || cfg->j_kg_m2 <= YAW_AUTO_LQR_ESO_MIN_J) 
+    if (cfg == NULL || model == NULL || cfg->j_kg_m2 <= YAW_AUTO_LQR_ESO_MIN_J)
     {
         return 0U;
     }
@@ -293,9 +292,9 @@ param6 : 闭环计算输出
 */
 //扭矩 组成 ： 1： LQR计算 2：基于拟合的物理模型得到的前馈 3 ：角度误差积分 4 ：ESO观测器算出来的扭矩 5 ： 偏置自学习得到的扭矩修正值
 void YawAutoLqrEso_Calc(YawAutoLqrEso_t *ctrl,
-                        const YawAutoLqrEsoConfig_t *cfg,
-                        const YawAutoLqrEsoFeedback_t *feedback,
-                        const YawAutoLqrEsoReference_t *ref,
+                         YawAutoLqrEsoConfig_t *cfg,
+                         YawAutoLqrEsoFeedback_t *feedback,
+                         YawAutoLqrEsoReference_t *ref,
                         float dt_s,
                         YawAutoLqrEsoOutput_t *output)
 {
@@ -316,7 +315,7 @@ void YawAutoLqrEso_Calc(YawAutoLqrEso_t *ctrl,
     memset(&out, 0, sizeof(out));
     if (ctrl == NULL || cfg == NULL || feedback == NULL || ref == NULL)
 	{
-        if (output != NULL) 
+        if (output != NULL)
 		{
             *output = out;
         }
@@ -326,16 +325,7 @@ void YawAutoLqrEso_Calc(YawAutoLqrEso_t *ctrl,
     dt_s = YawAutoSanitizeDt(dt_s);
     //更新ESO增益
     YawAutoUpdateEsoGains(ctrl, cfg);
-    if (feedback->feedback_ok == 0U) 
-    {
-        YawAutoLqrEso_Reset(ctrl, feedback->theta_rad, feedback->omega_rad_s);
-        if (output != NULL) 
-		{
-            *output = out;
-        }
-        return;
-    }
-    if (ctrl->feedback_ready == 0U) 
+    if (ctrl->feedback_ready == 0U)
     {
         ctrl->feedback_ready = 1U;
         ctrl->tau_meas_filt_nm = feedback->tau_meas_nm;
@@ -345,7 +335,7 @@ void YawAutoLqrEso_Calc(YawAutoLqrEso_t *ctrl,
         out.theta_ref_rad = ref->theta_rad;
         out.omega_ref_rad_s = ref->omega_rad_s;
         out.alpha_ref_rad_s2 = ref->alpha_rad_s2;
-        if (output != NULL) 
+        if (output != NULL)
         {
             *output = out;
         }
@@ -365,14 +355,14 @@ void YawAutoLqrEso_Calc(YawAutoLqrEso_t *ctrl,
     e_omega = feedback->omega_rad_s - ref->omega_rad_s;
     //角度误差积分
     ctrl->theta_integral_rad_s += e_theta * dt_s;
-	
+
     //积分上下限幅
     ctrl->theta_integral_rad_s =YawAutoClampAbs(ctrl->theta_integral_rad_s,cfg->theta_integral_limit_rad_s);
     //pos,vel,accel  目标赋值
     out.theta_ref_rad = ref->theta_rad;
     out.omega_ref_rad_s = ref->omega_rad_s;
     out.alpha_ref_rad_s2 = ref->alpha_rad_s2;
-    //角度误差   
+    //角度误差
     out.e_theta_rad = e_theta;
     //角速度误差
     out.e_omega_rad_s = e_omega;
@@ -386,10 +376,10 @@ void YawAutoLqrEso_Calc(YawAutoLqrEso_t *ctrl,
     //摩擦力前馈
     out.tau_ff_friction_nm = YawAutoCoulombComp(cfg, ref->omega_rad_s);
     //总前馈
-    #if MODE_FEED_FORWARD 
+    #if MODE_FEED_FORWARD
 //	Feedforward_Calculate(&ctrl->ff_handle,ref->omega_radout.tau_ff_vel_nm_s);// out.tau_ff_vel_nm+
-    out.tau_ff_nm = 0.6*cfg->j_kg_m2 *(ref->alpha_rad_s2)+out.tau_ff_vel_nm;
-    #else 
+    out.tau_ff_nm = cfg->k_acc_ff *out.tau_ff_accel_nm +cfg->k_vel_ff*out.tau_ff_vel_nm;
+    #else
     out.tau_ff_nm =0;
     #endif
     //积分
@@ -399,12 +389,12 @@ void YawAutoLqrEso_Calc(YawAutoLqrEso_t *ctrl,
     out.tau_i_nm=0;
     #endif
     //核心计算 ：lqr算出来的扭矩
-    out.tau_lqr_nm =-cfg->k_theta * e_theta 
+    out.tau_lqr_nm =-cfg->k_theta * e_theta
                     -cfg->k_omega * e_omega ;
-                    
+
     //eso观测器->抵消z3  所观测的异常扰动（加上这个跟随时有一帧的小刺）
     out.tau_eso_raw_nm = YawAutoCalcEsoComp(ctrl, cfg);
-    #if ESO_COPMENSATER_ENABLE  
+    #if ESO_COPMENSATER_ENABLE
     if (cfg->eso_comp_enable != 0U &&
         YawAutoGatePass(feedback->omega_rad_s, cfg->eso_omega_gate_rad_s) != 0U &&
         YawAutoGatePass(ref->alpha_rad_s2, cfg->eso_alpha_gate_rad_s2) != 0U) {
@@ -431,43 +421,7 @@ void YawAutoLqrEso_Calc(YawAutoLqrEso_t *ctrl,
     #endif
     out.tau_bias_nm = ctrl->tau_bias_nm;
     //扭矩赋值
-    out.tau_pre_limit_nm = tau_without_bias + ctrl->tau_bias_nm;
-    tau_cmd = out.tau_pre_limit_nm;
-//软件限幅
-//    if (cfg->torque_soft_limit_nm > 0.0f) 
-//    {
-//        const float limited_tau = YawAutoClampAbs(tau_cmd,
-//                                                  cfg->torque_soft_limit_nm);
-//        if (limited_tau != tau_cmd) {
-//            out.soft_limit_active = 1U;
-//        }
-//        tau_cmd = limited_tau;
-//    }
-
-//    if (cfg->torque_min_nm < cfg->torque_max_nm) {
-//        const float limited_tau = YawAutoClamp(tau_cmd,
-//                                               cfg->torque_min_nm,
-//                                               cfg->torque_max_nm);
-//        if (limited_tau != tau_cmd) {
-//            out.hard_limit_active = 1U;
-//        }
-//        tau_cmd = limited_tau;
-//    }
-//斜率限幅
-	out.tau_cmd_before_slew_nm = tau_cmd;
-	if (cfg->torque_slew_enable != 0U && cfg->torque_slew_rate_nm_s > 0.0f) 
-	{
-		const float max_delta = cfg->torque_slew_rate_nm_s * dt_s;
-		const float limited_tau =
-	    YawAutoClamp(tau_cmd,
-					 ctrl->tau_cmd_last_nm - max_delta,
-					 ctrl->tau_cmd_last_nm + max_delta);
-		if (limited_tau != tau_cmd)
-		{
-			out.slew_limit_active = 1U;
-		}
-		tau_cmd = limited_tau;
-    }
+    tau_cmd = tau_without_bias + ctrl->tau_bias_nm;
     out.tau_cmd_nm = tau_cmd;
     ctrl->tau_cmd_last_nm = tau_cmd;
     if (output != NULL)

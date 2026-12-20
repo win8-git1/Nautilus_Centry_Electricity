@@ -22,6 +22,7 @@ float BMI088_GYRO_SEN = BMI088_GYRO_2000_SEN;
 static uint8_t res = 0;
 static uint8_t write_reg_num = 0;
 static uint8_t error = BMI088_NO_ERROR;
+//静止时测量的极差
 float gyroDiff[3], gNormDiff;
 
 uint8_t caliOffset = 1;
@@ -146,7 +147,9 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
     static uint16_t CaliTimes = 8000; // 需要足够多的数据才能得到有效陀螺仪零偏校准结果
     uint8_t buf[8] = {0, 0, 0, 0, 0, 0};
     int16_t bmi088_raw_temp;
+    //
     float gyroMax[3], gyroMin[3];
+    //实际测得的重力加速度，最大重力加速度，最小重力加速度
     float gNormTemp, gNormMax, gNormMin;
 
     startTime = DWT_GetTimeline_s();
@@ -168,6 +171,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
         bmi088->GyroOffset[0] = 0;
         bmi088->GyroOffset[1] = 0;
         bmi088->GyroOffset[2] = 0;
+        int cal_cnt=0;
         for (uint16_t i = 0; i < CaliTimes; i++)
         {
             BMI088_accel_read_muli_reg(BMI088_ACCEL_XOUT_L, buf, 6);
@@ -181,7 +185,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
                               bmi088->Accel[1] * bmi088->Accel[1] +
                               bmi088->Accel[2] * bmi088->Accel[2]);
             bmi088->gNorm += gNormTemp;
-
+            cal_cnt++;
             BMI088_gyro_read_muli_reg(BMI088_GYRO_CHIP_ID, buf, 8);
             if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
             {
@@ -195,7 +199,6 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
                 bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
                 bmi088->GyroOffset[2] += bmi088->Gyro[2];
             }
-
             // 记录数据极差
             if (i == 0)
             {
@@ -225,18 +228,17 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
             gNormDiff = gNormMax - gNormMin;
             for (uint8_t j = 0; j < 3; j++)
                 gyroDiff[j] = gyroMax[j] - gyroMin[j];
-            if (gNormDiff > 0.5f ||
+            if (gNormDiff > BMI088_GRAVITE_DIFF_LIMIT ||
                 gyroDiff[0] > 0.15f ||
                 gyroDiff[1] > 0.15f ||
                 gyroDiff[2] > 0.15f)
                 break;
             DWT_Delay(0.0005);
         }
-
         // 取平均值得到标定结果
-        bmi088->gNorm /= (float)CaliTimes;
+        bmi088->gNorm /= (float)cal_cnt;
         for (uint8_t i = 0; i < 3; i++)
-            bmi088->GyroOffset[i] /= (float)CaliTimes;
+            bmi088->GyroOffset[i] /= (float)cal_cnt;
 
         // 记录标定时IMU温度
         BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
@@ -246,15 +248,18 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
         bmi088->TempWhenCali = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
 
         caliCount++;
-    } while (gNormDiff > 0.5f ||
-             fabsf(bmi088->gNorm - 9.8f) > 0.5f ||
-             gyroDiff[0] > 0.15f ||
-             gyroDiff[1] > 0.15f ||
-             gyroDiff[2] > 0.15f ||
-             fabsf(bmi088->GyroOffset[0]) > 0.01f ||
-             fabsf(bmi088->GyroOffset[1]) > 0.01f ||
-             fabsf(bmi088->GyroOffset[2]) > 0.01f);
-
+    } while (
+            gNormDiff > BMI088_GRAVITE_DIFF_LIMIT || //测得的重力加速度极差（最大最小值的差）
+            fabsf(bmi088->gNorm - LOCAL_POS_GRAVITE_VAL) > LOCAL_GRAVITE_CMP_DIFF_LIMIT || //测得的重力加速度和当地重力加速度的偏差
+            //三轴陀螺仪极差
+            gyroDiff[0] > 0.15f ||
+            gyroDiff[1] > 0.15f ||
+            gyroDiff[2] > 0.15f ||
+            //零漂值限幅
+            fabsf(bmi088->GyroOffset[0]) >GTAVITE_OFFSET_LIMIT ||
+            fabsf(bmi088->GyroOffset[1]) >GTAVITE_OFFSET_LIMIT ||
+            fabsf(bmi088->GyroOffset[2]) >GTAVITE_OFFSET_LIMIT
+            );
     // 根据标定结果校准加速度计标度因数
     bmi088->AccelScale = 9.81f / bmi088->gNorm;
 }

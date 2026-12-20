@@ -22,7 +22,7 @@ typedef struct
     float shoot_temper_cal_speed;
 }speed_temp_cal_t;
 //弹速校准
-typedef struct 
+typedef struct
 {
     //最大，最小速度
     float min_speed;
@@ -35,7 +35,7 @@ typedef struct
     float Dec_vel;
     uint8_t speed_low_cnt;
 }bullet_speed_cal_t;
-typedef struct 
+typedef struct
 {
     //两个摩擦轮斜坡规划
     slope_t slope_friction;
@@ -68,4 +68,5 @@ extern void Shoot_Cal(shoot_handle_typedef *shoot_cal);
 extern void Shooot_State_up_Data(shoot_handle_typedef *shoot_state);
 extern void Temp_Cal_Init(speed_temp_cal_t *temp_cal);
 extern void Bullet_Speed_init(bullet_speed_cal_t *speed_init,float inc,float dec,float max_S,float min_S);
+extern void Shoot_Mechine_Send_Current(void);
 #endif

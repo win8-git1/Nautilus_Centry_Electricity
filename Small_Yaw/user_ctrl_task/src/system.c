@@ -1,6 +1,6 @@
 #include "system.h"
 #include "cmsis_os2.h"
-#include "bsp_transmit.h" 
+#include "bsp_transmit.h"
 #include "CAN_receive.h"
 #include "arm_math.h"
 #include "ins_task.h"
@@ -33,35 +33,34 @@ void Start_System_Task(void const * argument)
 	}
 	/* USER CODE END Start_System_Task */
 }
-//void Trigger_fire_updata(void)
-//{
-//	if(toe_is_error(VISION_TOE)==false && wust_vision_rx.appear==1 && small_yaw.gimbal_vision.VISION_STATE==ENEMY_FRONT && FOLD_GIMBAL_STATE.FOLD_STATE==UNFOLD)
-//	{
-//		#if VISIONN_SHOOT_BY_ELECTRICITY
-//		if(fabs(wust_vision_rx.yaw_total_target-INS.YawTotalAngle)<=0.2f)
-//		{
-//			
-//			Trigger_s.if_shoot_allow=true;
-//		}
-//		else
-//		{
-//			Trigger_s.if_shoot_allow=false;
-//		}
-//		#else
-//		if(wust_vision_rx.)
-//		{
-//		
-//		}
-//		#endif
-//	}
-//	else
-//	{
-//		Trigger_s.if_shoot_allow=false;
-//	}
-//}
+void Real_Time_State_Detect(fold_gimbal_t * fold_state)
+{
+	if(fabs(fold_motor_4310.POS-UNFOLD_ANGLE)< 0.15f)
+	{
+		fold_state->REAL_TIME_STATE=NOW_UNFOLD;
+	}
+	else if(fabs(fold_motor_4310.POS-FOLD_ANGLE)< 0.15f)
+	{
+		fold_state->REAL_TIME_STATE=NOW_FOLD;
+	}
+	else
+	{
+		fold_state->REAL_TIME_STATE=NOW_TEMP_STATE;
+	}
+	//
+	if (small_yaw.Fold_motor.p_set==FOLD_ANGLE)
+	{
+		fold_state->REAL_TIME_TARGET=TARGET_FOLD_ANGLE;
+	}
+	else if(small_yaw.Fold_motor.p_set==UNFOLD_ANGLE)
+	{
+		fold_state->REAL_TIME_TARGET=TARGET_UNFOLD_ANGLE;
+	}
+}
 //检测小yaw折叠状态
 void Small_Yaw_State_Detect(fold_gimbal_t * fold_state)
 {
+	Real_Time_State_Detect(fold_state);
 	switch(small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.Small_yaw_stste)
 	{
 		//失能时当前折叠电机是什么状态就保持原状态不变
@@ -92,6 +91,11 @@ void Small_Yaw_State_Detect(fold_gimbal_t * fold_state)
 			}
 			break;
 		}
+		case SMALL_YAW_LOCK:
+		{
+			Unfold_Detect(fold_state);
+			break;
+		}
 		default :
 		{
 			Disable_Gimbal_Detect(fold_state);
@@ -105,23 +109,27 @@ void Small_Yaw_State_Detect(fold_gimbal_t * fold_state)
 //展开
 void Unfold_Detect(fold_gimbal_t * fold_state)
 {
-	if(fabs(roll_motor_4310.POS-UNFOLD_ANGLE)< 0.15f)
+	if(fabs(fold_motor_4310.POS-UNFOLD_ANGLE)< 0.15f)
 	{
 		fold_state->FOLD_STATE=UNFOLD;
 		fold_state->yaw_if_back_mid=false;
+		fold_state->chassis_if_back_center=true;
+		fold_state->real_time_yaw_if_back_center=false;
 	}
 	else
 	{
 		fold_state->FOLD_STATE=UNFOLDING;
 		fold_state->yaw_if_back_mid=true;
+		fold_state->chassis_if_back_center=false;
 	}
 }
 void Reset_Over_Detect(fold_gimbal_t * fold_state)
 {
-	if(fabs(roll_motor_4310.POS-UNFOLD_ANGLE)< 0.15f)
+	if(fabs(fold_motor_4310.POS-UNFOLD_ANGLE)< 0.15f)
 	{
 		fold_state->FOLD_STATE=UNFOLD;
 		fold_state->yaw_if_back_mid=false;
+		fold_state->chassis_if_back_center=true;
 		fold_state->if_reset_over=true;
 	}
 	else
@@ -129,6 +137,7 @@ void Reset_Over_Detect(fold_gimbal_t * fold_state)
 		fold_state->FOLD_STATE=UNFOLDING;
 		fold_state->yaw_if_back_mid=true;
 		fold_state->if_reset_over=false;
+		fold_state->chassis_if_back_center=false;
 	}
 	if(fold_state->if_reset_over==true)
 	{
@@ -141,12 +150,29 @@ void Reset_Over_Detect(fold_gimbal_t * fold_state)
 }
 void Fold_Detect(fold_gimbal_t * fold_state)
 {
-	if(fabs(roll_motor_4310.POS-FOLD_ANGLE)< 0.15f)
+	//随时检测底盘是否回中，只要不回中就抬起来，允许误差角度按照实车辨识，防止的情况： 死时云台没用在槽中，同时pitch又到达目标限位
+	if(small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.chassis_if_back_center==true &&toe_is_error(BOARD_TO_BOARD_TOE)==false)
+	{
+		fold_state->chassis_if_back_center=true;
+	}
+	else
+	{
+		fold_state->chassis_if_back_center=false;
+	}
+	if(abs(yaw_motor_6020.ecd-YAW_FRONT_ECD)<2000)
+	{
+		fold_state->real_time_yaw_if_back_center=true;
+	}
+	else
+	{
+		fold_state->real_time_yaw_if_back_center=false;
+	}
+	//。
+	if(fabs(fold_motor_4310.POS-FOLD_ANGLE)< 0.15f && fold_state->chassis_if_back_center==true)
 	{
 		fold_state->FOLD_STATE=FOLD;
 		fold_state->yaw_if_back_mid=true;
 		fold_state->pitch_if_horizon=true;
-		fold_state->chassis_if_back_center=true;
 	}
 	else
 	{
@@ -160,22 +186,31 @@ void Fold_Detect(fold_gimbal_t * fold_state)
 		{
 		    fold_state->yaw_if_back_mid=false;
 		}
-		//判断pitch是否水平
-		if(fabs(INS.Pitch-PITCH_HORIZON_INS_VAL)<7.0f)
+
+		//判断pitch是否到位
+		if(fold_state->yaw_if_back_mid==true && fold_state->chassis_if_back_center==true)
 		{
+			if(fabs(pitch_motor_4310.POS-PITCH_FOLD_POS_VAL)<0.1f)
+			{
+				fold_state->pitch_if_fold=true;
+			}
+			else
+			{
+				fold_state->pitch_if_fold=false;
+			}
 			fold_state->pitch_if_horizon=true;
 		}
 		else
 		{
-			fold_state->pitch_if_horizon=false;
-		}
-		if(small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.chassis_if_back_center==true &&toe_is_error(BOARD_TO_BOARD_TOE)==false)
-		{
-			fold_state->chassis_if_back_center=true;
-		}
-		else
-		{
-			fold_state->chassis_if_back_center=false;
+			if(fabs(pitch_motor_4310.POS-PITCH_VERTICAL_POS_VAL)<0.1f)
+			{
+				fold_state->pitch_if_horizon=true;
+			}
+			else
+			{
+				fold_state->pitch_if_horizon=false;
+			}
+			fold_state->pitch_if_fold=false;
 		}
 	}
 	fold_state->if_reset_over=true;
@@ -216,10 +251,10 @@ void Folding_Over_Time_Detect(fold_gimbal_t * folding_time_out)
 	{
 		folding_time_out->folding_cnt=0;
 	}
-	//6秒后仍未折叠完成则重置
+	//超时后仍未折叠完成则重置
 	if(folding_time_out->if_reset_folding==false)
 	{
-		if(folding_time_out->folding_cnt>1500)
+		if(folding_time_out->folding_cnt>3000)
 		{
 			folding_time_out->if_reset_folding=true;
 		}
@@ -231,7 +266,7 @@ void Folding_Over_Time_Detect(fold_gimbal_t * folding_time_out)
 }
 void Disable_Gimbal_Detect(fold_gimbal_t * fold_state)
 {
-	if(fabs(roll_motor_4310.POS-FOLD_ANGLE)< 0.15f)
+	if(fabs(fold_motor_4310.POS-FOLD_ANGLE)< 0.15f)
 	{
 		fold_state->FOLD_STATE=FOLD;
 		fold_state->yaw_if_back_mid=true;
@@ -259,57 +294,14 @@ void Get_Small_Yaw_Base_Angle(Small_yaw_angle_t *Small_Yaw_Base_Angle)
 	{
 		Small_Yaw_Base_Angle->small_yaw_diff_angle+=360.0f;
 	}
-	
+
 	//得到大yaw在小yaw坐标系下的值，1：传给视觉，2：巡航时用该值加上小yaw值的增量累加即可得到目标小yaw
 	Small_Yaw_Base_Angle->big_yaw_val_in_small_yaw_system=INS.YawTotalAngle-Small_Yaw_Base_Angle->small_yaw_diff_angle;
 }
-//火控，由于拨弹盘在大yaw，个人感觉没有必要单独给trigger安排一个任务，直接在system里面进行火控判断
-void Vision_Fire_Conttrol(fire_control_t * fire_control)
-{
-	fire_control->now_diff_angle=wust_vision_rx.target_yaw-INS.Yaw;
-	if(fire_control->now_diff_angle>180.0f)
-	{
-		fire_control->now_diff_angle-=180.0f;
-	}
-	else if(fire_control->now_diff_angle<-180.0f)
-	{
-		fire_control->now_diff_angle+=180.0f;
-	}
-	//前面主相机识别到敌人 ，小yaw展开，视觉通信正常
-	if(wust_vision_rx.appear==1 && 
-	   FOLD_GIMBAL_STATE.FOLD_STATE==UNFOLD && 
-	   toe_is_error(VISION_TOE)==false&& 
-	   small_yaw.gimbal_vision.VISION_STATE==ENEMY_FRONT&& 
-	   small_Yaw_Rx_Message.mode_rx.AGV_MODE_T.TRIGGER_STATE==TRIGGER_VISION)
-	{
-		#if VISIONN_SHOOT_BY_ELECTRICITY
-		if(fabs(INS.YawTotalAngle-wust_vision_rx.yaw_total_target)<wust_vision_rx.enable_yaw_diff && (fabs(INS.Pitch-wust_vision_rx.target_pitch)<wust_vision_rx.enable_pitch_diff))
-		{
-			fire_control->if_vision_allow_fire=true;
-		}
-		else
-		{
-			fire_control->if_vision_allow_fire=false;
-		}
-		#else
-	    if(wust_vision_rx.fire_advice)
-		{
-			fire_control->if_vision_allow_fire=true;
-		}
-		else
-		{
-			fire_control->if_vision_allow_fire=false;
-		}
-		#endif
-    }
-	else
-	{
-		fire_control->if_vision_allow_fire=false;
-	}
-}
+
 //void LQR_Curve_fitting(fitting_data_t *fit_data)
 //{
-//	
+//
 //	//反馈的扭矩电流
 //	fit_data->dt=DWT_GetDeltaT(&fit_data->time_record);
 //	if (fit_data->dt != fit_data->dt || fit_data->dt <= 0.0f || fit_data->dt > 0.02f)
@@ -320,22 +312,21 @@ void Vision_Fire_Conttrol(fire_control_t * fire_control)
 //	fit_data->torque_yaw=motor_yaw.given_current/16384.0f*3.0f*TORQUE_CONST_6020;
 //		//first_order_filter_cali(&fitt_order,INS.Gyro[2]);//OLS_Derivative(&test_fit,fit_data->dt,fit_data->gryo_yaw);
 
-//	
+//
 //	first_order_filter_cali(&fitt_order,INS.Gyro[2]);//OLS_Derivative(&test_fit,fit_data->dt,fit_data->gryo_yaw);
 //	fit_data->gryo_yaw=fitt_order.out;
 //	fit_data->angel_yaw=INS.YawTotalAngle/180.0*PI;
 //	fit_data->accel_yaw=(fit_data->gryo_yaw-fit_data->last_yaw_gryo)/fit_data->dt;
 //	fit_data->last_yaw_gryo=fit_data->gryo_yaw;
-//	
+//
 //	first_order_filter_cali(&fit_order,fit_data->accel_yaw);//OLS_Derivative(&test_fit,fit_data->dt,fit_data->gryo_yaw);
 //	fit_data->accel_yaw=fit_order.out;
-//	
+//
 //	//fit_data->accel_yaw=
 //}
 
 void Trigger_Data_Updata(trigger_t *Trigger_S)
 {
-  //  trigger_vision_Switch(Trigger_S);
     Trigger_Jam_Detect(&trigger_detect);
 	//不符合当前模式为单发且没有触发卡弹
 	if(!(Trigger_S->TRIGGER_STATE==SINGAL_MODE && trigger_detect.if_need_back==false))
@@ -360,7 +351,6 @@ void Trigger_Jam_Detect(trigger_detect_t * trigger_det)
 }
 void Judge_If_Jam(trigger_detect_t * trigger_det)
 {
-	//速度
 	//不符合卡弹时实时更新当前时间
 	if((trigger_det->if_need_back==true) ||!(  (trigger_motor_2006.speed_rpm<JAM_SPEED_LIMIT   && trigger_motor_2006.speed_rpm >-JAM_SPEED_LIMIT)   &&  ((trigger_motor_2006.given_current>JAM_CURRENT)  || (trigger_motor_2006.given_current < -JAM_CURRENT))  ) )
 	{
@@ -393,7 +383,7 @@ void End_Back(trigger_detect_t * trigger_det)
 {
 	if(trigger_det->if_need_back==true)
 	{
-		if(abs(Trigger_s.back_ecd-trigger_motor_2006.total_ecd)<1000)
+		if(abs(Trigger_s.back_ecd-trigger_motor_2006.total_ecd)<1500)
 		{
 			trigger_det->if_need_back=false;
 		}
@@ -413,25 +403,6 @@ void End_Back(trigger_detect_t * trigger_det)
 		trigger_det->jaming_cnt=0;
 	}
 }
-
-void trigger_vision_Switch(trigger_t *Trigger_s)
-{
-//    if(toe_is_error(DBUS_TOE)==true || toe_is_error(NAVIGATION_TOE)==true)
-//    {
-//        Trigger_s->VISION_MODE=SHOOT_ARMER;
-//    }
-//    else
-//    {
-//        if(navigation_rx.if_will_activate_dafu==true)
-//        {
-//            Trigger_s->VISION_MODE=SHOOT_DAFU;
-//        }
-//        else
-//        {
-//            Trigger_s->VISION_MODE=SHOOT_ARMER;
-//        }
-//    }
-}
 /***/
 void Small_Yaw_LED_Waring(Warning_data_t *warninng)
 {
@@ -443,7 +414,7 @@ void Small_Yaw_LED_Waring(Warning_data_t *warninng)
 	{
 		warninng->if_board_to_board_off_line=true;
 	}
-	
+
 	if(toe_is_error(VISION_TOE)==false)
 	{
 		warninng->if_vision_off_line=false;
@@ -530,4 +501,28 @@ void Power_Enable(void)
 		HAL_GPIO_WritePin(Out1_24V_EN_GPIO_Port,Out1_24V_EN_Pin,GPIO_PIN_RESET);
 		HAL_GPIO_WritePin(Out2_24V_EN_GPIO_Port,Out2_24V_EN_Pin,GPIO_PIN_RESET);
 	}
+}
+#define GRAVITE_GAIN 1
+float YAW_Gravite_compensate(float roll_angle,float yaw_ecd)
+{
+	float roll_rad=0;
+	float yaw_rad=0;
+	roll_rad=roll_angle/180.0f*PI;
+	yaw_rad=(yaw_ecd-YAW_FRONT_ECD)/4096*PI;
+	if(yaw_rad>PI)
+	{
+		yaw_rad-=2*PI;
+	}
+	else if(yaw_rad< -PI)
+	{
+		yaw_rad+=2*PI;
+	}
+	float output=0;
+	output=GRAVITE_GAIN*arm_sin_f32(roll_rad)*arm_cos_f32(yaw_rad);
+	return output;
+}
+
+void Wait_Event_Complete()
+{
+
 }

@@ -3,8 +3,14 @@
 #include "main.h"
 #include "stdbool.h"
 #include "trigger.h"
+//折叠电机
 #define UNFOLD_ANGLE -1.5159f
 #define FOLD_ANGLE -0.8159f
+//pitch轴电机折叠时应处于的位置
+#define PITCH_FOLD_POS_VAL 1.1
+//pitch轴电机和yaw轴垂直时电机的编码器值
+#define PITCH_VERTICAL_POS_VAL 0
+//
 #define YAW_FRONT_ECD 2093
 #define JAM_TORQUE 5
 #define JAM_VEL_LIMIT 10
@@ -18,20 +24,19 @@
 
 #define JAM_SPEED_LIMIT 20
 #define JAM_CURRENT 7700
-#define PITCH_HORIZON_INS_VAL 0
-//typedef enum
-//{
-//    //折叠云台展开
-//    SMALL_YAW_UNFOLDING=0,
-//    SMALL_YAW_UNFOLD_COMPLETELY=1,
-//    //折叠云台收起
-//    SMALL_YAW_OFF_MID_POS=2,
-//    SMALL_YAW_IN_MID_POS=3,
-//    SMALL_YAW_FOLDING=4,
-//    SMALL_YAW_FOLD_COMPLETELY=5
-//}folding_unfolding_stste_t;
-//折叠云台状态切换
-typedef enum 
+//
+//
+#define K_THEAT_GAIN_CAR 30.0f;  // 打车角度反馈增益
+#define K_OMEGA_GAIN_CAR 1.20824629f;     //打车角速度反馈增益
+
+#define K_THEAT_GAIN_OUTPOST 30.0f;  // 打前哨角度反馈增益
+#define K_OMEGA_GAIN_OUTPOST 1.24730946f;     //打车角速度反馈增益
+#define K_ACC_FF_CAR 1.0f
+#define K_VEL_FF_CAR 1.8f
+//
+#define K_ACC_FF_OUTPOST 1.2f
+#define K_VEL_FF_OUTPOST 2.2f
+typedef enum
 {
     //当前云台展开
     UNFOLD=0,
@@ -42,8 +47,23 @@ typedef enum
     //小yaw执行展开任务
     UNFOLDING=3
 }fold_gimbal_state_t;
-typedef struct 
+typedef enum
 {
+	NOW_FOLD=0,
+	NOW_TEMP_STATE=1,
+	NOW_UNFOLD=2
+}REAL_TIME_FOLD_STATE_T;
+typedef enum
+{
+	TARGET_FOLD_ANGLE=0,
+	TARGET_UNFOLD_ANGLE=1
+}REAL_TIME_FOLD_TARGET_T;
+typedef struct
+{
+	//实时检测当前是否展开，只要不到位就是折叠
+	REAL_TIME_FOLD_STATE_T  REAL_TIME_STATE;
+	//
+	REAL_TIME_FOLD_TARGET_T REAL_TIME_TARGET;
 	//云台折叠状态
 	fold_gimbal_state_t  FOLD_STATE;
     fold_gimbal_state_t  LAST_FOLD_STATE;
@@ -61,11 +81,13 @@ typedef struct
 	//防止多次折叠失败
 	uint8_t fold_time;
 	bool yaw_if_back_mid;
+	bool real_time_yaw_if_back_center;
     bool pitch_if_horizon;
+	bool pitch_if_fold;
 	bool chassis_if_back_center;
 }fold_gimbal_t;
 
-typedef struct 
+typedef struct
 {
 	/* data */
 	//处理yaw编码器值，避免过零现象发生
@@ -76,12 +98,6 @@ typedef struct
     float big_yaw_val_in_small_yaw_system;
     int16_t small_yaw_front_ecd;
 }Small_yaw_angle_t;
-typedef struct
-{
-	//是否允许发弹
-	bool if_vision_allow_fire;
-	float now_diff_angle;
-}fire_control_t;
 typedef struct
 {
 	float yaw_tar_angle_now;
@@ -108,7 +124,7 @@ typedef struct
 	//三原色
 	uint8_t ws2812_red_number;
 	uint8_t ws2812_green_number;
-	uint8_t ws2812_blue_number;  
+	uint8_t ws2812_blue_number;
 	int8_t red_dir;
     int8_t green_dir;
 }ws2812_data_t;

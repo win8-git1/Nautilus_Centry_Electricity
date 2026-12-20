@@ -24,14 +24,14 @@
  * ________##_______####________####______________
  */
 /*
- *   佛曰:  
- *        写字楼里写字间，写字间里程序员；  
- *        程序人员写程序，又拿程序换酒钱。  
- *        酒醒只在网上坐，酒醉还来网下眠；  
- *        酒醉酒醒日复日，网上网下年复年。  
- *        但愿老死电脑间，不愿鞠躬老板前；  
- *        奔驰宝马贵者趣，公交自行程序员。  
- *        别人笑我忒疯癫，我笑自己命太贱；  
+ *   佛曰:
+ *        写字楼里写字间，写字间里程序员；
+ *        程序人员写程序，又拿程序换酒钱。
+ *        酒醒只在网上坐，酒醉还来网下眠；
+ *        酒醉酒醒日复日，网上网下年复年。
+ *        但愿老死电脑间，不愿鞠躬老板前；
+ *        奔驰宝马贵者趣，公交自行程序员。
+ *        别人笑我忒疯癫，我笑自己命太贱；
  *        不见满街漂亮妹，哪个归得程序员？
  */
 
@@ -52,7 +52,7 @@
 #include "freertos.h"
 
 #include "task.h"
-
+#include "BMI088_Drive_DMA.h"
 
 //#include "big_yaw_ctrl.h"
 /**
@@ -99,15 +99,14 @@ static void detect_init(void)
         CHASSIS_MOTOR_2_MAX_OFFLINE_FRAME_RATE, // chassis_motor2
         CHASSIS_MOTOR_3_MAX_OFFLINE_FRAME_RATE, // chassis_motor3
         CHASSIS_MOTOR_4_MAX_OFFLINE_FRAME_RATE, // chassis_motor4
-
-		CHASSIS_STEER_MOTOR_1_MAX_OFFLINE_FRAME_RATE  ,
-		CHASSIS_STEER_MOTOR_2_MAX_OFFLINE_FRAME_RATE    ,
-		CHASSIS_STEER_MOTOR_3_MAX_OFFLINE_FRAME_RATE    ,
-		CHASSIS_STEER_MOTOR_4_MAX_OFFLINE_FRAME_RATE    ,
+        CHASSIS_STEER_MOTOR_1_MAX_OFFLINE_FRAME_RATE  ,
+        CHASSIS_STEER_MOTOR_2_MAX_OFFLINE_FRAME_RATE    ,
+        CHASSIS_STEER_MOTOR_3_MAX_OFFLINE_FRAME_RATE    ,
+        CHASSIS_STEER_MOTOR_4_MAX_OFFLINE_FRAME_RATE    ,
 		//
-
         BIG_YAW_MAX_OFFLINE_FRAME_RATE,             // yaw
         NAVIGATION_MAX_OFFLINE_FRAME_RATE,           // 导航
+        IMU_MAX_OFFLINE_FRAME_RATE   //IMU
     };
     for (i = 0; i < ERROR_LIST_LENGHT; i++)
     {
@@ -119,8 +118,7 @@ static void detect_init(void)
         toe_offline[i].toe_connect_soft_restart_f = NULL;
     }
 
-    //toe_offline[VISION_TOE].toe_offline_data_handle_f = vision_offline_data_handle;
-  //toe_offline[DBUS_TOE].toe_offline_data_handle_f = &RC_offline_handle;
+    toe_offline[IMU_TOE].toe_offline_data_handle_f = IMU_Offline_Hnedle;
     // toe_offline[DBUS_TOE].toe_unable_f = slove_RC_lost;
    // toe_offline[DBUS_TOE].toe_connect_soft_restart_f = &RC_connect_soft_restart;
 }
