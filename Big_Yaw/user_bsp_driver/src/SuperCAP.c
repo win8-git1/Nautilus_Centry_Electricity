@@ -1,6 +1,6 @@
 #include "SuperCAP.h"
 #include "cmsis_os2.h"
-#include "INS_task.h"
+#include "ins_task.h"
 #include "referee.h"
 #include "power_control.h"
 SuperCAp_t SuperCAP ;
@@ -173,4 +173,3 @@ float PID_cap_calc(pid_cap_t *pid, float ref, float set)
     }
     return pid->out;
 }
-

@@ -11,7 +11,7 @@
 #include "detect.h"
 #include "bsp_transmit.h"
 #include "referee.h"
-#include "CAN_receive.h"
+#include "Can_Receive.h"
 location_t location =
  {
         .Sx = 0,

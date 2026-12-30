@@ -50,8 +50,8 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
     #if STEER_CHASSIS
 	for(int i=0;i<4;i++)
 	{
-		Power->steer_motor_consumption[i]= MOTOR_6020_KP *Chassis.steer_current[i] * steer_motor_6020[i].speed_rpm +
-		                                   MOTOR_6020_KT *Chassis.steer_current[i] * Chassis.steer_current[i]+
+		Power->steer_motor_consumption[i]= MOTOR_6020_KP *Chassis.steer_data[i].steer_current * steer_motor_6020[i].speed_rpm +
+		                                   MOTOR_6020_KT *Chassis.steer_data[i].steer_current * Chassis.steer_data[i].steer_current+
 		                                   MOTOR_6020_KV * steer_motor_6020[i].speed_rpm * steer_motor_6020[i].speed_rpm+
 		                                   MOTOR_6020_CONSTANT;
 		if(Power->steer_motor_consumption[i]<0)
@@ -76,16 +76,16 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 			Power->a= MOTOR_6020_KT;
 			if(Power->delta_steer>0)
 			{
-				if(Chassis.steer_current[i]>=0)
+				if(Chassis.steer_data[i].steer_current>=0)
 				{
 					float temp_current = (-Power->b + sqrtf(Power->b * Power->b - 4 * Power->a * Power->c ))/(2 * Power->a);
 					if(temp_current > 16000)
 					{
-						Chassis.steer_current[i] = 16000;
+						Chassis.steer_data[i].steer_current = 16000;
 					}
 					else
 					{
-						Chassis.steer_current[i] = temp_current;
+						Chassis.steer_data[i].steer_current = temp_current;
 					}
 				}
 				else
@@ -93,11 +93,11 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 					float temp_current = (-Power->b - sqrtf(Power->b * Power->b - 4 * Power->a * Power->c ))/(2 * Power->a);
 					if(temp_current < -16000)
 					{
-						Chassis.steer_current[i] = -16000;
+						Chassis.steer_data[i].steer_current = -16000;
 					}
 					else
 					{
-						Chassis.steer_current[i] = temp_current;
+						Chassis.steer_data[i].steer_current = temp_current;
 					}
 				}
 			}
@@ -117,8 +117,8 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 	}
 	for(int i=0;i<4;i++)
 	{
-		Power->speed_motor_consumption[i]= MOTOR_3508_KP * Chassis.speed_current[i]* speed_motor_3508[i].speed_rpm +
-		                                   MOTOR_3508_KT * Chassis.speed_current[i]* Chassis.speed_current[i]+
+		Power->speed_motor_consumption[i]= MOTOR_3508_KP * Chassis.wheel_data[i].speed_current* speed_motor_3508[i].speed_rpm +
+		                                   MOTOR_3508_KT * Chassis.wheel_data[i].speed_current* Chassis.wheel_data[i].speed_current+
 		                                   MOTOR_3508_KV * speed_motor_3508[i].speed_rpm * speed_motor_3508[i].speed_rpm+
 		                                   MOTOR_3508_CONSTANT;
 		if(Power->speed_motor_consumption[i]<0)
@@ -149,17 +149,17 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 			//保证有实数根
 			if(Power->delta_speed>0)
 			{
-				if(Chassis.speed_current[i]>=0)
+				if(Chassis.wheel_data[i].speed_current>=0)
 				{
 					float temp_current = (-Power->b + sqrtf(Power->delta_speed))/(2 * Power->a);
 
 					if(temp_current >16000)
 					{
-						Chassis.speed_current[i] = 16000;
+						Chassis.wheel_data[i].speed_current = 16000;
 					}
 					else
 					{
-						Chassis.speed_current[i] = temp_current;
+						Chassis.wheel_data[i].speed_current = temp_current;
 					}
 				}
 				else
@@ -167,11 +167,11 @@ void Chassis_Power_Limit(chassis_power_limit_t *Power)
 					float temp_current = (-Power->b - sqrtf(Power->delta_speed))/(2 * Power->a);
 					if(temp_current < -16000)
 					{
-						Chassis.speed_current[i] = -16000;
+						Chassis.wheel_data[i].speed_current = -16000;
 					}
 					else
 					{
-						Chassis.speed_current[i] = temp_current;
+						Chassis.wheel_data[i].speed_current = temp_current;
 					}
 				}
 		    }
@@ -247,9 +247,9 @@ void chassis_power_limit_set(void)
     chassis_max_power_t=chassis_max_power;
     // for(int i = 0;i < 4;i++)
     // {
-    //     initial_steer_power[i]= motor_6020_kp*AGV_steer_motor[i].speed_rpm*Chassis.steer_current[i]
+    //     initial_steer_power[i]= motor_6020_kp*AGV_steer_motor[i].speed_rpm*Chassis.steer_data[i].steer_current
     //                         +motor_6020_kw*AGV_steer_motor[i].speed_rpm*AGV_steer_motor[i].speed_rpm
-    //                         +motor_6020_ki*Chassis.steer_current[i]*Chassis.steer_current[i]+motor_6020_constant;
+    //                         +motor_6020_ki*Chassis.steer_data[i].steer_current*Chassis.steer_data[i].steer_current+motor_6020_constant;
 
     // if(initial_steer_power<0)
     // {
@@ -282,25 +282,25 @@ void chassis_power_limit_set(void)
     //     fp32 b = motor_6020_kp * AGV_steer_motor[i].speed_rpm;
     //     fp32 c = motor_6020_kw * AGV_steer_motor[i].speed_rpm * AGV_steer_motor[i].speed_rpm - scaled_give_power[i] + motor_6020_constant;
 
-    //     if (Chassis.steer_current[i] > 0) // Selection of the calculation formula according to the direction of the original moment
+    //     if (Chassis.steer_data[i].steer_current > 0) // Selection of the calculation formula according to the direction of the original moment
     //     {
     //         fp32 temp = (-b + sqrt(b * b - 4 * motor_6020_ki * c)) / (2 * motor_6020_ki);
     //         if (temp > 16000)
     //         {
-    //             Chassis.steer_current[i] = 16000;//max_current_out 16384
+    //             Chassis.steer_data[i].steer_current = 16000;//max_current_out 16384
     //         }
     //         else
-    //             Chassis.steer_current[i] = temp;
+    //             Chassis.steer_data[i].steer_current = temp;
     //     }
     //     else
     //     {
     //         fp32 temp = (-b - sqrt(b * b - 4 * motor_6020_ki * c)) / (2 * motor_6020_ki);
     //         if (temp < -16000)
     //         {
-    //             Chassis.steer_current[i] = -16000;
+    //             Chassis.steer_data[i].steer_current = -16000;
     //         }
     //         else
-    //             Chassis.steer_current[i] = temp;
+    //             Chassis.steer_data[i].steer_current = temp;
     //     }
     // }
 		//}
@@ -316,9 +316,9 @@ void chassis_power_limit_set(void)
     }
 	for(int i = 0;i < 4;i++)
 	{
-		initial_give_power[i] =  Chassis.speed_current[i]* motor_3508_kp * speed_motor_3508[i].speed_rpm +
+		initial_give_power[i] =  Chassis.wheel_data[i].speed_current* motor_3508_kp * speed_motor_3508[i].speed_rpm +
 										motor_3508_kw * speed_motor_3508[i].speed_rpm * speed_motor_3508[i].speed_rpm +
-										motor_3508_ki * Chassis.speed_current[i] * Chassis.speed_current[i]+ motor_3508_constant;
+										motor_3508_ki * Chassis.wheel_data[i].speed_current * Chassis.wheel_data[i].speed_current+ motor_3508_constant;
 	    if(initial_give_power[i] < 0) // negative power not included (transitory)
 		{
 		  continue;
@@ -339,16 +339,16 @@ void chassis_power_limit_set(void)
             fp32 b = motor_3508_kp * speed_motor_3508[i].speed_rpm;
             fp32 c = motor_3508_kw * speed_motor_3508[i].speed_rpm * speed_motor_3508[i].speed_rpm - scaled_give_power[i] + motor_3508_constant;
 
-            if (Chassis.speed_current[i] > 0) // Selection of the calculation formula according to the direction of the original moment
+            if (Chassis.wheel_data[i].speed_current > 0) // Selection of the calculation formula according to the direction of the original moment
             {
                 fp32 temp = (-b + sqrt(b * b - 4 * motor_3508_ki * c)) / (2 * motor_3508_ki);
                 if (temp > 16000)
                 {
-                    Chassis.speed_current[i] = 16000;//max_current_out 16384
+                    Chassis.wheel_data[i].speed_current = 16000;//max_current_out 16384
                 }
                 else
                 {
-                    Chassis.speed_current[i] = temp;
+                    Chassis.wheel_data[i].speed_current = temp;
                 }
             }
             else
@@ -356,11 +356,11 @@ void chassis_power_limit_set(void)
                 fp32 temp = (-b - sqrt(b * b - 4 * motor_3508_ki * c)) / (2 * motor_3508_ki);
                 if (temp < -16000)
                 {
-                    Chassis.speed_current[i] = -16000;
+                    Chassis.wheel_data[i].speed_current = -16000;
                 }
                 else
                 {
-                    Chassis.speed_current[i] = temp;
+                    Chassis.wheel_data[i].speed_current = temp;
                 }
             }
         }

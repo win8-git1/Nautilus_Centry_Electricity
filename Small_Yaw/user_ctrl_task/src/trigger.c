@@ -44,6 +44,7 @@ void Start_Trigger_Task(void const * argument)
 	    trigger_calculate(&Trigger_s);
 		#else
 		#endif
+		rapid_calculate(&Trigger_s);
 		osDelay(3);
     }
 }
@@ -325,6 +326,7 @@ void rapid_calculate(trigger_t *Trigger_S)
 {
 	Trigger_S->idle_mode.idle_record_ecd=trigger_motor_2006.total_ecd;
 	Trigger_S->rapid_mode.rapid_tar_speed=Trigger_S->rapid_mode.shoot_freq * trig_1fps_speed;
+	//Trigger_S->rapid_mode.rapid_tar_speed
 	Trigger_S->current_send=my_pid_alg(&torrent_mode_v_a,trigger_motor_2006.speed_rpm,Trigger_S->rapid_mode.rapid_tar_speed);
     Trigger_S->back_record_ecd=trigger_motor_2006.total_ecd;
 	Trigger_S->singal_mode.singal_record_ecd=trigger_motor_2006.total_ecd;
@@ -390,7 +392,7 @@ void triggr_init(trigger_t *Trigger_S)
 	memset(Trigger_S,0,sizeof(*Trigger_S));
 	my_pid_init(&singal_mode_x_v,0.1,0.05,0,0,3500);
 	my_pid_init(&singal_mode_v_a,14,0.05,0,100,9900);
-	my_pid_init(&torrent_mode_v_a,14,0.05,0,100,9900);
+	my_pid_init(&torrent_mode_v_a,14,0,0,100,8000);
 	my_pid_init(&idle_mode_x_v,0.1,0.05,0,0,3500);
 	my_pid_init(&idle_mode_v_a,3,0,0,100,9900);
 	my_pid_init(&back_pos_circle,0.1,0.05,0,0,3500);

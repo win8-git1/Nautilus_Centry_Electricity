@@ -1,8 +1,8 @@
 /*
  * @Author: 赵立祥
  * @Date: 2026-11-10 17:54:51
- * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
- * @LastEditTime: 2026-12-06 11:31:14
+ * @LastEditors: zlaolixiang 1637938206@qq.com
+ * @LastEditTime: 2026-12-28 17:09:34
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: Do not edit
@@ -12,24 +12,19 @@
 #include "main.h"
 #include  "stdbool.h"
 #include "chassis_odom.h"
-//车轮半径（m）
-#define WHEEL_RADIUS  0.06f
-//轮速减速比
-#define REDUTION_RATIO (3591.0f/187.0f)
 
 
-/* 大yaw关节角速度标定：
- * 本板 IMU 装在大yaw上，INS.Gyro[Z] 是大yaw绝对角速度
- * （底盘自转 + 大yaw关节转动），需要减去关节角速度
- * chassis_rotate_w = INS.Gyro[Z] - 大yaw关节角速度
- * BIG_YAW_JOINT_W_DIR   : 4310角速度正方向与底盘+z的符号，反向填 -1.0f
- * BIG_YAW_JOINT_W_RATIO : 4310到大yaw的传动比，直驱填 1.0f
- */
-#define BIG_YAW_JOINT_W_DIR    (1.0f)
-#define BIG_YAW_JOINT_W_RATIO  (1.0f)
+#define CHASSIS_ODOM_STEER_SPEED_PENALTY 0.005f   // 舵速降权系数，舵转动时属于转向瞬态，软降权不硬剔除
+#define CHASSIS_ODOM_STEER_ERR_PENALTY 0.02f      // 舵角跟踪滞后降权系数
+//XY轴安装偏移，暂定2.5cm
+#define IMU_MECHINE_OFFEST_X 0.0025
+#define IMU_MECHINE_OFFEST_Y 0.0025
 //底盘轮速计直接观测值
 typedef struct
 {
+	float steer_angle_err_in_ecd[4];
+	float steer_angle_err_in_angle[4];
+	float steer_angle_speed[4];
 	//底盘舵向差角
 	float chassis_sterr_diff_angle[4];
 	float chassis_steer_diff_angle_in_rad[4];
@@ -38,7 +33,7 @@ typedef struct
 	//底盘轮向电机转子转速
 	int16_t chassis_motor_speed_rpm[4];
 	//底盘轮向电机线速度
-	float chassis_wheel_liner_speed_in_rad[4];
+	float chassis_wheel_liner_speed_in_ms[4];
 	//底盘相对大yaw的转速
 	float chassis_relative_w;
 	//底盘相对地面的绝对转速
@@ -47,6 +42,9 @@ typedef struct
 	float big_yaw_accel_x_raw;
 	float big_yaw_accel_y_raw;
 	float big_yaw_w_raw;
+	//xy轴向心加速度
+	float accel_centr_x;
+	float accel_centr_y;
 	//
 	float big_yaw_w_filtered;
 	//经过坐标系转换去除重力后的实际加速度
@@ -168,6 +166,7 @@ typedef struct
 	uint32_t back_time;
 	uint32_t back_cnt;
 }chassis_angle_judge;
+float Odom_Wheel_Weight(float steer_speed,float err_angle);
 void User_Key_Call_Bcak();
 void Update_Can_Queue_Debug(void);
 extern void chassis_Detect(chassis_angle_judge * angle_judge);
@@ -181,4 +180,5 @@ extern chassis_angle_judge angle_judge;
 extern void Get_Chassis_Measure_data(measure_direction_t *mea_raw_data);
 extern void Wait_Ins_Task_Init(void);
 extern void Power_Enable(void);
+extern float my_fabsf(float x);
 #endif

@@ -4,15 +4,17 @@ set(CMAKE_SYSTEM_PROCESSOR          arm)
 set(CMAKE_C_COMPILER_ID Clang)
 set(CMAKE_CXX_COMPILER_ID Clang)
 
-# Some default llvm settings
-set(TOOLCHAIN_PREFIX                starm-)
-
-set(CMAKE_C_COMPILER                ${TOOLCHAIN_PREFIX}clang)
+set(CMAKE_C_COMPILER                clang)
 set(CMAKE_ASM_COMPILER              ${CMAKE_C_COMPILER})
-set(CMAKE_CXX_COMPILER              ${TOOLCHAIN_PREFIX}clang++)
-set(CMAKE_LINKER                    ${TOOLCHAIN_PREFIX}clang)
-set(CMAKE_OBJCOPY                   ${TOOLCHAIN_PREFIX}objcopy)
-set(CMAKE_SIZE                      ${TOOLCHAIN_PREFIX}size)
+set(CMAKE_CXX_COMPILER              clang++)
+set(CMAKE_LINKER                    clang)
+
+set(CMAKE_OBJCOPY                   llvm-objcopy)
+set(CMAKE_SIZE                      llvm-size)
+#默认走x86_64linux架构，要指定目标计算机的架构
+set(CMAKE_C_COMPILER_TARGET thumbv7em-none-eabihf)
+set(CMAKE_CXX_COMPILER_TARGET thumbv7em-none-eabihf)
+set(CMAKE_ASM_COMPILER_TARGET thumbv7em-none-eabihf)
 
 set(CMAKE_EXECUTABLE_SUFFIX_ASM     ".elf")
 set(CMAKE_EXECUTABLE_SUFFIX_C       ".elf")
@@ -20,21 +22,9 @@ set(CMAKE_EXECUTABLE_SUFFIX_CXX     ".elf")
 
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
-# STARM_TOOLCHAIN_CONFIG allows you to choose the toolchain configuration.
-# Possible values are:
-#  "STARM_HYBRID"   : Hybrid configuration using starm-clang Assemler and Compiler and GNU Linker
-#  "STARM_NEWLIB"   : starm-clang toolchain with NEWLIB C library
-#  "STARM_PICOLIBC" : starm-clang toolchain with PICOLIBC C library
-set(STARM_TOOLCHAIN_CONFIG "STARM_PICOLIBC")
-
-if(STARM_TOOLCHAIN_CONFIG STREQUAL "STARM_HYBRID")
-  set(TOOLCHAIN_MULTILIBS "--multi-lib-config=\"$ENV{CLANG_GCC_CMSIS_COMPILER}/multilib.gnu_tools_for_stm32.yaml\" --gcc-toolchain=\"$ENV{GCC_TOOLCHAIN_ROOT}/..\"")
-elseif (STARM_TOOLCHAIN_CONFIG STREQUAL "STARM_NEWLIB")
-  set(TOOLCHAIN_MULTILIBS "--config=newlib.cfg")
-endif()
-
 # MCU specific flags
-set(TARGET_FLAGS "-mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard ${TOOLCHAIN_MULTILIBS}")
+#指定芯片型号
+set(TARGET_FLAGS "-mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard")
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${TARGET_FLAGS}")
 set(CMAKE_ASM_FLAGS "${CMAKE_C_FLAGS} -x assembler-with-cpp -MP")

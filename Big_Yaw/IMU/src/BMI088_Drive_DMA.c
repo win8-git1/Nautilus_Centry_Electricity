@@ -386,10 +386,13 @@ void bmi088_DMA_Errr_Handle(SPI_HandleTypeDef *hspi)
 {
 
 }
+int if_reset=0;
 void IMU_Offline_Hnedle(void)
 {
+    if_reset++;
     BMI088_GYRO_NS_L();
     SCB_CleanDCache_by_Addr((uint8_t*)gyro_dma_tx_buf, SPI_DMA_GYRO_LENGHT);
     SPI_DMA_enable(&hspi2,gyro_dma_tx_buf,gyro_dma_rx_buf, SPI_DMA_GYRO_LENGHT);
     imu_start_dma_flag=1;
+    communication_frame_rate_update(IMU_TOE);
 }

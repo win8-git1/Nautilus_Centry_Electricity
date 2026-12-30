@@ -49,7 +49,7 @@
 
 #include "stdio.h"
 
-#include "freertos.h"
+#include "FreeRTOS.h"
 
 #include "task.h"
 #include "BMI088_Drive_DMA.h"
@@ -204,4 +204,3 @@ void communication_frame_rate_update(uint8_t toe)
 {
     toe_offline[toe].offline_frame_rate = 0;
 }
-
