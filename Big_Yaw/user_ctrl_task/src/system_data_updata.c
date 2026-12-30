@@ -2,19 +2,17 @@
 #include "system_data_updata.h"
 #include "bsp_dwt.h"
 #include "arm_math.h"
-#include "Can_RECEIVE.H"
+#include "Can_Receive.h"
 #include "ins_task.h"
 #include "navigation.h"
 #include "cmsis_os.h"
 #include "detect.h"
 #include "Big_Yaw.h"
 #include "kalman.h"
-#include "Can_Receive.h"
 #include "ws2812.h"
 #include "chassis_ctrl.h"
-#include "freertos.h"
+#include "FreeRTOS.h"
 #include "tim.h"
-#include "arm_math.h"
 int if_open=0;
 int val_test=0;
 int dir_steer=1;
@@ -50,19 +48,19 @@ volatile uint32_t dbg_can1_tx_free, dbg_can2_tx_free, dbg_can3_tx_free;
   */
 void Power_Enable(void)
 {
-	if (toe_is_error(DBUS_TOE)==false)
-	{
+	// if (toe_is_error(DBUS_TOE)==false)
+	// {
 		/* code */
 		HAL_GPIO_WritePin(En_Power_5V_GPIO_Port,En_Power_5V_Pin,GPIO_PIN_SET);
 		HAL_GPIO_WritePin(Out1_24V_EN_GPIO_Port,Out1_24V_EN_Pin,GPIO_PIN_SET);
 		HAL_GPIO_WritePin(Out2_24V_EN_GPIO_Port,Out2_24V_EN_Pin,GPIO_PIN_SET);
-	}
-	else
-	{
-		HAL_GPIO_WritePin(En_Power_5V_GPIO_Port,En_Power_5V_Pin,GPIO_PIN_RESET);
-		HAL_GPIO_WritePin(Out1_24V_EN_GPIO_Port,Out1_24V_EN_Pin,GPIO_PIN_RESET);
-		HAL_GPIO_WritePin(Out2_24V_EN_GPIO_Port,Out2_24V_EN_Pin,GPIO_PIN_RESET);
-	}
+	// }
+	// else
+	// {
+	// 	HAL_GPIO_WritePin(En_Power_5V_GPIO_Port,En_Power_5V_Pin,GPIO_PIN_RESET);
+	// 	HAL_GPIO_WritePin(Out1_24V_EN_GPIO_Port,Out1_24V_EN_Pin,GPIO_PIN_RESET);
+	// 	HAL_GPIO_WritePin(Out2_24V_EN_GPIO_Port,Out2_24V_EN_Pin,GPIO_PIN_RESET);
+	// }
 }
 void Update_Can_Queue_Debug(void)
 {
@@ -83,9 +81,14 @@ void Chassis_Speed_Init(chassis_speed_get_t *ord_init)
 void Chassis_Speed_Up_Data(chassis_speed_get_t *chassis_speed)
 {
 	Get_Chassis_Measure_data(&chassis_speed->mea_raw_data);
+	//更新当前四个轮子置信度权重
+	for(uint8_t i=0;i<4;i++)
+	{
+		chassis_speed->odom.ctx.wheel[i].confidence_level_weight=Odom_Wheel_Weight(chassis_speed->mea_raw_data.steer_angle_speed[i],																	   chassis_speed->mea_raw_data.steer_angle_err_in_angle[i]);
+	}
 	Chassis_Odom_Update(
 		               &chassis_speed->odom,
-						chassis_speed->mea_raw_data.chassis_wheel_liner_speed_in_rad,
+						chassis_speed->mea_raw_data.chassis_wheel_liner_speed_in_ms,
 						chassis_speed->mea_raw_data.chassis_steer_diff_angle_in_rad,
 						chassis_speed->mea_raw_data.big_yaw_accel_except_gravity_x,
 						chassis_speed->mea_raw_data.big_yaw_accel_except_gravity_y,
@@ -95,32 +98,30 @@ void Chassis_Speed_Up_Data(chassis_speed_get_t *chassis_speed)
 						chassis_speed->mea_raw_data.run_period
 					);
 	//底盘原始速度（底盘自身坐标系）
-	chassis_speed->ultimate_date.raw_chassis_v_x=chassis_speed->odom.wheel_v[0];
-	chassis_speed->ultimate_date.raw_chassis_v_y=chassis_speed->odom.wheel_v[1];
+	chassis_speed->ultimate_date.raw_chassis_v_x=chassis_speed->odom.ctx.chassis_v_x_estimate;
+	chassis_speed->ultimate_date.raw_chassis_v_y=chassis_speed->odom.ctx.chassis_v_y_estimate;
 	// chassis_speed->actual_chassis_v_z=0.0f;
 	// chassis_speed->actual_chassis_w_z=INS.Gyro[Z];
 	// /* 四轮轮速解算的底盘自转角速度 */
-	 chassis_speed->ultimate_date.raw_chassis_w_by_wheel = chassis_speed->odom.wheel_w ;
+	 chassis_speed->ultimate_date.raw_chassis_w_by_wheel = chassis_speed->odom.ctx.w_est_by_wheel;
 
 	//融合后的车体速度（底盘坐标系）
-	chassis_speed->ultimate_date.fused_chassis_v_x=chassis_speed->odom.v[0];
-	chassis_speed->ultimate_date.fused_chassis_v_y=chassis_speed->odom.v[1];
+	chassis_speed->ultimate_date.fused_chassis_v_x=chassis_speed->odom.kf.v_out[0];
+	chassis_speed->ultimate_date.fused_chassis_v_y=chassis_speed->odom.kf.v_out[1];
 	//融合后的底盘自转角速度（陀螺+轮速）
-	chassis_speed->ultimate_date.fused_chassis_rotate_w=chassis_speed->odom.w;
+	chassis_speed->ultimate_date.fused_chassis_rotate_w=chassis_speed->odom.ctx.w_est_mix;
 
 	//融合后的车体加速度（底盘坐标系，已低通）
-	chassis_speed->ultimate_date.imu_accel_chassis_x=chassis_speed->odom.imu_acc_chassis[0];
-	chassis_speed->ultimate_date.imu_accel_chassis_y=chassis_speed->odom.imu_acc_chassis[1];
+	chassis_speed->ultimate_date.imu_accel_chassis_x=chassis_speed->odom.imu_est.imu_acc_chassis[X_AXIS];
+	chassis_speed->ultimate_date.imu_accel_chassis_y=chassis_speed->odom.imu_est.imu_acc_chassis[Y_AXIS];
 
 	//打滑状态
-	chassis_speed->ultimate_date.chassis_slip=chassis_speed->odom.slip;
-	chassis_speed->ultimate_date.slip_ratio=chassis_speed->odom.slip_ratio;
+	chassis_speed->ultimate_date.chassis_slip=chassis_speed->odom.slip_judge.slip;
+	chassis_speed->ultimate_date.slip_ratio=chassis_speed->odom.slip_judge.slip_ratio;
 	for(int i=0;i<4;i++)
 	{
-		chassis_speed->ultimate_date.wheel_slip[i]=chassis_speed->odom.wheel_slip[i];
+		chassis_speed->ultimate_date.wheel_slip[i]=chassis_speed->odom.slip_judge.wheel_slip[i];
 	}
-
-
 	chassis_speed->ultimate_date.raw_gimbal_v_x =
 	     chassis_speed->ultimate_date.raw_chassis_v_x * arm_cos_f32(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad)
 	    -chassis_speed->ultimate_date.raw_chassis_v_y * arm_sin_f32(chassis_speed->mea_raw_data.big_yaw_diff_angle_in_rad);
@@ -242,7 +243,7 @@ void Big_Yaw_LED_Waring(warn_data_t *warninng)
 		warninng->if_nav_off_line=true;
 	}
 	warninng->if_motor_off_line=false;
-	for(uint8_t j=CHASSIS_MOTOR1_TOE;j<NAVIGATION_TOE;j++)
+	for(uint8_t j=CHASSIS_MOTOR1_TOE;j<BIG_YAW_GIMBAL_MOTOR_TOE;j++)
 	{
 		if(toe_is_error(j)==true && warninng->if_motor_off_line== false)
 		{
@@ -326,7 +327,8 @@ void Get_Chassis_Measure_data(measure_direction_t *mea_raw_data)
 		mea_raw_data->run_period=0.001f;
 	}
 	//获取大yaw相对于底盘的差角
-	mea_raw_data->big_yaw_diff_angle_in_rad=yaw_motor_4310.POS-BIG_YAW_FRONT_POS;
+	//mea_raw_data->big_yaw_diff_angle_in_rad=yaw_motor_4310.POS-BIG_YAW_FRONT_POS;
+	mea_raw_data->big_yaw_diff_angle_in_rad=0;
 	if(mea_raw_data->big_yaw_diff_angle_in_rad>PI)
 	{
 		mea_raw_data->big_yaw_diff_angle_in_rad-=2*PI;
@@ -336,24 +338,42 @@ void Get_Chassis_Measure_data(measure_direction_t *mea_raw_data)
 		mea_raw_data->big_yaw_diff_angle_in_rad+=2*PI;
 	}
 	//大yaw坐标系下的原始速度
-	mea_raw_data->big_yaw_accel_x_raw=INS.Accel[X];
-	mea_raw_data->big_yaw_accel_y_raw=INS.Accel[Y];
-	mea_raw_data->big_yaw_w_raw=INS.Gyro[Z];
-	//此处可对角速度加一个低通滤波
+	mea_raw_data->big_yaw_w_raw=(INS.Gyro[Z]-BMI088.GyroOffset[Z]);
+	if(mea_raw_data->big_yaw_w_raw<0.1)
+	{
+		mea_raw_data->big_yaw_w_raw=0;
+	}
+	//去除安装向心加速度
+	mea_raw_data->accel_centr_x=(mea_raw_data->big_yaw_w_raw*mea_raw_data->big_yaw_w_raw)*IMU_MECHINE_OFFEST_X;
+	mea_raw_data->accel_centr_y=(mea_raw_data->big_yaw_w_raw*mea_raw_data->big_yaw_w_raw)*IMU_MECHINE_OFFEST_Y;
 	//
+	mea_raw_data->big_yaw_accel_x_raw=(INS.Accel[X]-mea_raw_data->accel_centr_x);
+	mea_raw_data->big_yaw_accel_y_raw=(INS.Accel[Y]-mea_raw_data->accel_centr_y);
+	//此处可对角速度加一个低通滤波
 	for(int i=0;i<4;i++)
 	{
+		mea_raw_data->steer_angle_speed[i]=steer_motor_6020[i].speed_rpm;
+		mea_raw_data->steer_angle_err_in_ecd[i]=Chassis.steer_data[i].steer_tar_ecd-steer_motor_6020[i].ecd;
+		if(mea_raw_data->steer_angle_err_in_ecd[i]>4096.0f)
+		{
+			mea_raw_data->steer_angle_err_in_ecd[i]-=8191.0f;
+		}
+		else if(mea_raw_data->steer_angle_err_in_ecd[i]<-4096.0f)
+		{
+			mea_raw_data->steer_angle_err_in_ecd[i]+=8191.0f;
+		}
+		mea_raw_data->steer_angle_err_in_angle[i]=(mea_raw_data->steer_angle_err_in_ecd[i]/8191.0f*360.0f);
 		///转速
 		mea_raw_data->chassis_motor_speed_rpm[i]=speed_motor_3508[i].speed_rpm;
-		mea_raw_data->chassis_wheel_liner_speed_in_rad[i]=mea_raw_data->chassis_motor_speed_rpm[i]*(2*PI*WHEEL_RADIUS)/(60.0f* REDUTION_RATIO);
-		mea_raw_data->chassis_sterr_diff_angle[i]=steer_motor_6020[i].ecd-mea_raw_data->steer_init_ecd[i];
+		mea_raw_data->chassis_wheel_liner_speed_in_ms[i]=((float)mea_raw_data->chassis_motor_speed_rpm[i])*(2*PI*WHEEL_RADIUS)/(60.0f*REDUCE_RATE);
+		mea_raw_data->chassis_sterr_diff_angle[i]=-(steer_motor_6020[i].ecd-mea_raw_data->steer_init_ecd[i]);
 		if(mea_raw_data->chassis_sterr_diff_angle[i]>4096.0f)
 		{
-			mea_raw_data->chassis_sterr_diff_angle[i]-=8192.0f;
+			mea_raw_data->chassis_sterr_diff_angle[i]-=8191.0f;
 		}
 		else if(mea_raw_data->chassis_sterr_diff_angle[i]<-4096.0f)
 		{
-			mea_raw_data->chassis_sterr_diff_angle[i]+=8192.0f;
+			mea_raw_data->chassis_sterr_diff_angle[i]+=8191.0f;
 		}
 		mea_raw_data->chassis_steer_diff_angle_in_rad[i]=mea_raw_data->chassis_sterr_diff_angle[i]/8191.0*2.0f*PI;
 		//
@@ -361,7 +381,7 @@ void Get_Chassis_Measure_data(measure_direction_t *mea_raw_data)
 	//相对速度
 	mea_raw_data->chassis_relative_w=yaw_motor_4310.VEL;
 	//绝对速度
-	mea_raw_data->chassis_abs_w=mea_raw_data->chassis_relative_w-mea_raw_data->big_yaw_w_raw;
+	mea_raw_data->chassis_abs_w=mea_raw_data->chassis_relative_w+mea_raw_data->big_yaw_w_raw;
     float gravity_body[3]={0.0f,0.0f,0.0f};
 	const float gravity_earth[3]={0.0f,0.0f,GRAVITE_VAL_IN_WUHAN};
 	if((INS.q[0]*INS.q[0]+INS.q[1]*INS.q[1]+INS.q[2]*INS.q[2]+INS.q[3]*INS.q[3])>0.5f)
@@ -397,7 +417,29 @@ void User_Key_Call_Bcak()
 		key_flag=0;
 	}
 }
+/**
+ * @brief 自定义浮点数绝对值函数(高效实现)
+ * @param x 需要计算绝对值的浮点数
+ * @return x的绝对值
+ */
+float my_fabsf(float x)
+{
+    union
+    {
+        float f;
+        unsigned int u;
+    } converter;
 
+    converter.f = x;
+    // 清除符号位(第31位)
+    converter.u &= 0x7FFFFFFF;
+    return converter.f;
+}
+float Odom_Wheel_Weight(float steer_speed,float err_angle)
+{
+	//steer_err = Limit_To_180(steer_motor_6020[i].angle_set - steer_motor_6020[i].angle_now);
+	return 1.0f / (1.0f + CHASSIS_ODOM_STEER_SPEED_PENALTY * my_fabsf(steer_speed)) / (1.0f + CHASSIS_ODOM_STEER_ERR_PENALTY * my_fabsf(err_angle));
+}
 void Wait_Ins_Task_Init(void)
 {
 

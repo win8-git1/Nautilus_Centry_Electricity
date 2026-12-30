@@ -1,8 +1,8 @@
 #ifndef POWER_CONTROL_H
 #define POWER_CONTROL_H
 #include "main.h"
-#include "CAN_receive.h"
-#include "SuperCap.h"
+#include "Can_Receive.h"
+#include "SuperCAP.h"
 
 #define MOTOR_3508_KT 5.0323e-07f  //3508扭矩平方系数
 #define MOTOR_3508_KV 2.0854e-07f //3508转速平方系数

@@ -31,7 +31,7 @@
 #include "referee.h"
 #include "stdbool.h"
 //#include "Nautilus_Vision.h"
-#include "CAN_receive.h"
+#include "Can_Receive.h"
 #include "navigation.h"
 #include "struct_typedef.h"
 #include "stdbool.h"
@@ -42,7 +42,7 @@
 #include "Sentry_cmd.h"
 #include "detect.h"
 #include "Nautilus_UI.h"
-#include "freertos.h"
+#include "FreeRTOS.h"
 #include "task.h"
 /*导航点决策*/
 

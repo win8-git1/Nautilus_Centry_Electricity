@@ -1,8 +1,8 @@
 /*
  * @Author: 赵立祥
  * @Date: 2026-11-10 17:54:51
- * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
- * @LastEditTime: 2026-12-19 02:26:32
+ * @LastEditors: zlaolixiang 1637938206@qq.com
+ * @LastEditTime: 2026-12-29 15:37:56
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: Do not edit
@@ -32,15 +32,15 @@
 
 //电机结构体数组序号
 #define SPEED_FR 0
-#define SPEED_FL 1
-#define SPEED_RR 2
+#define SPEED_FL 2
+#define SPEED_RR 1
 #define SPEED_RL 3
 
 
-#define STEER_FR 0
-#define STEER_FL 1
-#define STEER_RR 2
-#define STEER_RL 3
+#define STEER_FR 1
+#define STEER_FL 3
+#define STEER_RR 0
+#define STEER_RL 2
 typedef enum
 {
 	CAN1_NUMBER=1,
@@ -56,16 +56,16 @@ typedef enum
 {
 	//
 	SPEED_MOTOR_FR=0X201,
-	SPEED_MOTOR_FL=0x202,
-	SPEED_MOTOR_RR=0x203,
+	SPEED_MOTOR_FL=0x203,
+	SPEED_MOTOR_RR=0x202,
 	SPEED_MOTOR_RL=0x204,
 }SPEED_MOTOR_RX_ID;
 typedef enum
 {
-    STEER_MOTOR_FR=0X205,
-	STEER_MOTOR_FL=0X206,
-	STEER_MOTOR_RR,
-    STEER_MOTOR_RL,
+    STEER_MOTOR_FR=0X206,
+	STEER_MOTOR_FL=0X208,
+	STEER_MOTOR_RR=0x205,
+    STEER_MOTOR_RL=0x207,
 }STEER_MOTOR_RX_ID;
 //大yaw发送id
 #define YAW_BOARD_TX_ID 0X301
@@ -97,7 +97,7 @@ typedef struct __attribute__((packed))
 	//
    uint8_t tx_buf_can_fd[64];
 	//
-        FDCAN_TxHeaderTypeDef basic_can_head;
+	FDCAN_TxHeaderTypeDef basic_can_head;
    uint8_t tx_buf_can_stand[8];
 }fdcan_tx_message_handel;
 /*******以下为电机各项数据的结构体******/

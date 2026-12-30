@@ -1,8 +1,8 @@
 /*
  * @Author: 赵立祥
  * @Date: 2026-11-16 14:20:31
- * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
- * @LastEditTime: 2026-12-13 21:34:38
+ * @LastEditors: zlaolixiang 1637938206@qq.com
+ * @LastEditTime: 2026-12-29 16:08:27
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: H7can总线收发封装库，支持freertos队列入队和战队统一的can信号收发形式

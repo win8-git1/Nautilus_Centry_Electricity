@@ -1,6 +1,6 @@
 #include "Shoot.h"
 #include "slope_plan.h"
-#include "CAN_receive.h"
+#include "Can_Receive.h"
 #include "cmsis_os.h"
 #include "detect.h"
 #include "bsp_transmit.h"
@@ -194,7 +194,7 @@ void Shoot_Mechine_Send_Current(void)
 	{
 		Push_Dji_Motor_current_to_queue(CAN2_NUMBER,LAUNCH_MECHINE_TX_ID,shoot_handle.friction_left_set_current,
 			                                                             shoot_handle.friction_right_set_current,
-																		 Trigger_s.current_send,0);
+																		 0,Trigger_s.current_send);
 	}
 	#else
 	Push_Dji_Motor_current_to_queue(CAN2_NUMBER,LAUNCH_MECHINE_TX_ID,0,0,0,0);

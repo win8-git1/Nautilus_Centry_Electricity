@@ -50,7 +50,11 @@ typedef struct
   uint8_t if_on_attack;//正在追击中 1 未追击0
   uint8_t sentry_attitude_switch;//1=进攻/2=防御/3=移动
   float current_nav_yaw;//导航坐标系下的当前yaw角 可以提前知道目标点距离当前位姿的yaw角，然后把大yaw转过去，这样可以更快的转向目标点
- uint8_t if_will_activate_dafu;
+  //上位机传下来的雷达估计xy轴速度
+  float big_Yaw_v_x_mea;
+  float big_Yaw_v_y_mea;
+  //
+  uint8_t if_will_activate_dafu;
 
   uint8_t seq;//包序号
 
@@ -59,22 +63,13 @@ typedef struct
   float navigate_yaw_target;
 
   uint8_t if_control;
-
   uint8_t if_lost_navi;
   //total_yaw
   float yaw_target;//导航目标方向角
   //reall_yaw
   float yaw_tar;
-//  uint8_t seq;//包序号
 
 }navigation_rx_t;
-typedef struct
-{
-  float yaw_diff;
-  float yaw_init_ecd;
-  float relative_ecd;
-
-}odom_navi_t;
 typedef struct __attribute__((packed)) {
   uint8_t if_get_msg: 1;                   // 保留位
   uint8_t IF_Arrived: 1;                 //判断哨兵是否到达指定位置

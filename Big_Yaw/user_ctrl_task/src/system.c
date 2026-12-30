@@ -54,6 +54,7 @@ void system_reset(AGV_centery_system * system_reset)
 void AGV_Task_Schedul(AGV_centery_system *AGV_system)
 {
 	Chassis_Auto_Judge(&AGV_system->AGV_Chassis.CHASSIS_AUTO_STATE);
+
 	AGV_mode_choose(AGV_system);
 	//整机状态机调度
 	AGV_State_Choose(AGV_system);
@@ -103,12 +104,12 @@ void Chassis_RC_State_Choose(AGV_centery_system * Chassis_RC)
 					{
 						//左拨杆抬起
 						Chassis_RC->AGV_Chassis.chassis_move_mode=NORMAL_MOVE;
-						Chassis_RC->AGV_Chassis.GYRO_MODE=RC_CONTROLRD_GRYO;
+						Chassis_RC->AGV_Chassis.GYRO_MODE=CHANGE_SPEED_GYRO;
 					}
 					else if(rc_ctrl.rc.s_l==3)
 					{
 						Chassis_RC->AGV_Chassis.chassis_move_mode=NORMAL_MOVE;
-						Chassis_RC->AGV_Chassis.GYRO_MODE=FOLLOW_GYRO;
+						Chassis_RC->AGV_Chassis.GYRO_MODE=RC_CONTROLRD_GRYO;
 					}
 					//不可能出现
 					else
@@ -117,7 +118,7 @@ void Chassis_RC_State_Choose(AGV_centery_system * Chassis_RC)
 						Chassis_RC->AGV_Chassis.GYRO_MODE=NO_GYRO;
 					}
 				}
-				else if(rc_ctrl.rc.s_r==3)
+				else if(rc_ctrl.rc.s_r==1)
 				{
 					if(rc_ctrl.rc.s_l==1)
 					{
@@ -314,8 +315,8 @@ void Chassis_set_speed(AGV_centery_system * Chassis_speed)
 		case NORMAL_MOVE:
 		{
 			//速度控制在0.6m/s以内
-			Chassis_speed->AGV_Chassis.AGV_set_v_x=(-rc_ctrl.rc.ch[1]/660.0f)*1.5f;
-			Chassis_speed->AGV_Chassis.AGV_set_v_y=(rc_ctrl.rc.ch[0]/660.0f)*1.5f;
+			Chassis_speed->AGV_Chassis.AGV_set_v_x=(-rc_ctrl.rc.ch[1]/660.0f)*1.0f;
+			Chassis_speed->AGV_Chassis.AGV_set_v_y=(rc_ctrl.rc.ch[0]/660.0f)*1.0f;
 			break;
 		}
 		case NAVIGATE_MOVE:
@@ -631,35 +632,35 @@ void Small_Yaw_PC_State_Choose(AGV_centery_system *Small_Yaw_State_Choose_PC)
 void Chassis_Auto_Judge(CHASSIS_AUTO_JUDGE_T *CHASSIS_AUTO_STATE)
 {
 	//当前折叠或者展开完成
-	if(toe_is_error(BOARD_TO_BOARD_TOE)==false)
-	{
-		if((Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==FOLD || Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==UNFOLD) )
-		{
+	// if(toe_is_error(BOARD_TO_BOARD_TOE)==false)
+	// {
+		// if((Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==FOLD || Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==UNFOLD) )
+		// {
 			*CHASSIS_AUTO_STATE=CHASSIS_ALLOW_SPEED_IN;
-		}
-		else if(Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==FOLDING)
-		{
-			if (Big_Yaw_Rx_Message.NOW_FOLD_TARGET==TARGET_UNFOLD_ANGLE && Big_Yaw_Rx_Message.REAL_TIME_FOLD_STATE !=NOW_UNFOLD)
-			{
-				//重置折叠时锁底盘，即：展开时底盘不能转，防止转动刮到底盘
-				*CHASSIS_AUTO_STATE=CHASSIS_LOCK;
-			}
-			else
-			{
-				*CHASSIS_AUTO_STATE=CHASSIS_FIT_GIMBAL;
-			}
-		}
-		else if(Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==UNFOLDING)
-		{
-			*CHASSIS_AUTO_STATE=CHASSIS_LOCK ;
-		}
-		else
-		{
-			*CHASSIS_AUTO_STATE=CHASSIS_LOCK ;
-		}
-	}
-	else
-	{
-		*CHASSIS_AUTO_STATE=CHASSIS_DISABLE;
-	}
+		// }
+		// else if(Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==FOLDING)
+		// {
+		// 	if (Big_Yaw_Rx_Message.NOW_FOLD_TARGET==TARGET_UNFOLD_ANGLE && Big_Yaw_Rx_Message.REAL_TIME_FOLD_STATE !=NOW_UNFOLD)
+		// 	{
+		// 		//重置折叠时锁底盘，即：展开时底盘不能转，防止转动刮到底盘
+		// 		*CHASSIS_AUTO_STATE=CHASSIS_LOCK;
+		// 	}
+		// 	else
+		// 	{
+		// 		*CHASSIS_AUTO_STATE=CHASSIS_FIT_GIMBAL;
+		// 	}
+		// }
+		// else if(Big_Yaw_Rx_Message.FOLD_GIMBAL_STATE==UNFOLDING)
+		// {
+		// 	*CHASSIS_AUTO_STATE=CHASSIS_LOCK ;
+		// }
+		// else
+		// {
+		// 	*CHASSIS_AUTO_STATE=CHASSIS_LOCK ;
+		// }
+	// }
+	// else
+	// {
+	// 	*CHASSIS_AUTO_STATE=CHASSIS_DISABLE;
+	// }
 }

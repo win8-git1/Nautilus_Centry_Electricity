@@ -1,7 +1,7 @@
 #include "system.h"
 #include "cmsis_os2.h"
 #include "bsp_transmit.h"
-#include "CAN_receive.h"
+#include "Can_Receive.h"
 #include "arm_math.h"
 #include "ins_task.h"
 #include "Small_Yaw.h"

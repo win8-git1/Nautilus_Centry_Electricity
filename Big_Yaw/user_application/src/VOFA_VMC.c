@@ -1,8 +1,8 @@
 /*
  * @Author: 赵立祥
  * @Date: 2026-11-10 17:54:51
- * @LastEditors: Nautilus_zhaolixiang 1637938206@qq.com
- * @LastEditTime: 2026-12-12 10:19:25
+ * @LastEditors: zlaolixiang 1637938206@qq.com
+ * @LastEditTime: 2026-12-29 21:59:10
  * @Telephone: 13356347292
  * @QQ: 1637938206
  * @Description: VOFA,USB和串口打印
@@ -15,7 +15,8 @@
 #include "main.h"
 #include "tim.h"
 #include "ins_task.h"
-
+#include "chassis_ctrl.h"
+extern pid_alg chassis_ins;
 __attribute__ ((section(".RAM_D1"), aligned(32))) vofa_tx_package_8_t package_8;
 __attribute__ ((section(".RAM_D1"), aligned(32))) vofa_tx_package_4_t package_4;
 __attribute__ ((section(".RAM_D1"), aligned(32))) vofa_tx_package_2_t package_2;
@@ -63,7 +64,7 @@ void User_Vofa_Transmit_callback(TIM_HandleTypeDef *htim)
 	if(htim->Instance==TIM17)
 	{
 		aaa++;
-		VOFA_Tx_Data_4_USB(steer_motor_6020[0].ecd,0,INS.Pitch,INS.Roll);
+		VOFA_Tx_Data_4(chassis_ins.tot_out,chassis_ins.fed,chassis_ins.set,0);
 	}
 }
 //串口打印线发送

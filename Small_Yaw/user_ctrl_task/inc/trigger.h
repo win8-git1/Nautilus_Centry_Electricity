@@ -4,7 +4,7 @@
 #include "pid_my.h"
 #include "bsp_dwt.h"
 #include "bsp_can.h"
-#include "CAN_receive.h"
+#include "Can_Receive.h"
 #include "stdbool.h"
 #define MAX_HEAT_REMAIN_VAL 40
 //#include "small_yaw_ctrl.h"

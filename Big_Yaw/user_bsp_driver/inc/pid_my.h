@@ -2,7 +2,7 @@
 #define __PID_MY_H
 #include "struct_typedef.h"
 #include "main.h"
-#include "CAN_receive.h"
+#include "Can_Receive.h"
 //#include "INS_task.h"
 /*****pid初?嬪寲式时要传入的参数，表示是否?筽id进?屼紭鍖?*****/
 #define NO_IMPROVEMENT 0  //不进行优鍖? 对应优化枚举涓?鐨?0

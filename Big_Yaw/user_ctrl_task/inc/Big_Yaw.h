@@ -5,7 +5,7 @@
 #define BIG_YAW_FOLD_POS  -1.2193f //折叠对槽时的编码
 #define BIG_YAW_FRONT_POS -1.2193f
 #include "system.h"
-#include "CAN_receive.h"
+#include "Can_Receive.h"
 #define BIG_YAW_CRUISE_SPEED 0.02f
 //#define BIG_YAW_CRUISE_SPEED 0.0f
 

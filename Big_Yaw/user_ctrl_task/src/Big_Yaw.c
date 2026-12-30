@@ -5,7 +5,7 @@
 #include "system.h"
 #include "bsp_transmit.h"
 #include "navigation.h"
-#include "CAN_receive.h"
+#include "Can_Receive.h"
 #include "detect.h"
 #include "system_data_updata.h"
 #include "ins_task.h"

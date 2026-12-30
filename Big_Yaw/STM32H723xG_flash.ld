@@ -107,14 +107,14 @@ SECTIONS
     . = ALIGN(4);
   } >FLASH
 
-  .ARM.extab (READONLY) : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
+  .ARM.extab : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
   {
     . = ALIGN(4);
     *(.ARM.extab* .gnu.linkonce.armextab.*)
     . = ALIGN(4);
   } >FLASH
 
-  .ARM (READONLY) : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
+  .ARM : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
   {
     . = ALIGN(4);
     __exidx_start = .;
@@ -123,7 +123,7 @@ SECTIONS
     . = ALIGN(4);
   } >FLASH
 
-  .preinit_array (READONLY) : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
+  .preinit_array : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
   {
     . = ALIGN(4);
     PROVIDE_HIDDEN (__preinit_array_start = .);
@@ -132,7 +132,7 @@ SECTIONS
     . = ALIGN(4);
   } >FLASH
 
-  .init_array (READONLY) : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
+  .init_array : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
   {
     . = ALIGN(4);
     PROVIDE_HIDDEN (__init_array_start = .);
@@ -142,7 +142,7 @@ SECTIONS
     . = ALIGN(4);
   } >FLASH
 
-  .fini_array (READONLY) : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
+  .fini_array : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
   {
     . = ALIGN(4);
     PROVIDE_HIDDEN (__fini_array_start = .);
@@ -241,12 +241,6 @@ SECTIONS
     . = ALIGN(8);
   } >DTCMRAM
 
-  /* ==========================================================
-     D1 �� AXI SRAM  (0x24000000, 320K)
-     �ص㣺������󣬿ɱ����� DMA ���ʣ����ɻ���
-     �ʺϣ���黺��������Ҫ DMA ���ʵ�����
-     �÷���__attribute__((section(".RAM_D1"))) uint8_t buf[4096];
-     ========================================================== */
   .RAM_D1 (NOLOAD) :
   {
     . = ALIGN(4);
@@ -258,12 +252,6 @@ SECTIONS
   } >RAM_D1
   PROVIDE( _sram_d1_size = _sram_d1_end - _sram_d1_start );
 
-  /* ==========================================================
-     D2 �� SRAM1/2/3  (0x30000000, 32K)
-     �ص㣺D2 �����裨USB OTG����̫����FDCAN �ȣ��� DMA ��ֱ�ӷ���
-     �ʺϣ�USB ������/��������FDCAN message RAM
-     �÷���__attribute__((section(".RAM_D2"))) uint8_t buf[1024];
-     ========================================================== */
   .RAM_D2 (NOLOAD) :
   {
     . = ALIGN(4);
@@ -275,12 +263,6 @@ SECTIONS
   } >RAM_D2
   PROVIDE( _sram_d2_size = _sram_d2_end - _sram_d2_start );
 
-  /* ==========================================================
-     D3 �� SRAM4  (0x38000000, 16K)
-     �ص㣺���������򣬵͹���ģʽ�¿ɱ��֣�BDMA ֻ�ܷ�������
-     �ʺϣ�BDMA ��������Stop ģʽ���Ѻ��豣��������
-     �÷���__attribute__((section(".RAM_D3"))) uint8_t buf[512];
-     ========================================================== */
   .RAM_D3 (NOLOAD) :
   {
     . = ALIGN(4);
@@ -292,14 +274,6 @@ SECTIONS
   } >RAM_D3
   PROVIDE( _sram_d3_size = _sram_d3_end - _sram_d3_start );
 
-  /* ==========================================================
-     ITCM  (0x00000000, 64K)
-     �ص㣺��ȴ�ȡָ����ֻ�� CPU �ܷ��ʣ��κ� DMA ��������
-     �ʺϣ��ж���ڡ��㷨�ȵ㺯��
-     �÷���__attribute__((section(".ITCMRAM"))) void hot_func(void);
-     ע�⣺����Ϊ NOLOAD����������ʱ���ݣ�
-           ��Ҫ�Ŵ��룬��ĳ� AT> FLASH ��������ʱ�ֶ�����
-     ========================================================== */
   .ITCMRAM (NOLOAD) :
   {
     . = ALIGN(4);
